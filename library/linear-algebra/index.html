@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="library">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="_2jhlTGw1eQ84w4DB6L90K7o8PwK4chZIp64_q1BKSQ">
+  <title>Линейная алгебра — Библиотека Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/laboratory.css?v=4">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/library.css?v=6">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item is-active">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>6</strong><span>разделов</span></div>
+        <div><strong>42</strong><span>формул</span></div>
+        <div><strong>12</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            
+            <li><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra" class="nav-link active">A <span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus" class="nav-link ">∫ <span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression" class="nav-link ">R² <span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry" class="nav-link ">△ <span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability" class="nav-link ">P <span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods" class="nav-link ">≈ <span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link " data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" class="nav-link " data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="../D:/Python projects/Quantix/laboratory/index.html">Открыть лабораторию</a>
+        <a class="librail__pdf" href="https://github.com/N1ck806/quantix" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        
+<div class="lib-view" data-lib-view="linear-algebra" data-lib-title="Линейная алгебра — Библиотека Quantix">
+  <section class="library-hero library-hero--section">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current"><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></span>
+      </nav>
+      <div class="section-hero">
+        <div class="section-hero__text">
+          <span class="hero-eyebrow" data-i18n="library.section_eyebrow">Раздел библиотеки</span>
+          <div class="section-hero__title">
+            <span class="section-hero__symbol" aria-hidden="true">A</span>
+            <h1><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></h1>
+          </div>
+          <p class="library-hero__lead"><span class="lang-inline" data-lang-block="ru">Матрицы, определители, ранг и системы линейных уравнений — язык линейных преобразований.</span><span class="lang-inline" data-lang-block="en">Matrices, determinants, rank and linear systems — the language of linear transformations.</span><span class="lang-inline" data-lang-block="uz">Matritsalar, determinantlar, rang va chiziqli tenglamalar sistemalari — chiziqli almashtirishlar tili.</span></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../D:/Python projects/Quantix/laboratory/index.html#matrix">
+              <span data-i18n="library.open_tool">Открыть инструмент</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="#basics" data-i18n="library.jump_basics">С нуля</a>
+            <a class="btn" href="#examples" data-i18n="library.jump_examples">Примеры</a>
+            <a class="btn btn-ghost" href="#formulas" data-i18n="library.jump_formulas">К формулам</a>
+            <a class="btn btn-ghost" href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="library.all_sections">Все разделы</a>
+          </div>
+        </div>
+        <div class="section-hero__card">
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.basics_short">с нуля</span></div>
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.examples_short">примеров</span></div>
+          <div class="section-hero__metric"><strong>7</strong><span data-i18n="library.formulas_short">формул</span></div>
+          <div class="section-hero__metric"><strong>6</strong><span data-i18n="library.concepts_short">понятий</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container library-layout">
+    <main class="library-main">
+      <section class="library-panel" id="basics">
+        <div class="library-panel__head">
+          <span class="library-panel__num">01</span>
+          <div><h2 data-i18n="library.from_zero">С нуля</h2><p data-i18n="library.from_zero_sub">Самое важное простыми словами — начните отсюда.</p></div>
+        </div>
+        <div class="basics-list">
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Что такое матрица</span><span class="lang-inline" data-lang-block="en">What a matrix is</span><span class="lang-inline" data-lang-block="uz">Matritsa nima</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Матрица — это прямоугольная таблица чисел. Размер m×n означает m строк и n столбцов. Элемент aᵢⱼ стоит в строке i и столбце j. Квадратная матрица имеет одинаковое число строк и столбцов, а вектор — это матрица из одного столбца.</span><span class="lang-inline" data-lang-block="en">A matrix is a rectangular table of numbers. Size m×n means m rows and n columns. The entry aᵢⱼ sits in row i and column j. A square matrix has equal numbers of rows and columns, and a vector is a matrix with a single column.</span><span class="lang-inline" data-lang-block="uz">Matritsa — bu sonlardan iborat to‘g‘ri to‘rtburchak jadval. m×n o‘lcham m satr va n ustunni bildiradi. aᵢⱼ elementi i-satr va j-ustunda turadi. Kvadrat matritsada satr va ustunlar soni teng, vektor esa bitta ustunli matritsadir.</span></p>
+          </article>
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Три действия для старта</span><span class="lang-inline" data-lang-block="en">Three operations to start with</span><span class="lang-inline" data-lang-block="uz">Boshlash uchun uchta amal</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Сложение и вычитание работают только для матриц одинакового размера: складываем элементы на одинаковых местах. Умножение на число k умножает каждый элемент на k. При умножении A·B число столбцов A должно совпадать с числом строк B — иначе произведение не определено.</span><span class="lang-inline" data-lang-block="en">Addition and subtraction work only for matrices of the same size: add entries in the same positions. Multiplying by a scalar k multiplies every entry by k. For A·B the number of columns of A must equal the number of rows of B, otherwise the product is undefined.</span><span class="lang-inline" data-lang-block="uz">Qo‘shish va ayirish faqat bir xil o‘lchamli matritsalar uchun ishlaydi: bir xil joydagi elementlarni qo‘shamiz. k songa ko‘paytirish har bir elementni k ga ko‘paytiradi. A·B uchun A ustunlari soni B satrlari soniga teng bo‘lishi shart, aks holda ko‘paytma aniqlanmagan.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="theory">
+        <div class="library-panel__head">
+          <span class="library-panel__num">02</span>
+          <div><h2 data-i18n="library.theory">Теория</h2><p data-i18n="library.theory_sub">Коротко о главном — без лишних формул.</p></div>
+        </div>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Матрица как преобразование</span><span class="lang-inline" data-lang-block="en">A matrix as a transformation</span><span class="lang-inline" data-lang-block="uz">Matritsa almashtirish sifatida</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Матрица размера m×n задаёт линейное отображение из n-мерного пространства в m-мерное. Столбцы матрицы показывают, куда переходят базисные векторы, а умножение матрицы на вектор вычисляет образ этого вектора.</span><span class="lang-inline" data-lang-block="en">An m×n matrix defines a linear map from n-dimensional space to m-dimensional space. Its columns show where the basis vectors go, and multiplying the matrix by a vector computes the image of that vector.</span><span class="lang-inline" data-lang-block="uz">m×n o‘lchamli matritsa n o‘lchamli fazodan m o‘lchamli fazoga chiziqli akslantirishni beradi. Ustunlar bazis vektorlarining qayerga o‘tishini ko‘rsatadi, matritsani vektorga ko‘paytirish esa vektor obrazini hisoblaydi.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Определитель и обратимость</span><span class="lang-inline" data-lang-block="en">Determinant and invertibility</span><span class="lang-inline" data-lang-block="uz">Determinant va teskarilanuvchanlik</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Определитель квадратной матрицы измеряет изменение площади или объёма при преобразовании. Если det A ≠ 0, преобразование обратимо и система Ax = b имеет единственное решение. Если det A = 0, матрица вырождена и часть пространства «схлопывается».</span><span class="lang-inline" data-lang-block="en">The determinant of a square matrix measures how area or volume changes under the transformation. If det A ≠ 0, the map is invertible and Ax = b has a unique solution. If det A = 0, the matrix is singular and some directions collapse.</span><span class="lang-inline" data-lang-block="uz">Kvadrat matritsaning determinanti almashtirishda yuza yoki hajm qanday o‘zgarishini o‘lchaydi. Agar det A ≠ 0 bo‘lsa, akslantirish teskarilanuvchan va Ax = b yagona yechimga ega. Agar det A = 0 bo‘lsa, matritsa xos va ba’zi yo‘nalishlar «siqiladi».</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Почему метод Гаусса работает</span><span class="lang-inline" data-lang-block="en">Why Gaussian elimination works</span><span class="lang-inline" data-lang-block="uz">Gauss usuli nima uchun ishlaydi</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Элементарные преобразования строк — перестановка, умножение на ненулевое число и прибавление кратной строки — не меняют множество решений. Поэтому вместо исходной системы можно решать более простую ступенчатую, а затем вернуться назад подстановкой.</span><span class="lang-inline" data-lang-block="en">Elementary row operations — swapping rows, multiplying by a nonzero number and adding a multiple of a row — do not change the solution set. Instead of the original system we can solve a simpler echelon form and then back-substitute.</span><span class="lang-inline" data-lang-block="uz">Satrlarning elementar almashtirishlari — satrlarni almashtirish, nolmas songa ko‘paytirish va satrga karrali qo‘shish — yechimlar to‘plamini o‘zgartirmaydi. Shuning uchun dastlabki sistema o‘rniga oddiyroq pog‘onali ko‘rinishni yechib, keyin teskari qo‘yish mumkin.</span></p>
+        </article>
+        
+      </section>
+
+      <section class="library-panel" id="concepts">
+        <div class="library-panel__head">
+          <span class="library-panel__num">03</span>
+          <div><h2 data-i18n="library.concepts">Ключевые понятия</h2><p data-i18n="library.concepts_sub">Слова, которые понадобятся в лаборатории.</p></div>
+        </div>
+        <div class="concept-grid">
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Ранг</span><span class="lang-inline" data-lang-block="en">Rank</span><span class="lang-inline" data-lang-block="uz">Rang</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Число линейно независимых строк (или столбцов). Ранг показывает размерность образа матрицы.</span><span class="lang-inline" data-lang-block="en">The number of linearly independent rows (or columns). Rank is the dimension of the matrix image.</span><span class="lang-inline" data-lang-block="uz">Chiziqli erkli qatorlar (yoki ustunlar) soni. Rang matritsa obrazining o‘lchamidir.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Ядро и дефект</span><span class="lang-inline" data-lang-block="en">Kernel and nullity</span><span class="lang-inline" data-lang-block="uz">Yadro va defekt</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Ядро — решения Ax = 0. Дефект (nullity) — размерность ядра. Для матрицы n столбцов rank A + nullity A = n.</span><span class="lang-inline" data-lang-block="en">The kernel is the solution set of Ax = 0. Nullity is its dimension. For an n-column matrix, rank A + nullity A = n.</span><span class="lang-inline" data-lang-block="uz">Yadro — Ax = 0 yechimlari. Defekt (nullity) — yadro o‘lchami. n ustunli matritsa uchun rank A + nullity A = n.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Собственные значения</span><span class="lang-inline" data-lang-block="en">Eigenvalues</span><span class="lang-inline" data-lang-block="uz">Xos qiymatlar</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Числа λ, при которых Ax = λx для ненулевого x. Они описывают направления, которые преобразование не поворачивает.</span><span class="lang-inline" data-lang-block="en">Numbers λ for which Ax = λx for a nonzero x. They describe directions that the transformation does not rotate.</span><span class="lang-inline" data-lang-block="uz">Ax = λx shartni nolmas x uchun qanoatlantiruvchi λ sonlari. Ular almashtirish burmaydigan yo‘nalishlarni tavsiflaydi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">СЛАУ</span><span class="lang-inline" data-lang-block="en">Linear system</span><span class="lang-inline" data-lang-block="uz">Chiziqli sistema</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Система Ax = b. Метод Гаусса, правило Крамера и обратная матрица дают разные способы её решения.</span><span class="lang-inline" data-lang-block="en">A system Ax = b. Gaussian elimination, Cramer&#39;s rule and the inverse matrix give different solution methods.</span><span class="lang-inline" data-lang-block="uz">Ax = b sistema. Gauss usuli, Kramer qoidasi va teskari matritsa uni yechishning turli usullarini beradi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Линейная независимость</span><span class="lang-inline" data-lang-block="en">Linear independence</span><span class="lang-inline" data-lang-block="uz">Chiziqli erkliik</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Набор векторов независим, если ни один из них нельзя выразить через остальные. Именно независимые строки образуют базис образа матрицы.</span><span class="lang-inline" data-lang-block="en">A set of vectors is independent if none of them can be expressed through the others. Independent rows form a basis of the matrix image.</span><span class="lang-inline" data-lang-block="uz">Vektorlar to‘plami, agar ularning birortasini qolganlari orqali ifodalab bo‘lmasa, chiziqli erkli bo‘ladi. Aynan erkli satrlar matritsa obrazining bazisini tashkil qiladi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">LU-разложение</span><span class="lang-inline" data-lang-block="en">LU decomposition</span><span class="lang-inline" data-lang-block="uz">LU yoyilma</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Представление A = LU, где L — нижнетреугольная, U — верхнетреугольная. Ускоряет решение многих систем с одной и той же матрицей A.</span><span class="lang-inline" data-lang-block="en">A factorisation A = LU with L lower triangular and U upper triangular. It speeds up solving many systems with the same matrix A.</span><span class="lang-inline" data-lang-block="uz">A = LU yoyilma, bunda L quyi uchburchak, U yuqori uchburchak. Bir xil A matritsali ko‘p sistemalarni yechishni tezlashtiradi.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="examples">
+        <div class="library-panel__head">
+          <span class="library-panel__num">04</span>
+          <div><h2 data-i18n="library.examples">Разобранные примеры</h2><p data-i18n="library.examples_sub">Пошаговые решения с ответом и объяснением.</p></div>
+        </div>
+        <div class="example-list">
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">01</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Решаем систему 2×2</span><span class="lang-inline" data-lang-block="en">Solving a 2×2 system</span><span class="lang-inline" data-lang-block="uz">2×2 sistemani yechish</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Решите систему: 2x + y = 5, x − y = 1.</span><span class="lang-inline" data-lang-block="en">Solve the system: 2x + y = 5, x − y = 1.</span><span class="lang-inline" data-lang-block="uz">Sistemani yeching: 2x + y = 5, x − y = 1.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Записываем расширенную матрицу: строка коэффициентов и столбец правой части.</span><span class="lang-inline" data-lang-block="en">Write the augmented matrix: the coefficient rows and the right-hand side column.</span><span class="lang-inline" data-lang-block="uz">Kengaytirilgan matritsani yozamiz: koeffitsiyentlar satrlari va o‘ng tomon ustuni.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Вычитаем удвоенную вторую строку из первой: 2x+y − 2(x−y) = 5 − 2·1, получаем 3y = 3, то есть y = 1.</span><span class="lang-inline" data-lang-block="en">Subtract twice the second row from the first: 2x+y − 2(x−y) = 5 − 2·1, so 3y = 3 and y = 1.</span><span class="lang-inline" data-lang-block="uz">Birinchi satrdan ikkinchisining ikkilanganini ayiramiz: 2x+y − 2(x−y) = 5 − 2·1, natijada 3y = 3, ya’ni y = 1.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Подставляем y = 1 в x − y = 1: x − 1 = 1, значит x = 2.</span><span class="lang-inline" data-lang-block="en">Substitute y = 1 into x − y = 1: x − 1 = 1, so x = 2.</span><span class="lang-inline" data-lang-block="uz">y = 1 ni x − y = 1 ga qo‘yamiz: x − 1 = 1, demak x = 2.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">x = 2, y = 1.</span><span class="lang-inline" data-lang-block="en">x = 2, y = 1.</span><span class="lang-inline" data-lang-block="uz">x = 2, y = 1.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Мы выполняли элементарные преобразования строк. Они не меняют множество решений системы, поэтому ответ остаётся тем же, что и у исходной системы.</span><span class="lang-inline" data-lang-block="en">We used elementary row operations. They do not change the solution set, so the answer is the same as for the original system.</span><span class="lang-inline" data-lang-block="uz">Biz satrlarning elementar almashtirishlarini bajardik. Ular sistema yechimlari to‘plamini o‘zgartirmaydi, shuning uchun javob dastlabki sistema bilan bir xil.</span></p>
+            </div>
+          </article>
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">02</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Определитель и обратная матрица</span><span class="lang-inline" data-lang-block="en">Determinant and inverse</span><span class="lang-inline" data-lang-block="uz">Determinant va teskari matritsa</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Для A = [[2, 1], [1, 3]] найдите det A и A⁻¹.</span><span class="lang-inline" data-lang-block="en">For A = [[2, 1], [1, 3]] find det A and A⁻¹.</span><span class="lang-inline" data-lang-block="uz">A = [[2, 1], [1, 3]] uchun det A va A⁻¹ ni toping.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Определитель 2×2: det A = ad − bc = 2·3 − 1·1 = 5.</span><span class="lang-inline" data-lang-block="en">The 2×2 determinant: det A = ad − bc = 2·3 − 1·1 = 5.</span><span class="lang-inline" data-lang-block="uz">2×2 determinant: det A = ad − bc = 2·3 − 1·1 = 5.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Меняем местами диагональные элементы и меняем знаки у внедиагональных: [[3, −1], [−1, 2]].</span><span class="lang-inline" data-lang-block="en">Swap the diagonal entries and flip the signs of the off-diagonal ones: [[3, −1], [−1, 2]].</span><span class="lang-inline" data-lang-block="uz">Diagonal elementlarni almashtiramiz va diagonaldan tashqari elementlarning ishorasini o‘zgartiramiz: [[3, −1], [−1, 2]].</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Делим на det A: A⁻¹ = (1/5)·[[3, −1], [−1, 2]].</span><span class="lang-inline" data-lang-block="en">Divide by det A: A⁻¹ = (1/5)·[[3, −1], [−1, 2]].</span><span class="lang-inline" data-lang-block="uz">det A ga bo‘lamiz: A⁻¹ = (1/5)·[[3, −1], [−1, 2]].</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">det A = 5, A⁻¹ = [[3/5, −1/5], [−1/5, 2/5]].</span><span class="lang-inline" data-lang-block="en">det A = 5, A⁻¹ = [[3/5, −1/5], [−1/5, 2/5]].</span><span class="lang-inline" data-lang-block="uz">det A = 5, A⁻¹ = [[3/5, −1/5], [−1/5, 2/5]].</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Обратная матрица «отменяет» преобразование: A·A⁻¹ = I. Она существует только при det A ≠ 0; при det A = 0 деление на определитель невозможно.</span><span class="lang-inline" data-lang-block="en">The inverse undoes the transformation: A·A⁻¹ = I. It exists only when det A ≠ 0; when det A = 0 division by the determinant is impossible.</span><span class="lang-inline" data-lang-block="uz">Teskari matritsa almashtirishni «bekor qiladi»: A·A⁻¹ = I. U faqat det A ≠ 0 bo‘lganda mavjud; det A = 0 bo‘lsa, determinantga bo‘lish mumkin emas.</span></p>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="formulas">
+        <div class="library-panel__head">
+          <span class="library-panel__num">05</span>
+          <div><h2 data-i18n="library.formulas">Формулы</h2><p data-i18n="library.formulas_sub">Нажмите ⧉, чтобы скопировать выражение.</p></div>
+        </div>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Определитель 2×2</span><span class="lang-inline" data-lang-block="en">2×2 determinant</span><span class="lang-inline" data-lang-block="uz">2×2 determinant</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="det [[a, b], [c, d]] = ad − bc" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">det [[a, b], [c, d]] = ad − bc</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для матриц большего размера используйте разложение по строке или приведение к треугольному виду.</span><span class="lang-inline" data-lang-block="en">For larger matrices use cofactor expansion or row reduction to triangular form.</span><span class="lang-inline" data-lang-block="uz">Kattaroq matritsalar uchun satr bo‘yicha yoyish yoki uchburchak ko‘rinishga keltirishdan foydalaning.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Обратная матрица 2×2</span><span class="lang-inline" data-lang-block="en">2×2 inverse</span><span class="lang-inline" data-lang-block="uz">2×2 teskari matritsa</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="A⁻¹ = (1 / det A) · [[d, −b], [−c, a]]" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">A⁻¹ = (1 / det A) · [[d, −b], [−c, a]]</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Обратная матрица существует только при det A ≠ 0.</span><span class="lang-inline" data-lang-block="en">The inverse exists only when det A ≠ 0.</span><span class="lang-inline" data-lang-block="uz">Teskari matritsa faqat det A ≠ 0 bo‘lganda mavjud.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Ранг и дефект</span><span class="lang-inline" data-lang-block="en">Rank–nullity theorem</span><span class="lang-inline" data-lang-block="uz">Rang–defekt teoremasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="rank A + nullity A = n" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">rank A + nullity A = n</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">n — число столбцов матрицы A.</span><span class="lang-inline" data-lang-block="en">n is the number of columns of A.</span><span class="lang-inline" data-lang-block="uz">n — A matritsasining ustunlar soni.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Решение через обратную</span><span class="lang-inline" data-lang-block="en">Solution via inverse</span><span class="lang-inline" data-lang-block="uz">Teskari matritsa orqali yechim</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Ax = b  ⇒  x = A⁻¹b" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Ax = b  ⇒  x = A⁻¹b</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Работает для квадратной невырожденной матрицы. Для прямоугольных систем удобнее метод Гаусса.</span><span class="lang-inline" data-lang-block="en">Works for a square nonsingular matrix. For rectangular systems, Gaussian elimination is more convenient.</span><span class="lang-inline" data-lang-block="uz">Kvadrat xosmas matritsa uchun ishlaydi. To‘g‘ri to‘rtburchakli sistemalar uchun Gauss usuli qulayroq.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Характеристическое уравнение</span><span class="lang-inline" data-lang-block="en">Characteristic equation</span><span class="lang-inline" data-lang-block="uz">Xarakteristik tenglama</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="det(A − λI) = 0" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">det(A − λI) = 0</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Корни этого уравнения — собственные значения матрицы A.</span><span class="lang-inline" data-lang-block="en">The roots of this equation are the eigenvalues of A.</span><span class="lang-inline" data-lang-block="uz">Bu tenglamaning ildizlari A matritsasining xos qiymatlaridir.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Умножение матриц</span><span class="lang-inline" data-lang-block="en">Matrix multiplication</span><span class="lang-inline" data-lang-block="uz">Matritsalarni ko‘paytirish</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(AB)ᵢⱼ = Σₖ aᵢₖ bₖⱼ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(AB)ᵢⱼ = Σₖ aᵢₖ bₖⱼ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Строка i матрицы A умножается на столбец j матрицы B. Число столбцов A должно равняться числу строк B.</span><span class="lang-inline" data-lang-block="en">Row i of A is multiplied by column j of B. The number of columns of A must equal the number of rows of B.</span><span class="lang-inline" data-lang-block="uz">A ning i-satrи B ning j-ustuniga ko‘paytiriladi. A ustunlari soni B satrlari soniga teng bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">След матрицы</span><span class="lang-inline" data-lang-block="en">Matrix trace</span><span class="lang-inline" data-lang-block="uz">Matritsa izi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="tr A = a₁₁ + a₂₂ + … + aₙₙ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">tr A = a₁₁ + a₂₂ + … + aₙₙ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">След равен сумме собственных значений и не меняется при транспонировании.</span><span class="lang-inline" data-lang-block="en">The trace equals the sum of eigenvalues and is invariant under transposition.</span><span class="lang-inline" data-lang-block="uz">Iz xos qiymatlar yig‘indisiga teng va transponirlashda o‘zgarmaydi.</span></p>
+</article>
+          
+        </div>
+        <div class="library-panel__footer">
+          <a class="btn btn-ghost btn-sm" href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-i18n="library.all_formulas">Все формулы платформы</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="library-aside">
+      <div class="aside-card">
+        <h2 data-i18n="library.jump_title">На этой странице</h2>
+        <div class="section-anchors">
+          <a href="#basics" data-i18n="library.from_zero">С нуля</a>
+          <a href="#theory" data-i18n="library.theory">Теория</a>
+          <a href="#concepts" data-i18n="library.concepts">Ключевые понятия</a>
+          <a href="#examples" data-i18n="library.examples">Разобранные примеры</a>
+          <a href="#formulas" data-i18n="library.formulas">Формулы</a>
+        </div>
+      </div>
+
+      <div class="aside-card aside-card--tools">
+        <h2 data-i18n="library.tools">Инструменты раздела</h2>
+        <div class="tool-link-list">
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#matrix">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Калькулятор матриц</span><span class="lang-inline" data-lang-block="en">Matrix calculator</span><span class="lang-inline" data-lang-block="uz">Matritsa kalkulyatori</span></strong><small><span class="lang-inline" data-lang-block="ru">Определитель, ранг, обратная, след, собственные значения и разложения.</span><span class="lang-inline" data-lang-block="en">Determinant, rank, inverse, trace, eigenvalues and decompositions.</span><span class="lang-inline" data-lang-block="uz">Determinant, rang, teskari, iz, xos qiymatlar va yoyilmalar.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#matrix-ops">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Арифметика матриц</span><span class="lang-inline" data-lang-block="en">Matrix arithmetic</span><span class="lang-inline" data-lang-block="uz">Matritsa arifmetikasi</span></strong><small><span class="lang-inline" data-lang-block="ru">Сложение, вычитание, умножение и умножение на скаляр.</span><span class="lang-inline" data-lang-block="en">Addition, subtraction, multiplication and scalar multiplication.</span><span class="lang-inline" data-lang-block="uz">Qo‘shish, ayirish, ko‘paytirish va skalyarga ko‘paytirish.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#matrix-system">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Системы уравнений</span><span class="lang-inline" data-lang-block="en">Linear systems</span><span class="lang-inline" data-lang-block="uz">Chiziqli sistemalar</span></strong><small><span class="lang-inline" data-lang-block="ru">Пошаговое решение Ax = b и приведение к ступенчатому виду.</span><span class="lang-inline" data-lang-block="en">Step-by-step Ax = b solving and row reduction.</span><span class="lang-inline" data-lang-block="uz">Ax = b ni qadam-baqadam yechish va satrlar bo‘yicha keltirish.</span></small></span>
+          </a>
+          
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.tips">Полезные замечания</h2>
+        <ul class="tip-list">
+          
+          <li><span class="lang-inline" data-lang-block="ru">Для определителя, обратной матрицы и собственных значений нужна квадратная матрица.</span><span class="lang-inline" data-lang-block="en">Determinant, inverse and eigenvalues require a square matrix.</span><span class="lang-inline" data-lang-block="uz">Determinant, teskari matritsa va xos qiymatlar uchun kvadrat matritsa kerak.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Проверяйте обратимость через det A ≠ 0, прежде чем искать A⁻¹.</span><span class="lang-inline" data-lang-block="en">Check invertibility with det A ≠ 0 before computing A⁻¹.</span><span class="lang-inline" data-lang-block="uz">A⁻¹ ni hisoblashdan oldin det A ≠ 0 orqali teskarilanuvchanlikni tekshiring.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Дроби и корни вводятся как выражения: 1/2, sqrt(2), pi.</span><span class="lang-inline" data-lang-block="en">Fractions and roots are entered as expressions: 1/2, sqrt(2), pi.</span><span class="lang-inline" data-lang-block="uz">Kasr va ildizlar ifoda sifatida kiritiladi: 1/2, sqrt(2), pi.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Перед умножением A·B проверьте размеры: (m×n)·(n×k) даёт m×k.</span><span class="lang-inline" data-lang-block="en">Before multiplying A·B check the shapes: (m×n)·(n×k) gives m×k.</span><span class="lang-inline" data-lang-block="uz">A·B ni ko‘paytirishdan oldin o‘lchamlarni tekshiring: (m×n)·(n×k) natijasi m×k.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Если det A = 0, не пытайтесь делить на него: обратной матрицы нет.</span><span class="lang-inline" data-lang-block="en">If det A = 0, do not divide by it: the inverse does not exist.</span><span class="lang-inline" data-lang-block="uz">Agar det A = 0 bo‘lsa, unga bo‘lishga urinmang: teskari matritsa yo‘q.</span></li>
+          
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.other_sections">Другие разделы</h2>
+        <div class="mini-section-list">
+          
+          <a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus">
+            <span class="mini-section-list__symbol">∫</span>
+            <span><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression">
+            <span class="mini-section-list__symbol">R²</span>
+            <span><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry">
+            <span class="mini-section-list__symbol">△</span>
+            <span><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability">
+            <span class="mini-section-list__symbol">P</span>
+            <span><span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods">
+            <span class="mini-section-list__symbol">≈</span>
+            <span><span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></span>
+          </a>
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+<script src="../D:/Python projects/Quantix/static/js/pages/library.js?v=5"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

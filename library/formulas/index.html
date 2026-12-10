@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="library">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="Tr9fODuFaNKy2bHexnCjzOOtsNb7pFnf61P6NcXVc6o">
+  <title>Формулы — Библиотека Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/laboratory.css?v=4">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/library.css?v=6">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item is-active">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>6</strong><span>разделов</span></div>
+        <div><strong>42</strong><span>формул</span></div>
+        <div><strong>12</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item is-active"><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            
+            <li><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra" class="nav-link ">A <span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus" class="nav-link ">∫ <span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression" class="nav-link ">R² <span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry" class="nav-link ">△ <span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability" class="nav-link ">P <span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods" class="nav-link ">≈ <span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link active" data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" class="nav-link " data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="../D:/Python projects/Quantix/laboratory/index.html">Открыть лабораторию</a>
+        <a class="librail__pdf" href="https://github.com/N1ck806/quantix" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        
+<div class="lib-view" data-lib-view="formulas" data-lib-title="Формулы — Библиотека Quantix">
+  <section class="library-hero library-hero--compact">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current" data-i18n="library.formulas">Формулы</span>
+      </nav>
+      <span class="hero-eyebrow" data-i18n="library.formulas_eyebrow">Quantix · Справочник</span>
+      <h1 data-i18n="library.formulas_title">Формульный справочник</h1>
+      <p class="library-hero__lead" data-i18n="library.formulas_lead">
+        Тождества, производные, интегралы, ряды и формулы разделов — в одном месте.
+      </p>
+      <div class="formula-search">
+        <label class="formula-search__label" for="formula-search" data-i18n="library.search">Поиск по формулам</label>
+        <input id="formula-search" type="search" autocomplete="off" data-i18n-placeholder="library.search_placeholder" placeholder="Например: интеграл, R², матрица…">
+        <span class="formula-search__hint" id="formula-search-hint" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container formula-sheet">
+    
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2><span class="lang-inline" data-lang-block="ru">Базовые тождества</span><span class="lang-inline" data-lang-block="en">Core identities</span><span class="lang-inline" data-lang-block="uz">Asosiy ayniyatlar</span></h2>
+        <span class="formula-group__count">5</span>
+      </div>
+      <div class="formula-grid">
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Квадрат суммы</span><span class="lang-inline" data-lang-block="en">Square of a sum</span><span class="lang-inline" data-lang-block="uz">Yig‘indi kvadrati</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(a + b)² = a² + 2ab + b²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(a + b)² = a² + 2ab + b²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Раскрытие скобок.</span><span class="lang-inline" data-lang-block="en">Expanding brackets.</span><span class="lang-inline" data-lang-block="uz">Qavslarni ochish.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Разность квадратов</span><span class="lang-inline" data-lang-block="en">Difference of squares</span><span class="lang-inline" data-lang-block="uz">Kvadratlar ayirmasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="a² − b² = (a − b)(a + b)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">a² − b² = (a − b)(a + b)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Полезна для сокращения дробей.</span><span class="lang-inline" data-lang-block="en">Useful for simplifying fractions.</span><span class="lang-inline" data-lang-block="uz">Kasrlarni qisqartirishda foydali.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Основное тригонометрическое</span><span class="lang-inline" data-lang-block="en">Pythagorean identity</span><span class="lang-inline" data-lang-block="uz">Asosiy trigonometrik ayniyat</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="sin²x + cos²x = 1" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">sin²x + cos²x = 1</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Следует из единичной окружности.</span><span class="lang-inline" data-lang-block="en">Follows from the unit circle.</span><span class="lang-inline" data-lang-block="uz">Birlik aylanadan kelib chiqadi.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Формула Эйлера</span><span class="lang-inline" data-lang-block="en">Euler&#39;s formula</span><span class="lang-inline" data-lang-block="uz">Eyler formulasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="e^(iπ) + 1 = 0" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">e^(iπ) + 1 = 0</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Связывает пять фундаментальных констант.</span><span class="lang-inline" data-lang-block="en">Links five fundamental constants.</span><span class="lang-inline" data-lang-block="uz">Beshta fundamental konstantani bog‘laydi.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Логарифм произведения</span><span class="lang-inline" data-lang-block="en">Logarithm of a product</span><span class="lang-inline" data-lang-block="uz">Ko‘paytma logarifmi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="log(ab) = log a + log b" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">log(ab) = log a + log b</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для a, b &gt; 0.</span><span class="lang-inline" data-lang-block="en">For a, b &gt; 0.</span><span class="lang-inline" data-lang-block="uz">a, b &gt; 0 uchun.</span></p>
+</article>
+        
+      </div>
+    </section>
+    
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2><span class="lang-inline" data-lang-block="ru">Производные</span><span class="lang-inline" data-lang-block="en">Derivatives</span><span class="lang-inline" data-lang-block="uz">Hosilalar</span></h2>
+        <span class="formula-group__count">5</span>
+      </div>
+      <div class="formula-grid">
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Степенная</span><span class="lang-inline" data-lang-block="en">Power</span><span class="lang-inline" data-lang-block="uz">Daraja</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(xⁿ)′ = n xⁿ⁻¹" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(xⁿ)′ = n xⁿ⁻¹</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Основное правило дифференцирования.</span><span class="lang-inline" data-lang-block="en">The basic differentiation rule.</span><span class="lang-inline" data-lang-block="uz">Asosiy differensiallash qoidasi.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Синус и косинус</span><span class="lang-inline" data-lang-block="en">Sine and cosine</span><span class="lang-inline" data-lang-block="uz">Sinus va kosinus</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(sin x)′ = cos x;  (cos x)′ = −sin x" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(sin x)′ = cos x;  (cos x)′ = −sin x</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">x в радианах.</span><span class="lang-inline" data-lang-block="en">x in radians.</span><span class="lang-inline" data-lang-block="uz">x radianlarda.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Экспонента</span><span class="lang-inline" data-lang-block="en">Exponential</span><span class="lang-inline" data-lang-block="uz">Eksponenta</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(eˣ)′ = eˣ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(eˣ)′ = eˣ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Единственная функция, равная своей производной.</span><span class="lang-inline" data-lang-block="en">The function equal to its own derivative.</span><span class="lang-inline" data-lang-block="uz">O‘z hosilasiga teng funksiya.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Логарифм</span><span class="lang-inline" data-lang-block="en">Logarithm</span><span class="lang-inline" data-lang-block="uz">Logarifm</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(ln x)′ = 1/x" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(ln x)′ = 1/x</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для x &gt; 0.</span><span class="lang-inline" data-lang-block="en">For x &gt; 0.</span><span class="lang-inline" data-lang-block="uz">x &gt; 0 uchun.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сложная функция</span><span class="lang-inline" data-lang-block="en">Chain rule</span><span class="lang-inline" data-lang-block="uz">Murakkab funksiya</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(f(g(x)))′ = f′(g(x))·g′(x)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(f(g(x)))′ = f′(g(x))·g′(x)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Правило цепочки.</span><span class="lang-inline" data-lang-block="en">The chain rule.</span><span class="lang-inline" data-lang-block="uz">Zanjir qoidasi.</span></p>
+</article>
+        
+      </div>
+    </section>
+    
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2><span class="lang-inline" data-lang-block="ru">Интегралы</span><span class="lang-inline" data-lang-block="en">Integrals</span><span class="lang-inline" data-lang-block="uz">Integrallar</span></h2>
+        <span class="formula-group__count">5</span>
+      </div>
+      <div class="formula-grid">
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Степенная</span><span class="lang-inline" data-lang-block="en">Power</span><span class="lang-inline" data-lang-block="uz">Daraja</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫xⁿ dx = xⁿ⁺¹/(n+1) + C" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫xⁿ dx = xⁿ⁺¹/(n+1) + C</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для n ≠ −1.</span><span class="lang-inline" data-lang-block="en">For n ≠ −1.</span><span class="lang-inline" data-lang-block="uz">n ≠ −1 uchun.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Обратная</span><span class="lang-inline" data-lang-block="en">Reciprocal</span><span class="lang-inline" data-lang-block="uz">Teskari</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫dx/x = ln|x| + C" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫dx/x = ln|x| + C</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для x ≠ 0.</span><span class="lang-inline" data-lang-block="en">For x ≠ 0.</span><span class="lang-inline" data-lang-block="uz">x ≠ 0 uchun.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Экспонента</span><span class="lang-inline" data-lang-block="en">Exponential</span><span class="lang-inline" data-lang-block="uz">Eksponenta</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫eˣ dx = eˣ + C" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫eˣ dx = eˣ + C</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Константа интегрирования обязательна.</span><span class="lang-inline" data-lang-block="en">The constant of integration is required.</span><span class="lang-inline" data-lang-block="uz">Integrallash konstantasi shart.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Синус и косинус</span><span class="lang-inline" data-lang-block="en">Sine and cosine</span><span class="lang-inline" data-lang-block="uz">Sinus va kosinus</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫sin x dx = −cos x + C" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫sin x dx = −cos x + C</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">∫cos x dx = sin x + C.</span><span class="lang-inline" data-lang-block="en">∫cos x dx = sin x + C.</span><span class="lang-inline" data-lang-block="uz">∫cos x dx = sin x + C.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">По частям</span><span class="lang-inline" data-lang-block="en">Integration by parts</span><span class="lang-inline" data-lang-block="uz">Bo‘laklab integrallash</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫u dv = uv − ∫v du" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫u dv = uv − ∫v du</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Выбор u и dv — ключ к успеху.</span><span class="lang-inline" data-lang-block="en">Choosing u and dv is the key.</span><span class="lang-inline" data-lang-block="uz">u va dv ni tanlash muvaffaqiyat kaliti.</span></p>
+</article>
+        
+      </div>
+    </section>
+    
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2><span class="lang-inline" data-lang-block="ru">Ряды и приближения</span><span class="lang-inline" data-lang-block="en">Series and approximations</span><span class="lang-inline" data-lang-block="uz">Qatorlar va yaqinlashuvlar</span></h2>
+        <span class="formula-group__count">5</span>
+      </div>
+      <div class="formula-grid">
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Геометрический ряд</span><span class="lang-inline" data-lang-block="en">Geometric series</span><span class="lang-inline" data-lang-block="uz">Geometrik qator</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Σ qⁿ = 1/(1−q), |q| &lt; 1" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Σ qⁿ = 1/(1−q), |q| &lt; 1</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Сумма бесконечной геометрической прогрессии.</span><span class="lang-inline" data-lang-block="en">Sum of an infinite geometric progression.</span><span class="lang-inline" data-lang-block="uz">Cheksiz geometrik progressiya yig‘indisi.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Экспонента</span><span class="lang-inline" data-lang-block="en">Exponential</span><span class="lang-inline" data-lang-block="uz">Eksponenta</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="eˣ = Σ xⁿ/n!" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">eˣ = Σ xⁿ/n!</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Сходится для всех x.</span><span class="lang-inline" data-lang-block="en">Converges for all x.</span><span class="lang-inline" data-lang-block="uz">Barcha x uchun yaqinlashadi.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Синус</span><span class="lang-inline" data-lang-block="en">Sine</span><span class="lang-inline" data-lang-block="uz">Sinus</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="sin x = x − x³/3! + x⁵/5! − …" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">sin x = x − x³/3! + x⁵/5! − …</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Ряд Тейлора в нуле.</span><span class="lang-inline" data-lang-block="en">Taylor series at zero.</span><span class="lang-inline" data-lang-block="uz">Noldagi Teylor qatori.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Косинус</span><span class="lang-inline" data-lang-block="en">Cosine</span><span class="lang-inline" data-lang-block="uz">Kosinus</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="cos x = 1 − x²/2! + x⁴/4! − …" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">cos x = 1 − x²/2! + x⁴/4! − …</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Ряд Тейлора в нуле.</span><span class="lang-inline" data-lang-block="en">Taylor series at zero.</span><span class="lang-inline" data-lang-block="uz">Noldagi Teylor qatori.</span></p>
+</article>
+        
+        <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Бином Ньютона</span><span class="lang-inline" data-lang-block="en">Binomial theorem</span><span class="lang-inline" data-lang-block="uz">Nyuton binomi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(1+x)ⁿ = Σ C(n,k) xᵏ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(1+x)ⁿ = Σ C(n,k) xᵏ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для целых n ≥ 0.</span><span class="lang-inline" data-lang-block="en">For integer n ≥ 0.</span><span class="lang-inline" data-lang-block="uz">Butun n ≥ 0 uchun.</span></p>
+</article>
+        
+      </div>
+    </section>
+    
+
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2 data-i18n="library.section_formulas">Формулы разделов</h2>
+        <span class="formula-group__count">42</span>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra"><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Определитель 2×2</span><span class="lang-inline" data-lang-block="en">2×2 determinant</span><span class="lang-inline" data-lang-block="uz">2×2 determinant</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="det [[a, b], [c, d]] = ad − bc" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">det [[a, b], [c, d]] = ad − bc</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для матриц большего размера используйте разложение по строке или приведение к треугольному виду.</span><span class="lang-inline" data-lang-block="en">For larger matrices use cofactor expansion or row reduction to triangular form.</span><span class="lang-inline" data-lang-block="uz">Kattaroq matritsalar uchun satr bo‘yicha yoyish yoki uchburchak ko‘rinishga keltirishdan foydalaning.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Обратная матрица 2×2</span><span class="lang-inline" data-lang-block="en">2×2 inverse</span><span class="lang-inline" data-lang-block="uz">2×2 teskari matritsa</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="A⁻¹ = (1 / det A) · [[d, −b], [−c, a]]" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">A⁻¹ = (1 / det A) · [[d, −b], [−c, a]]</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Обратная матрица существует только при det A ≠ 0.</span><span class="lang-inline" data-lang-block="en">The inverse exists only when det A ≠ 0.</span><span class="lang-inline" data-lang-block="uz">Teskari matritsa faqat det A ≠ 0 bo‘lganda mavjud.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Ранг и дефект</span><span class="lang-inline" data-lang-block="en">Rank–nullity theorem</span><span class="lang-inline" data-lang-block="uz">Rang–defekt teoremasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="rank A + nullity A = n" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">rank A + nullity A = n</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">n — число столбцов матрицы A.</span><span class="lang-inline" data-lang-block="en">n is the number of columns of A.</span><span class="lang-inline" data-lang-block="uz">n — A matritsasining ustunlar soni.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Решение через обратную</span><span class="lang-inline" data-lang-block="en">Solution via inverse</span><span class="lang-inline" data-lang-block="uz">Teskari matritsa orqali yechim</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Ax = b  ⇒  x = A⁻¹b" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Ax = b  ⇒  x = A⁻¹b</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Работает для квадратной невырожденной матрицы. Для прямоугольных систем удобнее метод Гаусса.</span><span class="lang-inline" data-lang-block="en">Works for a square nonsingular matrix. For rectangular systems, Gaussian elimination is more convenient.</span><span class="lang-inline" data-lang-block="uz">Kvadrat xosmas matritsa uchun ishlaydi. To‘g‘ri to‘rtburchakli sistemalar uchun Gauss usuli qulayroq.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Характеристическое уравнение</span><span class="lang-inline" data-lang-block="en">Characteristic equation</span><span class="lang-inline" data-lang-block="uz">Xarakteristik tenglama</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="det(A − λI) = 0" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">det(A − λI) = 0</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Корни этого уравнения — собственные значения матрицы A.</span><span class="lang-inline" data-lang-block="en">The roots of this equation are the eigenvalues of A.</span><span class="lang-inline" data-lang-block="uz">Bu tenglamaning ildizlari A matritsasining xos qiymatlaridir.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Умножение матриц</span><span class="lang-inline" data-lang-block="en">Matrix multiplication</span><span class="lang-inline" data-lang-block="uz">Matritsalarni ko‘paytirish</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(AB)ᵢⱼ = Σₖ aᵢₖ bₖⱼ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(AB)ᵢⱼ = Σₖ aᵢₖ bₖⱼ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Строка i матрицы A умножается на столбец j матрицы B. Число столбцов A должно равняться числу строк B.</span><span class="lang-inline" data-lang-block="en">Row i of A is multiplied by column j of B. The number of columns of A must equal the number of rows of B.</span><span class="lang-inline" data-lang-block="uz">A ning i-satrи B ning j-ustuniga ko‘paytiriladi. A ustunlari soni B satrlari soniga teng bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">След матрицы</span><span class="lang-inline" data-lang-block="en">Matrix trace</span><span class="lang-inline" data-lang-block="uz">Matritsa izi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="tr A = a₁₁ + a₂₂ + … + aₙₙ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">tr A = a₁₁ + a₂₂ + … + aₙₙ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">След равен сумме собственных значений и не меняется при транспонировании.</span><span class="lang-inline" data-lang-block="en">The trace equals the sum of eigenvalues and is invariant under transposition.</span><span class="lang-inline" data-lang-block="uz">Iz xos qiymatlar yig‘indisiga teng va transponirlashda o‘zgarmaydi.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus"><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Определение производной</span><span class="lang-inline" data-lang-block="en">Derivative definition</span><span class="lang-inline" data-lang-block="uz">Hosila ta’rifi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="f′(x) = lim(h→0) (f(x+h) − f(x)) / h" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">f′(x) = lim(h→0) (f(x+h) − f(x)) / h</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Предел отношения приращений.</span><span class="lang-inline" data-lang-block="en">Limit of the difference quotient.</span><span class="lang-inline" data-lang-block="uz">Orttirmalar nisbatining limiti.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Степенное правило</span><span class="lang-inline" data-lang-block="en">Power rule</span><span class="lang-inline" data-lang-block="uz">Daraja qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(xⁿ)′ = n · xⁿ⁻¹" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(xⁿ)′ = n · xⁿ⁻¹</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Работает для любого вещественного n при допустимых x.</span><span class="lang-inline" data-lang-block="en">Valid for real n where the expression is defined.</span><span class="lang-inline" data-lang-block="uz">Ifoda aniqlangan x uchun ixtiyoriy haqiqiy n da o‘rinli.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Произведение и частное</span><span class="lang-inline" data-lang-block="en">Product and quotient</span><span class="lang-inline" data-lang-block="uz">Ko‘paytma va bo‘linma</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(uv)′ = u′v + uv′;  (u/v)′ = (u′v − uv′) / v²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(uv)′ = u′v + uv′;  (u/v)′ = (u′v − uv′) / v²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Правило частного требует v ≠ 0.</span><span class="lang-inline" data-lang-block="en">The quotient rule requires v ≠ 0.</span><span class="lang-inline" data-lang-block="uz">Bo‘linma qoidasi v ≠ 0 bo‘lishini talab qiladi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Ньютон–Лейбниц</span><span class="lang-inline" data-lang-block="en">Newton–Leibniz</span><span class="lang-inline" data-lang-block="uz">Nyuton–Leybnits</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ₐᵇ f(x) dx = F(b) − F(a)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ₐᵇ f(x) dx = F(b) − F(a)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">F — любая первообразная функции f.</span><span class="lang-inline" data-lang-block="en">F is any antiderivative of f.</span><span class="lang-inline" data-lang-block="uz">F — f funksiyaning ixtiyoriy boshlang‘ich funksiyasi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Тейлор в точке a</span><span class="lang-inline" data-lang-block="en">Taylor at a</span><span class="lang-inline" data-lang-block="uz">Teylor a nuqtada</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="f(x) ≈ Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">f(x) ≈ Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Сумма по n от 0 до выбранного порядка.</span><span class="lang-inline" data-lang-block="en">Sum over n from 0 to the chosen order.</span><span class="lang-inline" data-lang-block="uz">n bo‘yicha 0 dan tanlangan tartibgacha yig‘indi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Цепное правило</span><span class="lang-inline" data-lang-block="en">Chain rule</span><span class="lang-inline" data-lang-block="uz">Zanjir qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(f(g(x)))′ = f′(g(x)) · g′(x)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(f(g(x)))′ = f′(g(x)) · g′(x)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Производная сложной функции — произведение внешней и внутренней производных.</span><span class="lang-inline" data-lang-block="en">The derivative of a composition is the product of the outer and inner derivatives.</span><span class="lang-inline" data-lang-block="uz">Murakkab funksiya hosilasi tashqi va ichki hosilalarning ko‘paytmasidir.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Интегрирование по частям</span><span class="lang-inline" data-lang-block="en">Integration by parts</span><span class="lang-inline" data-lang-block="uz">Bo‘laklab integrallash</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ u dv = uv − ∫ v du" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ u dv = uv − ∫ v du</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Помогает, когда подынтегральное выражение — произведение функции и производной другой.</span><span class="lang-inline" data-lang-block="en">Useful when the integrand is a product of a function and the derivative of another.</span><span class="lang-inline" data-lang-block="uz">Integral ostidagi ifoda funksiya va boshqa funksiya hosilasining ko‘paytmasi bo‘lganda yordam beradi.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression"><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Линейная модель</span><span class="lang-inline" data-lang-block="en">Linear model</span><span class="lang-inline" data-lang-block="uz">Chiziqli model</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="ŷ = kx + b" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">ŷ = kx + b</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">k — наклон, b — сдвиг.</span><span class="lang-inline" data-lang-block="en">k is the slope, b is the intercept.</span><span class="lang-inline" data-lang-block="uz">k — qiyalik, b — siljish.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Наклон МНК</span><span class="lang-inline" data-lang-block="en">Least-squares slope</span><span class="lang-inline" data-lang-block="uz">EKK qiyaligi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="k = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">k = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Знаменатель должен быть отличен от нуля.</span><span class="lang-inline" data-lang-block="en">The denominator must be nonzero.</span><span class="lang-inline" data-lang-block="uz">Maxraj noldan farqli bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сдвиг МНК</span><span class="lang-inline" data-lang-block="en">Least-squares intercept</span><span class="lang-inline" data-lang-block="uz">EKK siljishi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="b = ȳ − kx̄" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">b = ȳ − kx̄</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Прямая проходит через точку средних (x̄, ȳ).</span><span class="lang-inline" data-lang-block="en">The line passes through the means (x̄, ȳ).</span><span class="lang-inline" data-lang-block="uz">To‘g‘ri chiziq o‘rtacha nuqta (x̄, ȳ) orqali o‘tadi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Коэффициент детерминации</span><span class="lang-inline" data-lang-block="en">Coefficient of determination</span><span class="lang-inline" data-lang-block="uz">Determinatsiya koeffitsiyenti</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="R² = 1 − SSres / SStot" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">R² = 1 − SSres / SStot</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">SSres — сумма квадратов остатков, SStot — общая дисперсия.</span><span class="lang-inline" data-lang-block="en">SSres is the residual sum of squares, SStot is the total sum of squares.</span><span class="lang-inline" data-lang-block="uz">SSres — qoldiqlar kvadratlari yig‘indisi, SStot — umumiy kvadratlar yig‘indisi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">RMSE</span><span class="lang-inline" data-lang-block="en">RMSE</span><span class="lang-inline" data-lang-block="uz">RMSE</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="RMSE = √(Σ(yᵢ−ŷᵢ)² / n)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">RMSE = √(Σ(yᵢ−ŷᵢ)² / n)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Средняя ошибка в единицах y.</span><span class="lang-inline" data-lang-block="en">Average error in units of y.</span><span class="lang-inline" data-lang-block="uz">y birliklaridagi o‘rtacha xato.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">МНК для прямой</span><span class="lang-inline" data-lang-block="en">Least-squares line</span><span class="lang-inline" data-lang-block="uz">Chiziq uchun EKK</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="a = Sxy / Sxx,  b = ȳ − a·x̄" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">a = Sxy / Sxx,  b = ȳ − a·x̄</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span><span class="lang-inline" data-lang-block="en">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span><span class="lang-inline" data-lang-block="uz">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Коэффициент детерминации</span><span class="lang-inline" data-lang-block="en">Coefficient of determination</span><span class="lang-inline" data-lang-block="uz">Determinatsiya koeffitsiyenti</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="R² = 1 − SSres / SStot" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">R² = 1 − SSres / SStot</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">SSres — сумма квадратов остатков, SStot — общий разброс y около среднего.</span><span class="lang-inline" data-lang-block="en">SSres is the residual sum of squares, SStot is the total variation of y about its mean.</span><span class="lang-inline" data-lang-block="uz">SSres — qoldiqlar kvadratlari yig‘indisi, SStot — y ning o‘rtacha atrofidagi umumiy tarqoqligi.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry"><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Длина вектора</span><span class="lang-inline" data-lang-block="en">Vector length</span><span class="lang-inline" data-lang-block="uz">Vektor uzunligi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="|u| = √(u₁² + u₂² + u₃²)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">|u| = √(u₁² + u₂² + u₃²)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для 2D уберите третью координату.</span><span class="lang-inline" data-lang-block="en">For 2D omit the third coordinate.</span><span class="lang-inline" data-lang-block="uz">2D uchun uchinchi koordinatani tashlab yuboring.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Угол между векторами</span><span class="lang-inline" data-lang-block="en">Angle between vectors</span><span class="lang-inline" data-lang-block="uz">Vektorlar orasidagi burchak</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="cos θ = (u·v) / (|u||v|)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">cos θ = (u·v) / (|u||v|)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Векторы должны быть ненулевыми.</span><span class="lang-inline" data-lang-block="en">Both vectors must be nonzero.</span><span class="lang-inline" data-lang-block="uz">Ikkala vektor ham nolmas bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Площадь треугольника</span><span class="lang-inline" data-lang-block="en">Triangle area</span><span class="lang-inline" data-lang-block="uz">Uchburchak yuzasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="S = √(p(p−a)(p−b)(p−c)),  p = (a+b+c)/2" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">S = √(p(p−a)(p−b)(p−c)),  p = (a+b+c)/2</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Формула Герона; стороны должны удовлетворять неравенству треугольника.</span><span class="lang-inline" data-lang-block="en">Heron&#39;s formula; sides must satisfy the triangle inequality.</span><span class="lang-inline" data-lang-block="uz">Geron formulasi; tomonlar uchburchak tengsizligini qanoatlantirishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Длина окружности и площадь круга</span><span class="lang-inline" data-lang-block="en">Circle circumference and area</span><span class="lang-inline" data-lang-block="uz">Aylana uzunligi va doira yuzasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="C = 2πr;  S = πr²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">C = 2πr;  S = πr²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">r — радиус.</span><span class="lang-inline" data-lang-block="en">r is the radius.</span><span class="lang-inline" data-lang-block="uz">r — radius.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сфера и цилиндр</span><span class="lang-inline" data-lang-block="en">Sphere and cylinder</span><span class="lang-inline" data-lang-block="uz">Shar va silindr</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Vсферы = 4πr³/3;  Vцил. = πr²h" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Vсферы = 4πr³/3;  Vцил. = πr²h</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Площадь поверхности сферы: 4πr².</span><span class="lang-inline" data-lang-block="en">Sphere surface area: 4πr².</span><span class="lang-inline" data-lang-block="uz">Shar sirti yuzasi: 4πr².</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Расстояние до плоскости</span><span class="lang-inline" data-lang-block="en">Distance to a plane</span><span class="lang-inline" data-lang-block="uz">Tekislikkacha masofa</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="d = |ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">d = |ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Плоскость задана уравнением ax + by + cz + d = 0, точка — (x₀, y₀, z₀).</span><span class="lang-inline" data-lang-block="en">The plane is ax + by + cz + d = 0 and the point is (x₀, y₀, z₀).</span><span class="lang-inline" data-lang-block="uz">Tekislik ax + by + cz + d = 0, nuqta (x₀, y₀, z₀) bilan berilgan.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Площадь через векторное произведение</span><span class="lang-inline" data-lang-block="en">Area via cross product</span><span class="lang-inline" data-lang-block="uz">Vektor ko‘paytma orqali yuza</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="S = ½ |u × v|" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">S = ½ |u × v|</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для треугольника, построенного на векторах u и v.</span><span class="lang-inline" data-lang-block="en">For the triangle spanned by vectors u and v.</span><span class="lang-inline" data-lang-block="uz">u va v vektorlari ustida qurilgan uchburchak uchun.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability"><span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сочетания</span><span class="lang-inline" data-lang-block="en">Combinations</span><span class="lang-inline" data-lang-block="uz">Kombinatsiyalar</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="C(n,k) = n! / (k!(n−k)!)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">C(n,k) = n! / (k!(n−k)!)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Порядок не важен; 0 ≤ k ≤ n.</span><span class="lang-inline" data-lang-block="en">Order does not matter; 0 ≤ k ≤ n.</span><span class="lang-inline" data-lang-block="uz">Tartib muhim emas; 0 ≤ k ≤ n.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Биномиальная вероятность</span><span class="lang-inline" data-lang-block="en">Binomial probability</span><span class="lang-inline" data-lang-block="uz">Binom ehtimolligi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="P(X=k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">P(X=k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">n независимых испытаний, вероятность успеха p.</span><span class="lang-inline" data-lang-block="en">n independent trials, success probability p.</span><span class="lang-inline" data-lang-block="uz">n ta mustaqil sinov, muvaffaqiyat ehtimolligi p.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Нормальная плотность</span><span class="lang-inline" data-lang-block="en">Normal density</span><span class="lang-inline" data-lang-block="uz">Normal zichlik</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="φ(x) = 1/(σ√(2π)) · e^(−(x−μ)²/(2σ²))" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">φ(x) = 1/(σ√(2π)) · e^(−(x−μ)²/(2σ²))</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">μ — среднее, σ &gt; 0 — стандартное отклонение.</span><span class="lang-inline" data-lang-block="en">μ is the mean, σ &gt; 0 is the standard deviation.</span><span class="lang-inline" data-lang-block="uz">μ — o‘rtacha, σ &gt; 0 — standart og‘ish.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Байес</span><span class="lang-inline" data-lang-block="en">Bayes</span><span class="lang-inline" data-lang-block="uz">Bayes</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="P(A|B) = P(B|A)P(A) / P(B)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">P(A|B) = P(B|A)P(A) / P(B)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">P(B) = P(B|A)P(A) + P(B|¬A)P(¬A).</span><span class="lang-inline" data-lang-block="en">P(B) = P(B|A)P(A) + P(B|¬A)P(¬A).</span><span class="lang-inline" data-lang-block="uz">P(B) = P(B|A)P(A) + P(B|¬A)P(¬A).</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Среднее и дисперсия</span><span class="lang-inline" data-lang-block="en">Mean and variance</span><span class="lang-inline" data-lang-block="uz">O‘rtacha va dispersiya</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="x̄ = Σxᵢ/n;  s² = Σ(xᵢ−x̄)²/(n−1)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">x̄ = Σxᵢ/n;  s² = Σ(xᵢ−x̄)²/(n−1)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Выборочная дисперсия использует n−1; генеральная — n.</span><span class="lang-inline" data-lang-block="en">Sample variance uses n−1; population variance uses n.</span><span class="lang-inline" data-lang-block="uz">Tanlanma dispersiya n−1, bosh to‘plam dispersiyasi n dan foydalanadi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Формула Байеса</span><span class="lang-inline" data-lang-block="en">Bayes&#39; formula</span><span class="lang-inline" data-lang-block="uz">Bayes formulasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="P(A|B) = P(B|A)·P(A) / P(B)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">P(A|B) = P(B|A)·P(A) / P(B)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Позволяет обновить вероятность гипотезы после наблюдения события B.</span><span class="lang-inline" data-lang-block="en">Updates the probability of a hypothesis after observing event B.</span><span class="lang-inline" data-lang-block="uz">B hodisasi kuzatilgandan keyin gipoteza ehtimolini yangilaydi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Дисперсия</span><span class="lang-inline" data-lang-block="en">Variance</span><span class="lang-inline" data-lang-block="uz">Dispersiya</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Var(X) = E[X²] − (E[X])²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Var(X) = E[X²] − (E[X])²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Стандартное отклонение σ = √Var(X) измеряется в тех же единицах, что и X.</span><span class="lang-inline" data-lang-block="en">The standard deviation σ = √Var(X) is measured in the same units as X.</span><span class="lang-inline" data-lang-block="uz">Standart chetlanish σ = √Var(X) X bilan bir xil birliklarda o‘lchanadi.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+      <div class="formula-subgroup">
+        <h3><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods"><span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span> <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Оценка бисекции</span><span class="lang-inline" data-lang-block="en">Bisection error</span><span class="lang-inline" data-lang-block="uz">Biseksiya xatosi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="|xₙ − x*| ≤ (b−a) / 2ⁿ" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">|xₙ − x*| ≤ (b−a) / 2ⁿ</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">После n делений отрезка.</span><span class="lang-inline" data-lang-block="en">After n halvings of the interval.</span><span class="lang-inline" data-lang-block="uz">Oraliq n marta ikkiga bo‘lingandan keyin.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Итерация Ньютона</span><span class="lang-inline" data-lang-block="en">Newton iteration</span><span class="lang-inline" data-lang-block="uz">Nyuton iteratsiyasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Требуется f′(xₙ) ≠ 0.</span><span class="lang-inline" data-lang-block="en">Requires f′(xₙ) ≠ 0.</span><span class="lang-inline" data-lang-block="uz">f′(xₙ) ≠ 0 talab qilinadi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Метод трапеций</span><span class="lang-inline" data-lang-block="en">Trapezoidal rule</span><span class="lang-inline" data-lang-block="uz">Trapetsiya qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ₐᵇ f ≈ h/2 · [f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ]" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ₐᵇ f ≈ h/2 · [f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ]</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">h = (b−a)/n.</span><span class="lang-inline" data-lang-block="en">h = (b−a)/n.</span><span class="lang-inline" data-lang-block="uz">h = (b−a)/n.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Метод Симпсона</span><span class="lang-inline" data-lang-block="en">Simpson&#39;s rule</span><span class="lang-inline" data-lang-block="uz">Simpson qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ₐᵇ f ≈ h/3 · [f₀ + 4f₁ + 2f₂ + … + fₙ]" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ₐᵇ f ≈ h/3 · [f₀ + 4f₁ + 2f₂ + … + fₙ]</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Обычно требует чётного n.</span><span class="lang-inline" data-lang-block="en">Usually requires even n.</span><span class="lang-inline" data-lang-block="uz">Odatda juft n talab qiladi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Эйлер и Рунге–Кутта</span><span class="lang-inline" data-lang-block="en">Euler and Runge–Kutta</span><span class="lang-inline" data-lang-block="uz">Eyler va Runge–Kutta</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="yₙ₊₁ = yₙ + h·f(xₙ,yₙ)  (Euler)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">yₙ₊₁ = yₙ + h·f(xₙ,yₙ)  (Euler)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">RK4 использует четыре наклона на шаг и точнее.</span><span class="lang-inline" data-lang-block="en">RK4 uses four slopes per step and is more accurate.</span><span class="lang-inline" data-lang-block="uz">RK4 har qadamda to‘rt qiyalikdan foydalanadi va aniqroq.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Метод Ньютона</span><span class="lang-inline" data-lang-block="en">Newton&#39;s method</span><span class="lang-inline" data-lang-block="uz">Nyuton usuli</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Требует f′(xₙ) ≠ 0 и хорошего начального приближения.</span><span class="lang-inline" data-lang-block="en">Requires f′(xₙ) ≠ 0 and a good initial guess.</span><span class="lang-inline" data-lang-block="uz">f′(xₙ) ≠ 0 va yaxshi boshlang‘ich yaqinlashuv talab qiladi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Метод трапеций</span><span class="lang-inline" data-lang-block="en">Trapezoidal rule</span><span class="lang-inline" data-lang-block="uz">Trapetsiya qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ₐᵇ f ≈ h/2 · (f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ₐᵇ f ≈ h/2 · (f₀ + 2f₁ + … + 2fₙ₋₁ + fₙ)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">h = (b − a)/n — шаг сетки. Чем больше n, тем точнее приближение.</span><span class="lang-inline" data-lang-block="en">h = (b − a)/n is the grid step. Larger n gives a more accurate approximation.</span><span class="lang-inline" data-lang-block="uz">h = (b − a)/n — to‘r qadami. n qancha katta bo‘lsa, yaqinlashuv shuncha aniq.</span></p>
+</article>
+          
+        </div>
+      </div>
+      
+    </section>
+
+    <p class="formula-empty" id="formula-empty" hidden data-i18n="library.no_results">Ничего не найдено. Попробуйте другой запрос.</p>
+  </div>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+<script src="../D:/Python projects/Quantix/static/js/pages/library.js?v=5"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

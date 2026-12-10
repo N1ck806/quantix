@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="library">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="L2IM7C3aR-DDlUl0G8GxnKMsPBZMxxT0bxNKSO7emJA">
+  <title>Математический анализ — Библиотека Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/laboratory.css?v=4">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/library.css?v=6">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item is-active">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>6</strong><span>разделов</span></div>
+        <div><strong>42</strong><span>формул</span></div>
+        <div><strong>12</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            
+            <li><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra" class="nav-link ">A <span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus" class="nav-link active">∫ <span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression" class="nav-link ">R² <span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry" class="nav-link ">△ <span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability" class="nav-link ">P <span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods" class="nav-link ">≈ <span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link " data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" class="nav-link " data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="../D:/Python projects/Quantix/laboratory/index.html">Открыть лабораторию</a>
+        <a class="librail__pdf" href="https://github.com/N1ck806/quantix" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        
+<div class="lib-view" data-lib-view="calculus" data-lib-title="Математический анализ — Библиотека Quantix">
+  <section class="library-hero library-hero--section">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current"><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></span>
+      </nav>
+      <div class="section-hero">
+        <div class="section-hero__text">
+          <span class="hero-eyebrow" data-i18n="library.section_eyebrow">Раздел библиотеки</span>
+          <div class="section-hero__title">
+            <span class="section-hero__symbol" aria-hidden="true">∫</span>
+            <h1><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></h1>
+          </div>
+          <p class="library-hero__lead"><span class="lang-inline" data-lang-block="ru">Пределы, производные и интегралы описывают изменение и накопление величин.</span><span class="lang-inline" data-lang-block="en">Limits, derivatives and integrals describe change and accumulation.</span><span class="lang-inline" data-lang-block="uz">Limitlar, hosilalar va integrallar o‘zgarish hamda to‘planishni tavsiflaydi.</span></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../D:/Python projects/Quantix/laboratory/index.html#calc-deriv">
+              <span data-i18n="library.open_tool">Открыть инструмент</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="#basics" data-i18n="library.jump_basics">С нуля</a>
+            <a class="btn" href="#examples" data-i18n="library.jump_examples">Примеры</a>
+            <a class="btn btn-ghost" href="#formulas" data-i18n="library.jump_formulas">К формулам</a>
+            <a class="btn btn-ghost" href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="library.all_sections">Все разделы</a>
+          </div>
+        </div>
+        <div class="section-hero__card">
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.basics_short">с нуля</span></div>
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.examples_short">примеров</span></div>
+          <div class="section-hero__metric"><strong>7</strong><span data-i18n="library.formulas_short">формул</span></div>
+          <div class="section-hero__metric"><strong>6</strong><span data-i18n="library.concepts_short">понятий</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container library-layout">
+    <main class="library-main">
+      <section class="library-panel" id="basics">
+        <div class="library-panel__head">
+          <span class="library-panel__num">01</span>
+          <div><h2 data-i18n="library.from_zero">С нуля</h2><p data-i18n="library.from_zero_sub">Самое важное простыми словами — начните отсюда.</p></div>
+        </div>
+        <div class="basics-list">
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Производная простыми словами</span><span class="lang-inline" data-lang-block="en">Derivative in plain words</span><span class="lang-inline" data-lang-block="uz">Hosila oddiy so‘zlar bilan</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Производная показывает, насколько быстро меняется функция. Если f′(x) &gt; 0, график растёт; если f′(x) &lt; 0 — убывает. В точке, где производная равна нулю, график может иметь вершину (максимум или минимум).</span><span class="lang-inline" data-lang-block="en">The derivative shows how fast a function changes. If f′(x) &gt; 0 the graph grows; if f′(x) &lt; 0 it decreases. Where the derivative is zero the graph may have a peak or a valley (maximum or minimum).</span><span class="lang-inline" data-lang-block="uz">Hosila funksiya qanchalik tez o‘zgarishini ko‘rsatadi. f′(x) &gt; 0 bo‘lsa grafik o‘sadi; f′(x) &lt; 0 bo‘lsa kamayadi. Hosila nolga teng bo‘lgan nuqtada grafik cho‘qqi yoki vodiyga (maksimum yoki minimumga) ega bo‘lishi mumkin.</span></p>
+          </article>
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Интеграл простыми словами</span><span class="lang-inline" data-lang-block="en">Integral in plain words</span><span class="lang-inline" data-lang-block="uz">Integral oddiy so‘zlar bilan</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Интеграл собирает маленькие кусочки в целое: площадь под графиком, пройденный путь, накопленную сумму. Определённый интеграл считает площадь со знаком, а неопределённый — восстанавливает первообразную.</span><span class="lang-inline" data-lang-block="en">An integral accumulates small pieces into a whole: area under a curve, distance travelled, a running total. A definite integral computes signed area, while an indefinite integral recovers an antiderivative.</span><span class="lang-inline" data-lang-block="uz">Integral kichik bo‘laklarni butunga yig‘adi: egri chiziq ostidagi yuza, bosib o‘tilgan yo‘l, to‘plangan summa. Aniq integral ishorali yuzani hisoblaydi, noaniq integral esa boshlang‘ich funksiyani tiklaydi.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="theory">
+        <div class="library-panel__head">
+          <span class="library-panel__num">02</span>
+          <div><h2 data-i18n="library.theory">Теория</h2><p data-i18n="library.theory_sub">Коротко о главном — без лишних формул.</p></div>
+        </div>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Производная как скорость</span><span class="lang-inline" data-lang-block="en">Derivative as a rate</span><span class="lang-inline" data-lang-block="uz">Hosila tezlik sifatida</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Производная f′(x) — мгновенная скорость изменения функции. Геометрически это угловой коэффициент касательной. Знак производной показывает рост или убывание, а нули — возможные экстремумы.</span><span class="lang-inline" data-lang-block="en">The derivative f′(x) is the instantaneous rate of change. Geometrically it is the slope of the tangent line. Its sign shows growth or decay, and its zeros mark possible extrema.</span><span class="lang-inline" data-lang-block="uz">Hosila f′(x) — funksiyaning oniy o‘zgarish tezligi. Geometrik jihatdan u urinmaning burchak koeffitsiyenti. Hosila ishorasi o‘sish yoki kamayishni, nollari esa mumkin bo‘lgan ekstremumlarni ko‘rsatadi.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Интеграл как накопление</span><span class="lang-inline" data-lang-block="en">Integral as accumulation</span><span class="lang-inline" data-lang-block="uz">Integral to‘planish sifatida</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Определённый интеграл вычисляет площадь под графиком со знаком. Формула Ньютона–Лейбница связывает интеграл с первообразной: ∫ₐᵇ f(x) dx = F(b) − F(a).</span><span class="lang-inline" data-lang-block="en">A definite integral computes signed area under a curve. The Newton–Leibniz formula connects it with an antiderivative: ∫ₐᵇ f(x) dx = F(b) − F(a).</span><span class="lang-inline" data-lang-block="uz">Aniq integral egri chiziq ostidagi ishorali yuzani hisoblaydi. Nyuton–Leybnits formulasi integralni boshlang‘ich funksiya bilan bog‘laydi: ∫ₐᵇ f(x) dx = F(b) − F(a).</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Производная и интеграл — обратные операции</span><span class="lang-inline" data-lang-block="en">Derivative and integral are inverses</span><span class="lang-inline" data-lang-block="uz">Hosila va integral — teskari amallar</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Если F′(x) = f(x), то F называется первообразной f. Определённый интеграл накапливает мгновенные изменения: если f — скорость, то интеграл — пройденный путь. Эта связь называется основной теоремой анализа.</span><span class="lang-inline" data-lang-block="en">If F′(x) = f(x), then F is an antiderivative of f. A definite integral accumulates instantaneous changes: if f is velocity, the integral is distance travelled. This link is the fundamental theorem of calculus.</span><span class="lang-inline" data-lang-block="uz">Agar F′(x) = f(x) bo‘lsa, F f ning boshlang‘ich funksiyasi deyiladi. Aniq integral oniy o‘zgarishlarni to‘playdi: f tezlik bo‘lsa, integral bosib o‘tilgan yo‘ldir. Bu bog‘lanish analizning asosiy teoremasi deyiladi.</span></p>
+        </article>
+        
+      </section>
+
+      <section class="library-panel" id="concepts">
+        <div class="library-panel__head">
+          <span class="library-panel__num">03</span>
+          <div><h2 data-i18n="library.concepts">Ключевые понятия</h2><p data-i18n="library.concepts_sub">Слова, которые понадобятся в лаборатории.</p></div>
+        </div>
+        <div class="concept-grid">
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Предел</span><span class="lang-inline" data-lang-block="en">Limit</span><span class="lang-inline" data-lang-block="uz">Limit</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Значение, к которому стремится функция при приближении аргумента к точке. Предел может не существовать или быть бесконечным.</span><span class="lang-inline" data-lang-block="en">The value a function approaches as the argument approaches a point. A limit may fail to exist or be infinite.</span><span class="lang-inline" data-lang-block="uz">Argument nuqtaga yaqinlashganda funksiya intiladigan qiymat. Limit mavjud bo‘lmasligi yoki cheksiz bo‘lishi mumkin.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Экстремум</span><span class="lang-inline" data-lang-block="en">Extremum</span><span class="lang-inline" data-lang-block="uz">Ekstremum</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Локальный максимум или минимум. Кандидаты находятся из f′(x) = 0 или в точках, где производная не существует.</span><span class="lang-inline" data-lang-block="en">A local maximum or minimum. Candidates come from f′(x) = 0 or points where the derivative does not exist.</span><span class="lang-inline" data-lang-block="uz">Lokal maksimum yoki minimum. Nomzodlar f′(x) = 0 dan yoki hosila mavjud bo‘lmagan nuqtalardan topiladi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Точка перегиба</span><span class="lang-inline" data-lang-block="en">Inflection point</span><span class="lang-inline" data-lang-block="uz">Egri chiziq burilish nuqtasi</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Точка, где меняется направление выпуклости. Обычно связана с f″(x) = 0 и сменой знака второй производной.</span><span class="lang-inline" data-lang-block="en">A point where concavity changes. It is usually linked to f″(x) = 0 and a sign change of the second derivative.</span><span class="lang-inline" data-lang-block="uz">Qavariqlik yo‘nalishi o‘zgaradigan nuqta. Odatda f″(x) = 0 va ikkinchi hosila ishorasining o‘zgarishi bilan bog‘liq.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Ряд Тейлора</span><span class="lang-inline" data-lang-block="en">Taylor series</span><span class="lang-inline" data-lang-block="uz">Teylor qatori</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Приближение функции многочленом по производным в точке. Чем больше членов, тем точнее приближение в окрестности точки.</span><span class="lang-inline" data-lang-block="en">A polynomial approximation built from derivatives at a point. More terms give a better approximation near that point.</span><span class="lang-inline" data-lang-block="uz">Nuqtadagi hosilalar bo‘yicha funksiyani ko‘phad bilan yaqinlashtirish. Qancha ko‘p had bo‘lsa, nuqta atrofida yaqinlashuv shuncha aniq.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Непрерывность</span><span class="lang-inline" data-lang-block="en">Continuity</span><span class="lang-inline" data-lang-block="uz">Uzluksizlik</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Функция непрерывна в точке, если её предел совпадает со значением. Непрерывность нужна для теорем о промежуточном значении и для многих численных методов.</span><span class="lang-inline" data-lang-block="en">A function is continuous at a point if its limit equals its value. Continuity is required for the intermediate value theorem and many numerical methods.</span><span class="lang-inline" data-lang-block="uz">Funksiya nuqtada uzluksiz bo‘ladi, agar uning limiti qiymatiga teng bo‘lsa. Uzluksizlik oraliq qiymat teoremasi va ko‘p raqamli usullar uchun zarur.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Асимптота</span><span class="lang-inline" data-lang-block="en">Asymptote</span><span class="lang-inline" data-lang-block="uz">Asimptota</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Прямая, к которой график приближается, но не обязан её касаться. Вертикальные асимптоты ищут там, где функция уходит в бесконечность.</span><span class="lang-inline" data-lang-block="en">A line that a graph approaches without necessarily touching. Vertical asymptotes occur where the function tends to infinity.</span><span class="lang-inline" data-lang-block="uz">Grafik yaqinlashadigan, ammo tegishi shart bo‘lmagan to‘g‘ri chiziq. Vertikal asimptotalar funksiya cheksizlikka intiladigan joyda bo‘ladi.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="examples">
+        <div class="library-panel__head">
+          <span class="library-panel__num">04</span>
+          <div><h2 data-i18n="library.examples">Разобранные примеры</h2><p data-i18n="library.examples_sub">Пошаговые решения с ответом и объяснением.</p></div>
+        </div>
+        <div class="example-list">
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">01</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Производная и экстремумы</span><span class="lang-inline" data-lang-block="en">Derivative and extrema</span><span class="lang-inline" data-lang-block="uz">Hosila va ekstremumlar</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Найдите производную f(x) = x³ − 3x и точки экстремума.</span><span class="lang-inline" data-lang-block="en">Find the derivative of f(x) = x³ − 3x and its extrema.</span><span class="lang-inline" data-lang-block="uz">f(x) = x³ − 3x hosilasini va ekstremum nuqtalarini toping.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Дифференцируем по степенному правилу: f′(x) = 3x² − 3.</span><span class="lang-inline" data-lang-block="en">Differentiate with the power rule: f′(x) = 3x² − 3.</span><span class="lang-inline" data-lang-block="uz">Daraja qoidasi bo‘yicha differensiallaymiz: f′(x) = 3x² − 3.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Приравниваем к нулю: 3(x² − 1) = 0, значит x = −1 или x = 1.</span><span class="lang-inline" data-lang-block="en">Set it to zero: 3(x² − 1) = 0, so x = −1 or x = 1.</span><span class="lang-inline" data-lang-block="uz">Nolga tenglashtiramiz: 3(x² − 1) = 0, demak x = −1 yoki x = 1.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Вторая производная f″(x) = 6x. При x = −1 она отрицательна (максимум), при x = 1 положительна (минимум).</span><span class="lang-inline" data-lang-block="en">The second derivative is f″(x) = 6x. At x = −1 it is negative (maximum), at x = 1 it is positive (minimum).</span><span class="lang-inline" data-lang-block="uz">Ikkinchi hosila f″(x) = 6x. x = −1 da u manfiy (maksimum), x = 1 da musbat (minimum).</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">f′(x) = 3x² − 3; максимум в (−1, 2), минимум в (1, −2).</span><span class="lang-inline" data-lang-block="en">f′(x) = 3x² − 3; maximum at (−1, 2), minimum at (1, −2).</span><span class="lang-inline" data-lang-block="uz">f′(x) = 3x² − 3; maksimum (−1, 2) da, minimum (1, −2) da.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Знак второй производной показывает выпуклость. Если f″ &lt; 0, график выгнут вниз и критическая точка — максимум; если f″ &gt; 0 — минимум.</span><span class="lang-inline" data-lang-block="en">The sign of the second derivative shows concavity. If f″ &lt; 0 the graph bends down and the critical point is a maximum; if f″ &gt; 0 it is a minimum.</span><span class="lang-inline" data-lang-block="uz">Ikkinchi hosila ishorasi qavariqlikni ko‘rsatadi. f″ &lt; 0 bo‘lsa grafik pastga qavariq va kritik nuqta maksimum; f″ &gt; 0 bo‘lsa minimum.</span></p>
+            </div>
+          </article>
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">02</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Определённый интеграл</span><span class="lang-inline" data-lang-block="en">A definite integral</span><span class="lang-inline" data-lang-block="uz">Aniq integral</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Вычислите ∫₀² (3x² + 2x) dx.</span><span class="lang-inline" data-lang-block="en">Compute ∫₀² (3x² + 2x) dx.</span><span class="lang-inline" data-lang-block="uz">∫₀² (3x² + 2x) dx ni hisoblang.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Находим первообразную: F(x) = x³ + x².</span><span class="lang-inline" data-lang-block="en">Find an antiderivative: F(x) = x³ + x².</span><span class="lang-inline" data-lang-block="uz">Boshlang‘ich funksiyani topamiz: F(x) = x³ + x².</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Подставляем верхний и нижний пределы: F(2) = 8 + 4 = 12, F(0) = 0.</span><span class="lang-inline" data-lang-block="en">Substitute the upper and lower limits: F(2) = 8 + 4 = 12, F(0) = 0.</span><span class="lang-inline" data-lang-block="uz">Yuqori va quyi chegaralarni qo‘yamiz: F(2) = 8 + 4 = 12, F(0) = 0.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">По формуле Ньютона–Лейбница вычитаем: 12 − 0 = 12.</span><span class="lang-inline" data-lang-block="en">By the Newton–Leibniz formula subtract: 12 − 0 = 12.</span><span class="lang-inline" data-lang-block="uz">Nyuton–Leybnits formulasi bo‘yicha ayiramiz: 12 − 0 = 12.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">∫₀² (3x² + 2x) dx = 12.</span><span class="lang-inline" data-lang-block="en">∫₀² (3x² + 2x) dx = 12.</span><span class="lang-inline" data-lang-block="uz">∫₀² (3x² + 2x) dx = 12.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Интеграл и производная — обратные операции. Мы нашли функцию, производная которой равна подынтегральному выражению, и оценили её на границах.</span><span class="lang-inline" data-lang-block="en">Integration and differentiation are inverse operations. We found a function whose derivative is the integrand and evaluated it at the boundaries.</span><span class="lang-inline" data-lang-block="uz">Integrallash va differensiallash — teskari amallar. Biz hosilasi integral ostidagi ifodaga teng funksiyani topdik va uni chegaralarda hisobladik.</span></p>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="formulas">
+        <div class="library-panel__head">
+          <span class="library-panel__num">05</span>
+          <div><h2 data-i18n="library.formulas">Формулы</h2><p data-i18n="library.formulas_sub">Нажмите ⧉, чтобы скопировать выражение.</p></div>
+        </div>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Определение производной</span><span class="lang-inline" data-lang-block="en">Derivative definition</span><span class="lang-inline" data-lang-block="uz">Hosila ta’rifi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="f′(x) = lim(h→0) (f(x+h) − f(x)) / h" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">f′(x) = lim(h→0) (f(x+h) − f(x)) / h</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Предел отношения приращений.</span><span class="lang-inline" data-lang-block="en">Limit of the difference quotient.</span><span class="lang-inline" data-lang-block="uz">Orttirmalar nisbatining limiti.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Степенное правило</span><span class="lang-inline" data-lang-block="en">Power rule</span><span class="lang-inline" data-lang-block="uz">Daraja qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(xⁿ)′ = n · xⁿ⁻¹" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(xⁿ)′ = n · xⁿ⁻¹</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Работает для любого вещественного n при допустимых x.</span><span class="lang-inline" data-lang-block="en">Valid for real n where the expression is defined.</span><span class="lang-inline" data-lang-block="uz">Ifoda aniqlangan x uchun ixtiyoriy haqiqiy n da o‘rinli.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Произведение и частное</span><span class="lang-inline" data-lang-block="en">Product and quotient</span><span class="lang-inline" data-lang-block="uz">Ko‘paytma va bo‘linma</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(uv)′ = u′v + uv′;  (u/v)′ = (u′v − uv′) / v²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(uv)′ = u′v + uv′;  (u/v)′ = (u′v − uv′) / v²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Правило частного требует v ≠ 0.</span><span class="lang-inline" data-lang-block="en">The quotient rule requires v ≠ 0.</span><span class="lang-inline" data-lang-block="uz">Bo‘linma qoidasi v ≠ 0 bo‘lishini talab qiladi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Ньютон–Лейбниц</span><span class="lang-inline" data-lang-block="en">Newton–Leibniz</span><span class="lang-inline" data-lang-block="uz">Nyuton–Leybnits</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ₐᵇ f(x) dx = F(b) − F(a)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ₐᵇ f(x) dx = F(b) − F(a)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">F — любая первообразная функции f.</span><span class="lang-inline" data-lang-block="en">F is any antiderivative of f.</span><span class="lang-inline" data-lang-block="uz">F — f funksiyaning ixtiyoriy boshlang‘ich funksiyasi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Тейлор в точке a</span><span class="lang-inline" data-lang-block="en">Taylor at a</span><span class="lang-inline" data-lang-block="uz">Teylor a nuqtada</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="f(x) ≈ Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">f(x) ≈ Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Сумма по n от 0 до выбранного порядка.</span><span class="lang-inline" data-lang-block="en">Sum over n from 0 to the chosen order.</span><span class="lang-inline" data-lang-block="uz">n bo‘yicha 0 dan tanlangan tartibgacha yig‘indi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Цепное правило</span><span class="lang-inline" data-lang-block="en">Chain rule</span><span class="lang-inline" data-lang-block="uz">Zanjir qoidasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="(f(g(x)))′ = f′(g(x)) · g′(x)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">(f(g(x)))′ = f′(g(x)) · g′(x)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Производная сложной функции — произведение внешней и внутренней производных.</span><span class="lang-inline" data-lang-block="en">The derivative of a composition is the product of the outer and inner derivatives.</span><span class="lang-inline" data-lang-block="uz">Murakkab funksiya hosilasi tashqi va ichki hosilalarning ko‘paytmasidir.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Интегрирование по частям</span><span class="lang-inline" data-lang-block="en">Integration by parts</span><span class="lang-inline" data-lang-block="uz">Bo‘laklab integrallash</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="∫ u dv = uv − ∫ v du" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">∫ u dv = uv − ∫ v du</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Помогает, когда подынтегральное выражение — произведение функции и производной другой.</span><span class="lang-inline" data-lang-block="en">Useful when the integrand is a product of a function and the derivative of another.</span><span class="lang-inline" data-lang-block="uz">Integral ostidagi ifoda funksiya va boshqa funksiya hosilasining ko‘paytmasi bo‘lganda yordam beradi.</span></p>
+</article>
+          
+        </div>
+        <div class="library-panel__footer">
+          <a class="btn btn-ghost btn-sm" href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-i18n="library.all_formulas">Все формулы платформы</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="library-aside">
+      <div class="aside-card">
+        <h2 data-i18n="library.jump_title">На этой странице</h2>
+        <div class="section-anchors">
+          <a href="#basics" data-i18n="library.from_zero">С нуля</a>
+          <a href="#theory" data-i18n="library.theory">Теория</a>
+          <a href="#concepts" data-i18n="library.concepts">Ключевые понятия</a>
+          <a href="#examples" data-i18n="library.examples">Разобранные примеры</a>
+          <a href="#formulas" data-i18n="library.formulas">Формулы</a>
+        </div>
+      </div>
+
+      <div class="aside-card aside-card--tools">
+        <h2 data-i18n="library.tools">Инструменты раздела</h2>
+        <div class="tool-link-list">
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#calc-deriv">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Производная</span><span class="lang-inline" data-lang-block="en">Derivative</span><span class="lang-inline" data-lang-block="uz">Hosila</span></strong><small><span class="lang-inline" data-lang-block="ru">Символьная производная и значение в точке.</span><span class="lang-inline" data-lang-block="en">Symbolic derivative and value at a point.</span><span class="lang-inline" data-lang-block="uz">Simvolik hosila va nuqtadagi qiymat.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#calc-integral">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Интеграл</span><span class="lang-inline" data-lang-block="en">Integral</span><span class="lang-inline" data-lang-block="uz">Integral</span></strong><small><span class="lang-inline" data-lang-block="ru">Неопределённый и определённый интеграл.</span><span class="lang-inline" data-lang-block="en">Indefinite and definite integrals.</span><span class="lang-inline" data-lang-block="uz">Aniqmas va aniq integral.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#calc-limit">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Пределы</span><span class="lang-inline" data-lang-block="en">Limits</span><span class="lang-inline" data-lang-block="uz">Limitlar</span></strong><small><span class="lang-inline" data-lang-block="ru">Пределы в точке, включая односторонние и бесконечные.</span><span class="lang-inline" data-lang-block="en">Point limits, including one-sided and infinite limits.</span><span class="lang-inline" data-lang-block="uz">Nuqtadagi limitlar, bir tomonlama va cheksiz limitlar.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#func-graph">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Исследование функции</span><span class="lang-inline" data-lang-block="en">Function explorer</span><span class="lang-inline" data-lang-block="uz">Funksiyani tadqiq qilish</span></strong><small><span class="lang-inline" data-lang-block="ru">График, нули, экстремумы, интервалы монотонности и асимптоты.</span><span class="lang-inline" data-lang-block="en">Graph, zeros, extrema, monotonicity intervals and asymptotes.</span><span class="lang-inline" data-lang-block="uz">Grafik, nollar, ekstremumlar, monotonlik oraliqlari va asimptotalar.</span></small></span>
+          </a>
+          
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.tips">Полезные замечания</h2>
+        <ul class="tip-list">
+          
+          <li><span class="lang-inline" data-lang-block="ru">Указывайте точку для производной, если нужно число, а не формула.</span><span class="lang-inline" data-lang-block="en">Provide a point if you need a numeric derivative instead of a formula.</span><span class="lang-inline" data-lang-block="uz">Agar formula emas, son kerak bo‘lsa, hosila uchun nuqta kiriting.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Для численного интегрирования проверьте, что функция определена на всём отрезке.</span><span class="lang-inline" data-lang-block="en">For numerical integration, make sure the function is defined on the whole interval.</span><span class="lang-inline" data-lang-block="uz">Raqamli integrallashda funksiya butun oraliqda aniqlanganiga ishonch hosil qiling.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">В тригонометрических функциях углы задаются в радианах.</span><span class="lang-inline" data-lang-block="en">Trigonometric functions use radians.</span><span class="lang-inline" data-lang-block="uz">Trigonometrik funksiyalarda burchaklar radianlarda beriladi.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Проверяйте область определения до дифференцирования и интегрирования.</span><span class="lang-inline" data-lang-block="en">Check the domain before differentiating or integrating.</span><span class="lang-inline" data-lang-block="uz">Differensiallash va integrallashdan oldin aniqlanish sohasini tekshiring.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Не забывайте +C у неопределённого интеграла.</span><span class="lang-inline" data-lang-block="en">Do not forget +C for an indefinite integral.</span><span class="lang-inline" data-lang-block="uz">Noaniq integralda +C ni unutmang.</span></li>
+          
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.other_sections">Другие разделы</h2>
+        <div class="mini-section-list">
+          
+          <a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra">
+            <span class="mini-section-list__symbol">A</span>
+            <span><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression">
+            <span class="mini-section-list__symbol">R²</span>
+            <span><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry">
+            <span class="mini-section-list__symbol">△</span>
+            <span><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability">
+            <span class="mini-section-list__symbol">P</span>
+            <span><span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods">
+            <span class="mini-section-list__symbol">≈</span>
+            <span><span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></span>
+          </a>
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+<script src="../D:/Python projects/Quantix/static/js/pages/library.js?v=5"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

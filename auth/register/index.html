@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="auth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="BlQ9U-RGJNGqZ_MAjIGpCfxxMresKtm2Z6b5_gHOHdc">
+  <title>Quantix — Math Platform</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/auth.css">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="auth-page auth-register-page">
+  <div class="auth-bg-decor" aria-hidden="true">
+    <div class="auth-glow glow-1"></div>
+    <div class="auth-glow glow-2"></div>
+    <div class="auth-glow glow-3"></div>
+    <div class="auth-grid"></div>
+    <svg class="auth-scene" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="regSceneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="var(--accent-2)" stop-opacity="0.7"/>
+        </linearGradient>
+      </defs>
+      <g class="scene-grid-lines" stroke="var(--border-strong)" stroke-width="1" opacity="0.35">
+        <line x1="0" y1="130" x2="520" y2="130"/>
+        <line x1="0" y1="260" x2="520" y2="260"/>
+        <line x1="0" y1="390" x2="520" y2="390"/>
+        <line x1="130" y1="0" x2="130" y2="520"/>
+        <line x1="260" y1="0" x2="260" y2="520"/>
+        <line x1="390" y1="0" x2="390" y2="520"/>
+      </g>
+      <path class="scene-wave" d="M0 260 C 65 180, 130 340, 195 260 S 325 180, 390 260 S 455 340, 520 260" fill="none" stroke="url(#regSceneGrad)" stroke-width="3" stroke-linecap="round"/>
+      <path class="scene-wave scene-wave--2" d="M0 260 C 65 320, 130 200, 195 260 S 325 320, 390 260 S 455 200, 520 260" fill="none" stroke="var(--accent-3)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      <circle class="scene-dot" cx="0" cy="260" r="6" fill="var(--accent)">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M0 260 C 65 180, 130 340, 195 260 S 325 180, 390 260 S 455 340, 520 260"/>
+      </circle>
+      <circle class="scene-dot scene-dot--2" cx="0" cy="260" r="4" fill="var(--accent-2)">
+        <animateMotion dur="9s" repeatCount="indefinite" path="M0 260 C 65 320, 130 200, 195 260 S 325 320, 390 260 S 455 200, 520 260"/>
+      </circle>
+    </svg>
+    <div class="auth-symbols" aria-hidden="true">
+      <span>∫</span><span>π</span><span>Σ</span><span>√</span><span>∞</span><span>λ</span>
+    </div>
+  </div>
+
+  <div class="auth-shell">
+    <aside class="auth-brand-panel">
+      <div class="auth-logo">
+        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <defs>
+            <linearGradient id="regLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="var(--accent-2)"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="28" fill="none" stroke="url(#regLogoGrad)" stroke-width="3"/>
+          <path d="M20 40 L32 20 L44 40 Z" fill="none" stroke="url(#regLogoGrad)" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="4" fill="url(#regLogoGrad)"/>
+        </svg>
+      </div>
+      <h2>Quantix</h2>
+      <p class="auth-brand-sub">Создайте аккаунт и начните исследовать математику</p>
+      <ul class="auth-points">
+        <li><span class="auth-point-icon">✨</span> Понятные шаги решения</li>
+        <li><span class="auth-point-icon">📊</span> Графики и визуализации</li>
+        <li><span class="auth-point-icon">🔒</span> Безопасное хранение данных</li>
+      </ul>
+    </aside>
+
+    <div class="reg-card auth-card--register">
+      <div class="reg-header">
+        <div class="reg-badge">
+          <div class="reg-badge-inner">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="2" />
+              <path d="M12 16a4 4 0 0 1-4-4h8a4 4 0 0 1-4 4z" />
+            </svg>
+          </div>
+        </div>
+        <h1 data-i18n="auth.register">Регистрация</h1>
+        <p>Создайте аккаунт Quantix</p>
+      </div>
+
+      
+      
+      
+
+      <form method="POST" class="reg-form" id="regForm">
+        <input type="hidden" name="csrf_token" value="BlQ9U-RGJNGqZ_MAjIGpCfxxMresKtm2Z6b5_gHOHdc">
+        <div class="reg-row">
+          <div class="reg-group">
+            <label class="reg-label" for="reg-first-name">Имя</label>
+            <div class="reg-field">
+              <span class="reg-field-icon" aria-hidden="true">👤</span>
+              <input id="reg-first-name" type="text" name="first_name" required maxlength="50" autocomplete="given-name">
+            </div>
+          </div>
+          <div class="reg-group">
+            <label class="reg-label" for="reg-last-name">Фамилия</label>
+            <div class="reg-field">
+              <span class="reg-field-icon" aria-hidden="true">👤</span>
+              <input id="reg-last-name" type="text" name="last_name" required maxlength="50" autocomplete="family-name">
+            </div>
+          </div>
+        </div>
+        <div class="reg-group">
+          <label class="reg-label" for="reg-patronymic">Отчество</label>
+          <div class="reg-field">
+            <span class="reg-field-icon" aria-hidden="true">👤</span>
+            <input id="reg-patronymic" type="text" name="patronymic" maxlength="50" autocomplete="additional-name">
+          </div>
+        </div>
+        <div class="reg-group">
+          <label class="reg-label" for="reg-phone">Телефон</label>
+          <div class="reg-field">
+            <span class="reg-field-icon" aria-hidden="true">📱</span>
+            <input id="reg-phone" type="tel" name="phone" required placeholder="+998 90 123 45 67" autocomplete="tel">
+          </div>
+          <span class="reg-hint">Формат: +998 90 123 45 67</span>
+        </div>
+        <div class="reg-row">
+          <div class="reg-group">
+            <label class="reg-label" for="reg-password">Пароль</label>
+            <div class="reg-field reg-pass">
+              <span class="reg-field-icon" aria-hidden="true">🔒</span>
+              <input id="reg-password" type="password" name="password" required minlength="6" autocomplete="new-password">
+              <button type="button" class="reg-visibility" aria-label="Показать пароль" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            <div class="reg-strength">
+              <div class="reg-strength-bar"><div class="reg-strength-fill"></div></div>
+              <span class="reg-strength-text">Слабый пароль</span>
+            </div>
+          </div>
+          <div class="reg-group">
+            <label class="reg-label" for="reg-password2">Подтвердите пароль</label>
+            <div class="reg-field reg-pass">
+              <span class="reg-field-icon" aria-hidden="true">🔐</span>
+              <input id="reg-password2" type="password" name="password2" required minlength="6" autocomplete="new-password">
+              <span class="reg-match" id="regMatch"></span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="reg-submit" id="regSubmit">
+          <span class="reg-text">Создать аккаунт</span>
+          <span class="reg-loader" id="regLoader" style="display:none;"><span class="reg-spinner"></span></span>
+        </button>
+
+        <div class="reg-footer">
+          <span>Уже есть аккаунт?</span>
+          <a href="../D:/Python projects/Quantix/auth/login/index.html">Войти</a>
+        </div>
+      </form>
+
+      <div class="reg-features">
+        <div class="reg-feature">
+          <div class="reg-feat-icon">🧮</div>
+          <h3 class="reg-feat-title">Математическая лаборатория</h3>
+          <p class="reg-feat-desc">Матрицы, графики и вычисления</p>
+        </div>
+        <div class="reg-feature">
+          <div class="reg-feat-icon">🔐</div>
+          <h3 class="reg-feat-title">Надёжное шифрование</h3>
+          <p class="reg-feat-desc">Ваши данные под надёжной защитой</p>
+        </div>
+        <div class="reg-feature">
+          <div class="reg-feat-icon">🌍</div>
+          <h3 class="reg-feat-title">Три языка интерфейса</h3>
+          <p class="reg-feat-desc">RU, UZ, EN на выбор</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const phone = document.querySelector('input[name="phone"]');
+  if (phone) {
+    phone.addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '');
+      if (v.startsWith('7')) v = v.slice(1);
+      if (v.startsWith('998')) v = v.slice(3);
+      if (v.length > 9) v = v.slice(0, 9);
+      let f = '+998 ';
+      if (v.length > 0) f += v.slice(0, 2);
+      if (v.length > 2) f += ' ' + v.slice(2, 5);
+      if (v.length > 5) f += ' ' + v.slice(5, 7);
+      if (v.length > 7) f += ' ' + v.slice(7, 9);
+      e.target.value = f;
+    });
+  }
+
+  const pass = document.querySelector('input[name="password"]');
+  const pass2 = document.querySelector('input[name="password2"]');
+  const fill = document.querySelector('.reg-strength-fill');
+  const text = document.querySelector('.reg-strength-text');
+  if (pass && fill && text) {
+    pass.addEventListener('input', () => {
+      const val = pass.value;
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      fill.style.width = (score * 20) + '%';
+      fill.className = 'reg-strength-fill';
+      if (score <= 1) { fill.style.background = 'var(--danger)'; text.textContent = 'Слабый пароль'; text.style.color = 'var(--danger)'; }
+      else if (score <= 3) { fill.style.background = 'var(--warn)'; text.textContent = 'Средний пароль'; text.style.color = 'var(--warn)'; }
+      else { fill.style.background = 'var(--success)'; text.textContent = 'Надёжный пароль'; text.style.color = 'var(--success)'; }
+    });
+  }
+
+  const match = document.getElementById('regMatch');
+  function checkMatch() {
+    if (!pass2 || !pass) return false;
+    if (pass2.value && pass.value !== pass2.value) { if (match) { match.textContent = 'Пароли не совпадают'; match.style.color = 'var(--danger)'; } return false; }
+    else if (pass2.value) { if (match) { match.textContent = 'Пароли совпадают'; match.style.color = 'var(--success)'; } return true; }
+    else { if (match) match.textContent = ''; return false; }
+  }
+  if (pass2) pass2.addEventListener('input', checkMatch);
+  if (pass) pass.addEventListener('input', checkMatch);
+
+  document.querySelectorAll('.reg-visibility').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = btn.parentElement.querySelector('input');
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      btn.innerHTML = show
+        ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-4.1 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.1 6.1A18.5 18.5 0 0 0 2 12s3.5 8 10 8a10.9 10.9 0 0 0 4.2-.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    });
+  });
+
+  document.querySelectorAll('.reg-field input').forEach(input => {
+    const wrap = input.parentElement;
+    const sync = () => { if (input.value) wrap.classList.add('focused'); else wrap.classList.remove('focused'); };
+    input.addEventListener('focus', () => { wrap.classList.add('focused'); wrap.classList.remove('is-error'); });
+    input.addEventListener('blur', sync);
+    input.addEventListener('input', () => wrap.classList.remove('is-error'));
+    sync();
+  });
+
+  const form = document.getElementById('regForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      let ok = true;
+      const phoneInput = form.querySelector('input[name="phone"]');
+      const passInput = form.querySelector('input[name="password"]');
+      const pass2Input = form.querySelector('input[name="password2"]');
+      const phoneDigits = (phoneInput?.value || '').replace(/\D/g, '');
+      if (phoneDigits.length !== 12) { phoneInput?.parentElement?.classList.add('is-error'); ok = false; }
+      if (!passInput?.value || passInput.value.length < 6) { passInput?.parentElement?.classList.add('is-error'); ok = false; }
+      if (passInput?.value !== pass2Input?.value) { pass2Input?.parentElement?.classList.add('is-error'); ok = false; }
+      if (!ok) {
+        e.preventDefault();
+        const card = document.querySelector('.reg-card');
+        card?.classList.remove('shake');
+        void card?.offsetWidth;
+        card?.classList.add('shake');
+        return;
+      }
+      const btn = document.getElementById('regSubmit');
+      const text = btn?.querySelector('.reg-text');
+      const loader = document.getElementById('regLoader');
+      if (text) text.style.display = 'none';
+      if (loader) loader.style.display = 'flex';
+      if (btn) btn.disabled = true;
+    });
+  }
+
+  // Floating symbols parallax
+  const symbols = document.querySelectorAll('.auth-symbols span');
+  if (symbols.length) {
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 20;
+      const y = (e.clientY / window.innerHeight - 0.5) * 20;
+      symbols.forEach((s, i) => {
+        const factor = (i % 3 + 1) * 0.6;
+        s.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+      });
+    });
+  }
+});
+</script>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

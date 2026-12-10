@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="library">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="FKbWfLL_rGJneKoqWOzYqVzdIrb3cJBkp5J1bpouHW0">
+  <title>Геометрия — Библиотека Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/laboratory.css?v=4">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/library.css?v=6">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item is-active">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>6</strong><span>разделов</span></div>
+        <div><strong>42</strong><span>формул</span></div>
+        <div><strong>12</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            
+            <li><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra" class="nav-link ">A <span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus" class="nav-link ">∫ <span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression" class="nav-link ">R² <span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry" class="nav-link active">△ <span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability" class="nav-link ">P <span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods" class="nav-link ">≈ <span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link " data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" class="nav-link " data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="../D:/Python projects/Quantix/laboratory/index.html">Открыть лабораторию</a>
+        <a class="librail__pdf" href="https://github.com/N1ck806/quantix" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        
+<div class="lib-view" data-lib-view="geometry" data-lib-title="Геометрия — Библиотека Quantix">
+  <section class="library-hero library-hero--section">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current"><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></span>
+      </nav>
+      <div class="section-hero">
+        <div class="section-hero__text">
+          <span class="hero-eyebrow" data-i18n="library.section_eyebrow">Раздел библиотеки</span>
+          <div class="section-hero__title">
+            <span class="section-hero__symbol" aria-hidden="true">△</span>
+            <h1><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></h1>
+          </div>
+          <p class="library-hero__lead"><span class="lang-inline" data-lang-block="ru">Векторы, расстояния, площади и объёмы на плоскости и в пространстве.</span><span class="lang-inline" data-lang-block="en">Vectors, distances, areas and volumes in the plane and in space.</span><span class="lang-inline" data-lang-block="uz">Tekislik va fazoda vektorlar, masofalar, yuzalar va hajmlar.</span></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../D:/Python projects/Quantix/laboratory/index.html#vec-ops">
+              <span data-i18n="library.open_tool">Открыть инструмент</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="#basics" data-i18n="library.jump_basics">С нуля</a>
+            <a class="btn" href="#examples" data-i18n="library.jump_examples">Примеры</a>
+            <a class="btn btn-ghost" href="#formulas" data-i18n="library.jump_formulas">К формулам</a>
+            <a class="btn btn-ghost" href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="library.all_sections">Все разделы</a>
+          </div>
+        </div>
+        <div class="section-hero__card">
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.basics_short">с нуля</span></div>
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.examples_short">примеров</span></div>
+          <div class="section-hero__metric"><strong>7</strong><span data-i18n="library.formulas_short">формул</span></div>
+          <div class="section-hero__metric"><strong>6</strong><span data-i18n="library.concepts_short">понятий</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container library-layout">
+    <main class="library-main">
+      <section class="library-panel" id="basics">
+        <div class="library-panel__head">
+          <span class="library-panel__num">01</span>
+          <div><h2 data-i18n="library.from_zero">С нуля</h2><p data-i18n="library.from_zero_sub">Самое важное простыми словами — начните отсюда.</p></div>
+        </div>
+        <div class="basics-list">
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Вектор — это направление и длина</span><span class="lang-inline" data-lang-block="en">A vector is direction and length</span><span class="lang-inline" data-lang-block="uz">Vektor — yo‘nalish va uzunlik</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Вектор задаётся координатами и описывает сдвиг: из точки A в точку B. Его длина |u| = √(x² + y² + z²). Векторы можно складывать, вычитать и умножать на число — получаются новые векторы.</span><span class="lang-inline" data-lang-block="en">A vector is given by coordinates and describes a shift: from point A to point B. Its length is |u| = √(x² + y² + z²). Vectors can be added, subtracted and scaled — the results are new vectors.</span><span class="lang-inline" data-lang-block="uz">Vektor koordinatalar bilan beriladi va siljishni tasvirlaydi: A nuqtadan B nuqtaga. Uning uzunligi |u| = √(x² + y² + z²). Vektorlarni qo‘shish, ayirish va songa ko‘paytirish mumkin — natijada yangi vektorlar hosil bo‘ladi.</span></p>
+          </article>
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Скалярное и векторное произведение</span><span class="lang-inline" data-lang-block="en">Dot and cross product</span><span class="lang-inline" data-lang-block="uz">Skalyar va vektor ko‘paytma</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Скалярное произведение u·v = |u||v|cos θ даёт число и помогает найти угол и проекцию. Векторное произведение u×v даёт вектор, перпендикулярный обоим, а его длина равна площади параллелограмма.</span><span class="lang-inline" data-lang-block="en">The dot product u·v = |u||v|cos θ gives a number and helps find angles and projections. The cross product u×v gives a vector perpendicular to both, and its length equals the area of the parallelogram.</span><span class="lang-inline" data-lang-block="uz">Skalyar ko‘paytma u·v = |u||v|cos θ son beradi va burchak hamda proyeksiyani topishga yordam beradi. Vektor ko‘paytma u×v ikkalasiga perpendikulyar vektor beradi, uning uzunligi parallelogramm yuzasiga teng.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="theory">
+        <div class="library-panel__head">
+          <span class="library-panel__num">02</span>
+          <div><h2 data-i18n="library.theory">Теория</h2><p data-i18n="library.theory_sub">Коротко о главном — без лишних формул.</p></div>
+        </div>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Векторная геометрия</span><span class="lang-inline" data-lang-block="en">Vector geometry</span><span class="lang-inline" data-lang-block="uz">Vektor geometriyasi</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Вектор задаёт направление и длину. Скалярное произведение измеряет проекцию и угол, векторное произведение даёт перпендикуляр и площадь параллелограмма. Эти операции превращают геометрические задачи в вычисления с координатами.</span><span class="lang-inline" data-lang-block="en">A vector has direction and length. The dot product measures projection and angle; the cross product gives a perpendicular vector and the parallelogram area. These operations turn geometry into coordinate computations.</span><span class="lang-inline" data-lang-block="uz">Vektor yo‘nalish va uzunlikka ega. Skalyar ko‘paytma proyeksiya va burchakni o‘lchaydi, vektor ko‘paytma perpendikulyar va parallelogramm yuzasini beradi. Bu amallar geometriyani koordinatalar hisobiga aylantiradi.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Планиметрия и стереометрия</span><span class="lang-inline" data-lang-block="en">Plane and solid geometry</span><span class="lang-inline" data-lang-block="uz">Planimetriya va stereometriya</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">В планиметрии изучаются треугольники, окружности и прямоугольники; в стереометрии — сферы, цилиндры, конусы и параллелепипеды. Формулы площади и объёма позволяют быстро проверить решение и оценить масштаб.</span><span class="lang-inline" data-lang-block="en">Plane geometry studies triangles, circles and rectangles; solid geometry studies spheres, cylinders, cones and boxes. Area and volume formulas help verify solutions and estimate scale.</span><span class="lang-inline" data-lang-block="uz">Planimetriya uchburchak, aylana va to‘g‘ri to‘rtburchakni; stereometriya shar, silindr, konus va parallelepipedni o‘rganadi. Yuza va hajm formulalari yechimni tekshirish hamda masshtabni baholashga yordam beradi.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Почему u·v = |u||v|cos θ</span><span class="lang-inline" data-lang-block="en">Why u·v = |u||v|cos θ</span><span class="lang-inline" data-lang-block="uz">Nega u·v = |u||v|cos θ</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">По теореме косинусов для треугольника, построенного на u и v, получаем |u − v|² = |u|² + |v|² − 2|u||v|cos θ. Раскрывая левую часть через координаты, приходим к u·v = |u||v|cos θ. Отсюда сразу следуют формула угла и условие перпендикулярности.</span><span class="lang-inline" data-lang-block="en">The law of cosines for the triangle built on u and v gives |u − v|² = |u|² + |v|² − 2|u||v|cos θ. Expanding the left side in coordinates yields u·v = |u||v|cos θ. The angle formula and the perpendicularity test follow immediately.</span><span class="lang-inline" data-lang-block="uz">u va v ustida qurilgan uchburchak uchun kosinuslar teoremasi |u − v|² = |u|² + |v|² − 2|u||v|cos θ ni beradi. Chap tomonni koordinatalar orqali ochib, u·v = |u||v|cos θ ga kelamiz. Bundan burchak formulasi va perpendikulyarlik sharti bevosita kelib chiqadi.</span></p>
+        </article>
+        
+      </section>
+
+      <section class="library-panel" id="concepts">
+        <div class="library-panel__head">
+          <span class="library-panel__num">03</span>
+          <div><h2 data-i18n="library.concepts">Ключевые понятия</h2><p data-i18n="library.concepts_sub">Слова, которые понадобятся в лаборатории.</p></div>
+        </div>
+        <div class="concept-grid">
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Скалярное произведение</span><span class="lang-inline" data-lang-block="en">Dot product</span><span class="lang-inline" data-lang-block="uz">Skalyar ko‘paytma</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">u·v = |u||v|cos θ. Равно нулю для перпендикулярных векторов.</span><span class="lang-inline" data-lang-block="en">u·v = |u||v|cos θ. It is zero for perpendicular vectors.</span><span class="lang-inline" data-lang-block="uz">u·v = |u||v|cos θ. Perpendikulyar vektorlar uchun nolga teng.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Векторное произведение</span><span class="lang-inline" data-lang-block="en">Cross product</span><span class="lang-inline" data-lang-block="uz">Vektor ko‘paytma</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Определено в 3D; длина равна площади параллелограмма, направление перпендикулярно обоим векторам.</span><span class="lang-inline" data-lang-block="en">Defined in 3D; its length is the parallelogram area and its direction is perpendicular to both vectors.</span><span class="lang-inline" data-lang-block="uz">3D da aniqlanadi; uzunligi parallelogramm yuzasiga teng, yo‘nalishi ikkala vektorga perpendikulyar.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Расстояние до прямой</span><span class="lang-inline" data-lang-block="en">Distance to a line</span><span class="lang-inline" data-lang-block="uz">To‘g‘ri chiziqgacha masofa</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Кратчайшее расстояние от точки до прямой; вычисляется через проекцию или векторное произведение.</span><span class="lang-inline" data-lang-block="en">The shortest distance from a point to a line; computed via projection or cross product.</span><span class="lang-inline" data-lang-block="uz">Nuqtadan to‘g‘ri chiziqgacha eng qisqa masofa; proyeksiya yoki vektor ko‘paytma orqali hisoblanadi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Объём</span><span class="lang-inline" data-lang-block="en">Volume</span><span class="lang-inline" data-lang-block="uz">Hajm</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Мера трёхмерной области. Для призмы V = S·h, для пирамиды и конуса — V = S·h/3.</span><span class="lang-inline" data-lang-block="en">A measure of a 3D region. For a prism V = S·h; for a pyramid or cone V = S·h/3.</span><span class="lang-inline" data-lang-block="uz">Uch o‘lchamli sohaning o‘lchovi. Prizma uchun V = S·h, piramida va konus uchun V = S·h/3.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Ортогональность</span><span class="lang-inline" data-lang-block="en">Orthogonality</span><span class="lang-inline" data-lang-block="uz">Ortogonallik</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Векторы ортогональны, если их скалярное произведение равно нулю. Это удобный тест перпендикулярности без построения угла.</span><span class="lang-inline" data-lang-block="en">Vectors are orthogonal when their dot product is zero. This is a convenient perpendicularity test without constructing the angle.</span><span class="lang-inline" data-lang-block="uz">Vektorlar skalyar ko‘paytmasi nolga teng bo‘lsa ortogonal bo‘ladi. Bu burchakni qurmasdan perpendikulyarlikni tekshirishning qulay usuli.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Нормаль плоскости</span><span class="lang-inline" data-lang-block="en">Plane normal</span><span class="lang-inline" data-lang-block="uz">Tekislik normali</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Вектор, перпендикулярный плоскости. Если известны точка и нормаль, уравнение плоскости записывается через скалярное произведение.</span><span class="lang-inline" data-lang-block="en">A vector perpendicular to a plane. Given a point and the normal, the plane equation is written using the dot product.</span><span class="lang-inline" data-lang-block="uz">Tekislikka perpendikulyar vektor. Nuqta va normal ma’lum bo‘lsa, tekislik tenglamasi skalyar ko‘paytma orqali yoziladi.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="examples">
+        <div class="library-panel__head">
+          <span class="library-panel__num">04</span>
+          <div><h2 data-i18n="library.examples">Разобранные примеры</h2><p data-i18n="library.examples_sub">Пошаговые решения с ответом и объяснением.</p></div>
+        </div>
+        <div class="example-list">
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">01</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Угол между векторами</span><span class="lang-inline" data-lang-block="en">Angle between vectors</span><span class="lang-inline" data-lang-block="uz">Vektorlar orasidagi burchak</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Найдите угол между u = (3, 4) и v = (1, 2).</span><span class="lang-inline" data-lang-block="en">Find the angle between u = (3, 4) and v = (1, 2).</span><span class="lang-inline" data-lang-block="uz">u = (3, 4) va v = (1, 2) vektorlar orasidagi burchakni toping.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Длины: |u| = √(9 + 16) = 5, |v| = √(1 + 4) = √5.</span><span class="lang-inline" data-lang-block="en">Lengths: |u| = √(9 + 16) = 5, |v| = √(1 + 4) = √5.</span><span class="lang-inline" data-lang-block="uz">Uzunliklar: |u| = √(9 + 16) = 5, |v| = √(1 + 4) = √5.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Скалярное произведение: u·v = 3·1 + 4·2 = 11.</span><span class="lang-inline" data-lang-block="en">Dot product: u·v = 3·1 + 4·2 = 11.</span><span class="lang-inline" data-lang-block="uz">Skalyar ko‘paytma: u·v = 3·1 + 4·2 = 11.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">cos θ = 11/(5√5) ≈ 0.984, значит θ ≈ 10.3°.</span><span class="lang-inline" data-lang-block="en">cos θ = 11/(5√5) ≈ 0.984, so θ ≈ 10.3°.</span><span class="lang-inline" data-lang-block="uz">cos θ = 11/(5√5) ≈ 0.984, demak θ ≈ 10.3°.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">θ ≈ 10.3°.</span><span class="lang-inline" data-lang-block="en">θ ≈ 10.3°.</span><span class="lang-inline" data-lang-block="uz">θ ≈ 10.3°.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Скалярное произведение измеряет, насколько векторы смотрят в одну сторону. Для перпендикулярных векторов оно равно нулю, для сонаправленных максимально.</span><span class="lang-inline" data-lang-block="en">The dot product measures how much two vectors point the same way. It is zero for perpendicular vectors and maximal for parallel ones.</span><span class="lang-inline" data-lang-block="uz">Skalyar ko‘paytma vektorlar qanchalik bir tomonga qarashini o‘lchaydi. Perpendikulyar vektorlar uchun u nolga, bir yo‘nalishdagilar uchun maksimalga teng.</span></p>
+            </div>
+          </article>
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">02</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Треугольник 3–4–5</span><span class="lang-inline" data-lang-block="en">The 3–4–5 triangle</span><span class="lang-inline" data-lang-block="uz">3–4–5 uchburchagi</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Стороны треугольника равны 3, 4 и 5. Найдите площадь, периметр и радиусы окружностей.</span><span class="lang-inline" data-lang-block="en">A triangle has sides 3, 4 and 5. Find its area, perimeter and circle radii.</span><span class="lang-inline" data-lang-block="uz">Uchburchak tomonlari 3, 4 va 5. Yuza, perimetr va aylana radiuslarini toping.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Проверяем теорему Пифагора: 3² + 4² = 9 + 16 = 25 = 5², значит треугольник прямоугольный.</span><span class="lang-inline" data-lang-block="en">Check Pythagoras: 3² + 4² = 9 + 16 = 25 = 5², so the triangle is right-angled.</span><span class="lang-inline" data-lang-block="uz">Pifagor teoremasini tekshiramiz: 3² + 4² = 9 + 16 = 25 = 5², demak uchburchak to‘g‘ri burchakli.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Площадь: половина произведения катетов, S = 3·4/2 = 6. Периметр: 3 + 4 + 5 = 12.</span><span class="lang-inline" data-lang-block="en">Area: half the product of the legs, S = 3·4/2 = 6. Perimeter: 3 + 4 + 5 = 12.</span><span class="lang-inline" data-lang-block="uz">Yuza: katetlar ko‘paytmasining yarmi, S = 3·4/2 = 6. Perimetr: 3 + 4 + 5 = 12.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Радиус описанной окружности R = c/2 = 2.5; вписанной r = S/p = 6/6 = 1, где p — полупериметр.</span><span class="lang-inline" data-lang-block="en">Circumradius R = c/2 = 2.5; inradius r = S/p = 6/6 = 1, where p is the semiperimeter.</span><span class="lang-inline" data-lang-block="uz">Tashqi aylana radiusi R = c/2 = 2.5; ichki aylana r = S/p = 6/6 = 1, bunda p — yarim perimetr.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">S = 6, P = 12, R = 2.5, r = 1.</span><span class="lang-inline" data-lang-block="en">S = 6, P = 12, R = 2.5, r = 1.</span><span class="lang-inline" data-lang-block="uz">S = 6, P = 12, R = 2.5, r = 1.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">В прямоугольном треугольнике гипотенуза — диаметр описанной окружности. Площадь через полупериметр r = S/p работает для любого треугольника.</span><span class="lang-inline" data-lang-block="en">In a right triangle the hypotenuse is the diameter of the circumcircle. The formula r = S/p works for any triangle.</span><span class="lang-inline" data-lang-block="uz">To‘g‘ri burchakli uchburchakda gipotenuza tashqi aylana diametridir. r = S/p formulasi ixtiyoriy uchburchak uchun ishlaydi.</span></p>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="formulas">
+        <div class="library-panel__head">
+          <span class="library-panel__num">05</span>
+          <div><h2 data-i18n="library.formulas">Формулы</h2><p data-i18n="library.formulas_sub">Нажмите ⧉, чтобы скопировать выражение.</p></div>
+        </div>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Длина вектора</span><span class="lang-inline" data-lang-block="en">Vector length</span><span class="lang-inline" data-lang-block="uz">Vektor uzunligi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="|u| = √(u₁² + u₂² + u₃²)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">|u| = √(u₁² + u₂² + u₃²)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для 2D уберите третью координату.</span><span class="lang-inline" data-lang-block="en">For 2D omit the third coordinate.</span><span class="lang-inline" data-lang-block="uz">2D uchun uchinchi koordinatani tashlab yuboring.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Угол между векторами</span><span class="lang-inline" data-lang-block="en">Angle between vectors</span><span class="lang-inline" data-lang-block="uz">Vektorlar orasidagi burchak</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="cos θ = (u·v) / (|u||v|)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">cos θ = (u·v) / (|u||v|)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Векторы должны быть ненулевыми.</span><span class="lang-inline" data-lang-block="en">Both vectors must be nonzero.</span><span class="lang-inline" data-lang-block="uz">Ikkala vektor ham nolmas bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Площадь треугольника</span><span class="lang-inline" data-lang-block="en">Triangle area</span><span class="lang-inline" data-lang-block="uz">Uchburchak yuzasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="S = √(p(p−a)(p−b)(p−c)),  p = (a+b+c)/2" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">S = √(p(p−a)(p−b)(p−c)),  p = (a+b+c)/2</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Формула Герона; стороны должны удовлетворять неравенству треугольника.</span><span class="lang-inline" data-lang-block="en">Heron&#39;s formula; sides must satisfy the triangle inequality.</span><span class="lang-inline" data-lang-block="uz">Geron formulasi; tomonlar uchburchak tengsizligini qanoatlantirishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Длина окружности и площадь круга</span><span class="lang-inline" data-lang-block="en">Circle circumference and area</span><span class="lang-inline" data-lang-block="uz">Aylana uzunligi va doira yuzasi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="C = 2πr;  S = πr²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">C = 2πr;  S = πr²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">r — радиус.</span><span class="lang-inline" data-lang-block="en">r is the radius.</span><span class="lang-inline" data-lang-block="uz">r — radius.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сфера и цилиндр</span><span class="lang-inline" data-lang-block="en">Sphere and cylinder</span><span class="lang-inline" data-lang-block="uz">Shar va silindr</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="Vсферы = 4πr³/3;  Vцил. = πr²h" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">Vсферы = 4πr³/3;  Vцил. = πr²h</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Площадь поверхности сферы: 4πr².</span><span class="lang-inline" data-lang-block="en">Sphere surface area: 4πr².</span><span class="lang-inline" data-lang-block="uz">Shar sirti yuzasi: 4πr².</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Расстояние до плоскости</span><span class="lang-inline" data-lang-block="en">Distance to a plane</span><span class="lang-inline" data-lang-block="uz">Tekislikkacha masofa</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="d = |ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">d = |ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Плоскость задана уравнением ax + by + cz + d = 0, точка — (x₀, y₀, z₀).</span><span class="lang-inline" data-lang-block="en">The plane is ax + by + cz + d = 0 and the point is (x₀, y₀, z₀).</span><span class="lang-inline" data-lang-block="uz">Tekislik ax + by + cz + d = 0, nuqta (x₀, y₀, z₀) bilan berilgan.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Площадь через векторное произведение</span><span class="lang-inline" data-lang-block="en">Area via cross product</span><span class="lang-inline" data-lang-block="uz">Vektor ko‘paytma orqali yuza</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="S = ½ |u × v|" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">S = ½ |u × v|</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Для треугольника, построенного на векторах u и v.</span><span class="lang-inline" data-lang-block="en">For the triangle spanned by vectors u and v.</span><span class="lang-inline" data-lang-block="uz">u va v vektorlari ustida qurilgan uchburchak uchun.</span></p>
+</article>
+          
+        </div>
+        <div class="library-panel__footer">
+          <a class="btn btn-ghost btn-sm" href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-i18n="library.all_formulas">Все формулы платформы</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="library-aside">
+      <div class="aside-card">
+        <h2 data-i18n="library.jump_title">На этой странице</h2>
+        <div class="section-anchors">
+          <a href="#basics" data-i18n="library.from_zero">С нуля</a>
+          <a href="#theory" data-i18n="library.theory">Теория</a>
+          <a href="#concepts" data-i18n="library.concepts">Ключевые понятия</a>
+          <a href="#examples" data-i18n="library.examples">Разобранные примеры</a>
+          <a href="#formulas" data-i18n="library.formulas">Формулы</a>
+        </div>
+      </div>
+
+      <div class="aside-card aside-card--tools">
+        <h2 data-i18n="library.tools">Инструменты раздела</h2>
+        <div class="tool-link-list">
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#vec-ops">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Векторные операции</span><span class="lang-inline" data-lang-block="en">Vector operations</span><span class="lang-inline" data-lang-block="uz">Vektor amallari</span></strong><small><span class="lang-inline" data-lang-block="ru">Длина, сумма, скалярное и векторное произведение, угол.</span><span class="lang-inline" data-lang-block="en">Length, sum, dot and cross products, angle.</span><span class="lang-inline" data-lang-block="uz">Uzunlik, yig‘indi, skalyar va vektor ko‘paytmalar, burchak.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#vec-geo">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Аналитическая геометрия</span><span class="lang-inline" data-lang-block="en">Analytic geometry</span><span class="lang-inline" data-lang-block="uz">Analitik geometriya</span></strong><small><span class="lang-inline" data-lang-block="ru">Расстояния, середина отрезка, площадь треугольника и уравнение прямой.</span><span class="lang-inline" data-lang-block="en">Distances, midpoint, triangle area and line equation.</span><span class="lang-inline" data-lang-block="uz">Masofalar, kesma o‘rtasi, uchburchak yuzasi va to‘g‘ri chiziq tenglamasi.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#planimetry">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Планиметрия</span><span class="lang-inline" data-lang-block="en">Plane geometry</span><span class="lang-inline" data-lang-block="uz">Planimetriya</span></strong><small><span class="lang-inline" data-lang-block="ru">Треугольник, окружность и прямоугольник.</span><span class="lang-inline" data-lang-block="en">Triangle, circle and rectangle.</span><span class="lang-inline" data-lang-block="uz">Uchburchak, aylana va to‘g‘ri to‘rtburchak.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#stereometry">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Стереометрия</span><span class="lang-inline" data-lang-block="en">Solid geometry</span><span class="lang-inline" data-lang-block="uz">Stereometriya</span></strong><small><span class="lang-inline" data-lang-block="ru">Сфера, цилиндр, конус и параллелепипед.</span><span class="lang-inline" data-lang-block="en">Sphere, cylinder, cone and box.</span><span class="lang-inline" data-lang-block="uz">Shar, silindr, konus va parallelepiped.</span></small></span>
+          </a>
+          
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.tips">Полезные замечания</h2>
+        <ul class="tip-list">
+          
+          <li><span class="lang-inline" data-lang-block="ru">Векторное произведение определено только для трёхмерных векторов.</span><span class="lang-inline" data-lang-block="en">The cross product is defined only for 3D vectors.</span><span class="lang-inline" data-lang-block="uz">Vektor ko‘paytma faqat 3D vektorlar uchun aniqlangan.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Проверяйте, что длины и углы заданы в одних единицах.</span><span class="lang-inline" data-lang-block="en">Check that lengths and angles use consistent units.</span><span class="lang-inline" data-lang-block="uz">Uzunlik va burchaklar bir xil birliklarda berilganini tekshiring.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Для треугольника сначала проверьте неравенство a + b &gt; c.</span><span class="lang-inline" data-lang-block="en">For a triangle, first check a + b &gt; c.</span><span class="lang-inline" data-lang-block="uz">Uchburchak uchun avval a + b &gt; c tengsizligini tekshiring.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Рисуйте эскиз: он помогает выбрать формулу и проверить знак.</span><span class="lang-inline" data-lang-block="en">Draw a sketch: it helps choose the formula and check signs.</span><span class="lang-inline" data-lang-block="uz">Eskiz chizing: u formula tanlash va ishorani tekshirishga yordam beradi.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Для 3D-задач чаще используйте векторное произведение и нормаль.</span><span class="lang-inline" data-lang-block="en">For 3D problems use the cross product and normals more often.</span><span class="lang-inline" data-lang-block="uz">3D masalalarda vektor ko‘paytma va normaldan ko‘proq foydalaning.</span></li>
+          
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.other_sections">Другие разделы</h2>
+        <div class="mini-section-list">
+          
+          <a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra">
+            <span class="mini-section-list__symbol">A</span>
+            <span><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus">
+            <span class="mini-section-list__symbol">∫</span>
+            <span><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression">
+            <span class="mini-section-list__symbol">R²</span>
+            <span><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability">
+            <span class="mini-section-list__symbol">P</span>
+            <span><span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods">
+            <span class="mini-section-list__symbol">≈</span>
+            <span><span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></span>
+          </a>
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+<script src="../D:/Python projects/Quantix/static/js/pages/library.js?v=5"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

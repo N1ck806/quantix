@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="laboratory">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="vF6t7KxvSbGK2JFDAzoVPeR1NV_MIYLyLg7UhXZQbHQ">
+  <title>3D Лаборатория — Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>3D Лаборатория</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Режимы</button>
+          <ul class="nav-sub open">
+            <li><a href="#" class="nav-link" data-mode="transform">Линейное преобразование</a></li>
+            <li><a href="#" class="nav-link" data-mode="surface">Поверхность z=f(x,y)</a></li>
+            <li><a href="#" class="nav-link" data-mode="montecarlo">Монте-Карло π</a></li>
+            <li><a href="#" class="nav-link" data-mode="decomposition">Разложения (SVD/LU)</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 id="modeTitle">Линейное преобразование</h1>
+        <div id="controls" style="margin-bottom:12px;"></div>
+        <div id="scene" style="position:relative;width:100%;height:520px;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+          <button id="resetView" style="position:absolute;top:10px;right:10px;z-index:5;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.45);color:#fff;cursor:pointer;font-size:12px;">Сброс вида</button>
+        </div>
+        <div id="info" style="margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--text-2);"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+  const container = document.getElementById('scene');
+  if (!container || !window.THREE) { if(container) container.innerHTML = '<p style="padding:20px;">Three.js не загружен (нужен интернет).</p>'; return; }
+  const THREE = window.THREE;
+
+  let scene, camera, renderer;
+  let mode = 'transform';
+  let animId = null;
+  let rotX = 0.4, rotY = 0.6, radius = 7;
+  let isDown = false, px = 0, py = 0;
+  let decompTimer = null;
+
+  const TAGS = ['transform','surface','mc','decomp'];
+
+  function clearTag(tag){
+    if (!scene) return;
+    const victims = scene.children.filter(c => c.userData && c.userData[tag]);
+    victims.forEach(c => scene.remove(c));
+  }
+  function clearAll(){
+    TAGS.forEach(clearTag);
+    if (decompTimer){ clearInterval(decompTimer); decompTimer = null; }
+  }
+
+  function initScene(){
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0e17);
+    camera = new THREE.PerspectiveCamera(60, container.clientWidth/container.clientHeight, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.id = 'resetView';
+    btn.textContent = 'Сброс вида';
+    btn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:5;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.45);color:#fff;cursor:pointer;font-size:12px;';
+    container.appendChild(btn);
+    container.appendChild(renderer.domElement);
+    btn.addEventListener('click', resetView);
+
+    const amb = new THREE.AmbientLight(0x8b7cff, 0.55);
+    scene.add(amb);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+    dir.position.set(5,8,5); scene.add(dir);
+    const dir2 = new THREE.DirectionalLight(0x3de0c8, 0.3);
+    dir2.position.set(-5,-3,-5); scene.add(dir2);
+
+    container.addEventListener('mousedown', e=>{ isDown=true; px=e.clientX; py=e.clientY; });
+    window.addEventListener('mouseup', ()=>isDown=false);
+    container.addEventListener('mousemove', e=>{
+      if(!isDown) return;
+      rotY += (e.clientX-px)*0.01; rotX += (e.clientY-py)*0.01;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX));
+      px=e.clientX; py=e.clientY;
+    });
+    container.addEventListener('wheel', e=>{ radius += e.deltaY*0.008; radius=Math.max(3,Math.min(16,radius)); e.preventDefault(); }, {passive:false});
+
+    const rv = document.getElementById('resetView');
+    if (rv) rv.addEventListener('click', resetView);
+
+    function applyCam(){
+      camera.position.x = radius*Math.sin(rotY)*Math.cos(rotX);
+      camera.position.y = radius*Math.sin(rotX);
+      camera.position.z = radius*Math.cos(rotY)*Math.cos(rotX);
+      camera.lookAt(0,0,0);
+    }
+    window.__resetView = function(){ rotX=0.4; rotY=0.6; radius=7; applyCam(); };
+    function resetView(){ window.__resetView(); }
+    window.resetView = resetView;
+
+    function animate(){
+      animId = requestAnimationFrame(animate);
+      applyCam();
+      camera.aspect = container.clientWidth/container.clientHeight || 1;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  function resetView(){ if (window.__resetView) window.__resetView(); }
+
+  function applyCamPublic(){ /* noop, handled in loop */ }
+
+  // helpers
+  function setControls(html){ document.getElementById('controls').innerHTML = html; }
+  function getVal(id){ const e=document.getElementById(id); return e?parseFloat(e.value):0; }
+  function makeLabel(text, color){
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = color || '#ffffff';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 32);
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(2.2, 0.55, 1);
+    return sp;
+  }
+
+  // ---------- Transform ----------
+  let transformReq = 0;
+  function buildTransform(M){
+    clearAll();
+    const group = new THREE.Group(); group.userData.transform = true;
+    // axes
+    group.add(new THREE.AxesHelper(2.5));
+    // original cube (ghost)
+    const origGeo = new THREE.BoxGeometry(2,2,2,6,6,6);
+    const origMesh = new THREE.Mesh(origGeo, new THREE.MeshStandardMaterial({ color:0x3de0c8, transparent:true, opacity:0.1, side:THREE.DoubleSide }));
+    group.add(origMesh);
+    const origWf = new THREE.LineSegments(new THREE.WireframeGeometry(origGeo), new THREE.LineBasicMaterial({ color:0x3de0c8, opacity:0.2, transparent:true }));
+    group.add(origWf);
+    // transformed cube
+    const geo = new THREE.BoxGeometry(2,2,2,8,8,8);
+    const pos = geo.attributes.position;
+    const m = new THREE.Matrix4();
+    m.set(M[0],M[1],M[2],0, M[3],M[4],M[5],0, M[6],M[7],M[8],0, 0,0,0,1);
+    for (let i=0;i<pos.count;i++){
+      const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+      v.applyMatrix4(m);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    const det = M[0]*(M[4]*M[8]-M[5]*M[7]) - M[1]*(M[3]*M[8]-M[5]*M[6]) + M[2]*(M[3]*M[7]-M[4]*M[6]);
+    const color = det>1 ? 0x3de0c8 : (det>0 ? 0x8b7cff : 0xff7eb6);
+    const mat = new THREE.MeshStandardMaterial({ color, transparent:true, opacity:0.55, side:THREE.DoubleSide, metalness:0.3, roughness:0.4 });
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    const wf = new THREE.WireframeGeometry(geo);
+    const wline = new THREE.LineSegments(wf, new THREE.LineBasicMaterial({ color:0xffffff, opacity:0.22, transparent:true }));
+    group.add(wline);
+    scene.add(group);
+
+    const info = document.getElementById('info');
+    const reqId = ++transformReq;
+    fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:[[M[0],M[1],M[2]],[M[3],M[4],M[5]],[M[6],M[7],M[8]]]})})
+      .then(r=>r.json()).then(d=>{
+        if (reqId !== transformReq) return;
+        if (!d.ok) { info.innerHTML = 'det = ' + det.toFixed(4); return; }
+        const detv = (typeof d.det === 'number') ? d.det : det;
+        const evs = (d.eigen||[]).map(e=> (e.value.im===0? e.value.re.toFixed(3) : (e.value.re.toFixed(2)+'+'+e.value.im.toFixed(2)+'i'))).join(', ');
+        // eigenvectors (real only)
+        if (d.eigen) {
+          d.eigen.forEach(e=>{
+            if (Math.abs(e.value.im) > 1e-9) return;
+            const v = e.vector;
+            if (Math.abs(v[1].im)>1e-9 || Math.abs(v[2].im)>1e-9) return;
+            const x=v[0].re, y=v[1].re, z=v[2].re;
+            const len = Math.sqrt(x*x+y*y+z*z);
+            if (len < 1e-9) return;
+            const dir = new THREE.Vector3(x/len, y/len, z/len);
+            const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0,0,0), 2.2, 0xff7eb6, 0.3, 0.15);
+            arrow.userData.transform = true;
+            scene.add(arrow);
+          });
+        }
+        info.innerHTML = 'det = ' + detv.toFixed(4) + (detv<0?' (ориентация инвертирована)':'') + (evs? '<br>Собственные значения: ' + evs : '');
+      }).catch(()=>{ info.innerHTML = 'det = ' + det.toFixed(4); });
+  }
+
+  function modeTransform(){
+    document.getElementById('modeTitle').textContent = 'Линейное преобразование 3×3';
+    const ids = [];
+    for (let r=0;r<3;r++) for (let c=0;c<3;c++) ids.push('m'+r+c);
+    let html = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;">';
+    for (let r=0;r<3;r++){
+      for (let c=0;c<3;c++){
+        const id = 'm'+r+c;
+        const def = (r===c)?1:0;
+        html += '<div><label style="font-size:11px;color:var(--text-3);">'+id+'</label><input type="range" id="'+id+'" min="-2" max="2" step="0.1" value="'+def+'" style="width:100%;"></div>';
+      }
+    }
+    html += '</div><button id="resetM" class="btn btn-ghost btn-sm" style="margin-top:8px;">Сброс матрицы</button>';
+    setControls(html);
+    function update(){
+      const M = [];
+      for (let r=0;r<3;r++) for (let c=0;c<3;c++) M.push(getVal('m'+r+c));
+      buildTransform(M);
+    }
+    ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', update); });
+    const rb = document.getElementById('resetM');
+    if (rb) rb.addEventListener('click', ()=>{
+      ids.forEach((id,i)=>{ document.getElementById(id).value = (i%4===0)?1:0; });
+      update();
+    });
+    update();
+  }
+
+  // ---------- Surface ----------
+  function surfaceFn(type, x, y, p){
+    const a=p.a, b=p.b, c=p.c;
+    if (type==='sin') return a*Math.sin(x*b) + c*Math.cos(y*0.5);
+    if (type==='cos') return a*Math.cos(x*b) + c*Math.sin(y*0.5);
+    if (type==='saddle') return a*x*x - b*y*y + c;
+    if (type==='gauss') return a*Math.exp(-(x*x+y*y)/(2*b*b+0.1)) + c;
+    return a*Math.sin(x*b)+c*Math.cos(y*0.5);
+  }
+  function buildSurface(params){
+    clearAll();
+    const type = params.type || 'sin';
+    const a=params.a, b=params.b, c=params.c;
+    const geo = new THREE.ParametricGeometry((u,v,target)=>{
+      const x = (u-0.5)*6;
+      const y = (v-0.5)*6;
+      const z = surfaceFn(type, x, y, {a,b,c});
+      target.set(x, z, y);
+    }, 60, 60);
+    const mat = new THREE.MeshStandardMaterial({ color:0x8b7cff, side:THREE.DoubleSide, metalness:0.2, roughness:0.6, transparent:true, opacity:0.85 });
+    const mesh = new THREE.Mesh(geo, mat); mesh.userData.surface = true;
+    scene.add(mesh);
+    const g = new THREE.GridHelper(6, 12, 0x3de0c8, 0x1e2646); g.userData.surface = true;
+    scene.add(g);
+    // tangent plane at center
+    const x0=0, y0=0;
+    const z0=surfaceFn(type,x0,y0,{a,b,c});
+    const h=0.01;
+    const fx=(surfaceFn(type,x0+h,y0,{a,b,c})-surfaceFn(type,x0-h,y0,{a,b,c}))/(2*h);
+    const fy=(surfaceFn(type,x0,y0+h,{a,b,c})-surfaceFn(type,x0,y0-h,{a,b,c}))/(2*h);
+    const planeGeo = new THREE.PlaneGeometry(2,2);
+    const planeMat = new THREE.MeshBasicMaterial({color:0xff7eb6, transparent:true, opacity:0.35, side:THREE.DoubleSide});
+    const plane = new THREE.Mesh(planeGeo, planeMat);
+    plane.position.set(x0, z0, y0);
+    plane.rotation.x = Math.atan2(-fy, 1);
+    plane.rotation.z = Math.atan2(fx, 1);
+    plane.userData.surface = true;
+    scene.add(plane);
+    const grad = new THREE.Vector3(fx,0,fy);
+    if (grad.length() > 1e-9){
+      const arrow = new THREE.ArrowHelper(grad.normalize(), new THREE.Vector3(x0,z0,y0), 1.2, 0xff7eb6, 0.2, 0.1);
+      arrow.userData.surface = true;
+      scene.add(arrow);
+    }
+    const pt = new THREE.Mesh(new THREE.SphereGeometry(0.08,16,16), new THREE.MeshBasicMaterial({color:0xff7eb6}));
+    pt.position.set(x0,z0,y0); pt.userData.surface=true; scene.add(pt);
+    document.getElementById('info').innerHTML = 'z = f(x,y) · тип: '+type+'<br>Градиент в (0,0): ('+fx.toFixed(2)+', '+fy.toFixed(2)+')';
+  }
+  function modeSurface(){
+    document.getElementById('modeTitle').textContent = 'Поверхность z = f(x,y)';
+    setControls('<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
+      '<select id="stype" style="padding:6px;border-radius:8px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);">'+
+      '<option value="sin">sin</option><option value="cos">cos</option><option value="saddle">saddle</option><option value="gauss">gauss</option></select>'+
+      '<label>a <input type="range" id="sa" min="-2" max="2" step="0.1" value="1" style="width:100px;"></label>'+
+      '<label>b <input type="range" id="sb" min="0.1" max="3" step="0.1" value="1" style="width:100px;"></label>'+
+      '<label>c <input type="range" id="sc" min="-2" max="2" step="0.1" value="0.5" style="width:100px;"></label></div>');
+    function update(){ buildSurface({type:document.getElementById('stype').value, a:getVal('sa'), b:getVal('sb'), c:getVal('sc')}); }
+    ['stype','sa','sb','sc'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', update); });
+    update();
+  }
+
+  // ---------- Monte Carlo ----------
+  function buildMonteCarlo(){
+    clearAll();
+    const N = parseInt((document.getElementById('mcN')||{}).value || '4000', 10) || 4000;
+    const inside = [], outside = [];
+    let inCount = 0;
+    for (let i=0;i<N;i++){
+      const x = Math.random()*2-1;
+      const y = Math.random()*2-1;
+      const z = Math.random()*2-1;
+      if (x*x+y*y+z*z <= 1){ inside.push(x,y,z); inCount++; } else { outside.push(x,y,z); }
+    }
+    function makePoints(arr, color){
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(arr,3));
+      const mat = new THREE.PointsMaterial({ color, size:0.035, sizeAttenuation:true });
+      const pts = new THREE.Points(geo, mat);
+      pts.userData.mc = true;
+      scene.add(pts);
+    }
+    makePoints(inside, 0x3de0c8);
+    makePoints(outside, 0xff7eb6);
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(1,32,32), new THREE.MeshBasicMaterial({ color:0xffffff, wireframe:true, opacity:0.15, transparent:true }));
+    sph.userData.mc = true;
+    scene.add(sph);
+    const piEst = 6*inCount/N;
+    document.getElementById('info').innerHTML = 'Точек: '+N+' · Внутри: '+inCount+' · π ≈ '+piEst.toFixed(4)+' (точное '+Math.PI.toFixed(4)+') · ошибка ' + (Math.abs(piEst-Math.PI)).toFixed(4);
+  }
+  function modeMonteCarlo(){
+    document.getElementById('modeTitle').textContent = 'Монте-Карло для π';
+    setControls('<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">'+
+      '<button id="runMC" class="btn btn-primary btn-sm">Запустить</button>'+
+      '<label>N <input type="range" id="mcN" min="500" max="8000" step="500" value="4000" style="width:140px;vertical-align:middle;"></label>'+
+      '<span id="mcNval" style="font-size:12px;color:var(--text-3);">4000</span></div>');
+    const sl = document.getElementById('mcN');
+    const vl = document.getElementById('mcNval');
+    if (sl && vl) sl.addEventListener('input', ()=> vl.textContent = sl.value);
+    const btn = document.getElementById('runMC');
+    if (btn) btn.addEventListener('click', buildMonteCarlo);
+    buildMonteCarlo();
+  }
+
+  // ---------- Decomposition ----------
+  function mkCube(mat, xoff, color){
+    const geo = new THREE.BoxGeometry(1.2,1.2,1.2, 8,8,8);
+    const pos = geo.attributes.position;
+    const m = new THREE.Matrix4();
+    m.set(mat[0][0],mat[0][1],mat[0][2],0, mat[1][0],mat[1][1],mat[1][2],0, mat[2][0],mat[2][1],mat[2][2],0, 0,0,0,1);
+    for (let i=0;i<pos.count;i++){
+      const v=new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i));
+      v.applyMatrix4(m);
+      pos.setXYZ(i,v.x,v.y,v.z);
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, transparent:true, opacity:0.6, side:THREE.DoubleSide, metalness:0.2, roughness:0.5}));
+    mesh.position.x = xoff;
+    mesh.userData.decomp = true;
+    scene.add(mesh);
+    const wf = new THREE.WireframeGeometry(geo);
+    const wline = new THREE.LineSegments(wf, new THREE.LineBasicMaterial({color:0xffffff, opacity:0.25, transparent:true}));
+    wline.position.x = xoff;
+    wline.userData.decomp = true;
+    scene.add(wline);
+  }
+  function modeDecomposition(){
+    document.getElementById('modeTitle').textContent = 'Разложения матрицы (SVD / LU)';
+    setControls('<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
+      '<button id="runSVD" class="btn btn-primary btn-sm">SVD</button>'+
+      '<button id="runLU" class="btn btn-ghost btn-sm">LU</button>'+
+      '<span style="font-size:12px;color:var(--text-3);">Матрица из режима преобразования</span></div>');
+    const M = [];
+    for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+      const el = document.getElementById('m'+r+c);
+      M.push(el ? parseFloat(el.value) : (r===c?1:0));
+    }
+    const A = [[M[0],M[1],M[2]],[M[3],M[4],M[5]],[M[6],M[7],M[8]]];
+
+    const runSVD = document.getElementById('runSVD');
+    if (runSVD) runSVD.addEventListener('click', ()=>{
+      fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:A})})
+        .then(r=>r.json()).then(d=>{
+          if (!d.ok || !d.svd) return;
+          clearAll();
+          const svd = d.svd;
+          mkCube(svd.U, -3, 0x3de0c8);
+          const S = svd.S;
+          const sigMat = [[S[0],0,0],[0,S[1],0],[0,0,S[2]]];
+          mkCube(sigMat, 0, 0x8b7cff);
+          mkCube(svd.Vt, 3, 0xff7eb6);
+          // labels
+          const l1 = makeLabel('U', '#3de0c8'); l1.position.set(-3, 1.5, 0); l1.userData.decomp=true; scene.add(l1);
+          const l2 = makeLabel('Σ', '#8b7cff'); l2.position.set(0, 1.5, 0); l2.userData.decomp=true; scene.add(l2);
+          const l3 = makeLabel('Vᵀ', '#ff7eb6'); l3.position.set(3, 1.5, 0); l3.userData.decomp=true; scene.add(l3);
+          document.getElementById('info').innerHTML = 'SVD: A = U Σ Vᵀ<br>Сингулярные значения: ' + S.map(x=>x.toFixed(3)).join(', ');
+          if (decompTimer) clearInterval(decompTimer);
+          decompTimer = setInterval(()=>{ scene.children.forEach(c=>{ if(c.userData && c.userData.decomp && c.isMesh){ c.rotation.x += 0.005; c.rotation.y += 0.01; } }); }, 16);
+        });
+    });
+
+    const runLU = document.getElementById('runLU');
+    if (runLU) runLU.addEventListener('click', ()=>{
+      fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:A})})
+        .then(r=>r.json()).then(d=>{
+          if (!d.ok || !d.lu) return;
+          clearAll();
+          const lu = d.lu;
+          mkCube(lu.L, -3, 0x3de0c8);
+          mkCube(lu.U, 3, 0xff7eb6);
+          const l1 = makeLabel('L', '#3de0c8'); l1.position.set(-3, 1.5, 0); l1.userData.decomp=true; scene.add(l1);
+          const l2 = makeLabel('U', '#ff7eb6'); l2.position.set(3, 1.5, 0); l2.userData.decomp=true; scene.add(l2);
+          document.getElementById('info').innerHTML = 'LU: A = L U (нижняя × верхняя треугольная)';
+          if (decompTimer) clearInterval(decompTimer);
+          decompTimer = setInterval(()=>{ scene.children.forEach(c=>{ if(c.userData && c.userData.decomp && c.isMesh){ c.rotation.x += 0.005; c.rotation.y += 0.01; } }); }, 16);
+        });
+    });
+
+    const svdBtn = document.getElementById('runSVD');
+    if (svdBtn) svdBtn.click();
+  }
+
+  function switchMode(m){
+    mode = m;
+    document.querySelectorAll('[data-mode]').forEach(a=>a.classList.toggle('active', a.dataset.mode===m));
+    clearAll();
+    if (mode==='transform') modeTransform();
+    else if (mode==='surface') modeSurface();
+    else if (mode==='montecarlo') modeMonteCarlo();
+    else if (mode==='decomposition') modeDecomposition();
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(a=>{
+    a.addEventListener('click', (e)=>{ e.preventDefault(); switchMode(a.dataset.mode); });
+  });
+
+  initScene();
+  switchMode('transform');
+
+  window.addEventListener('resize', ()=>{
+    if (camera && renderer) { camera.aspect = container.clientWidth/container.clientHeight || 1; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); }
+  });
+})();
+</script>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>

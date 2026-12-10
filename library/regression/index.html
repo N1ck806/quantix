@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ru" data-lang="ru"
+      data-preset="graphite" data-page="library">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="wFfOTuSD93uJMrgzEWH45oouEMawVGiOzeQKU9ENkPo">
+  <title>Регрессия — Библиотека Quantix</title>
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/base.css?v=3">
+  <link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/backgrounds.css?v=1">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/styles.css">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/personalization.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&family=Nunito:wght@300;400;600;700&family=Source+Sans+3:wght@300;400;600;700&family=Ubuntu:wght@300;400;500;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500;700&family=Fira+Code:wght@400;500;700&family=Source+Code+Pro:wght@400;500;700&family=Inconsolata:wght@400;700&display=swap">
+  <link rel="manifest" href="../D:/Python projects/Quantix/static/manifest.json">
+  
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/laboratory.css?v=4">
+<link rel="stylesheet" href="../D:/Python projects/Quantix/static/css/library.css?v=6">
+
+  <link rel="icon" href="../D:/Python projects/Quantix/static/svg/logo.svg">
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('lang');
+        document.documentElement.dataset.lang = ['ru', 'en', 'uz'].indexOf(lang) !== -1 ? lang : 'ru';
+      } catch (e) {}
+    })();
+  </script>
+  
+  <script src="../D:/Python projects/Quantix/static/js/core/preferences.js?v=4"></script>
+</head>
+<body>
+  <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
+       Decorative, so hidden from assistive technology. -->
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__art"></div>
+    <div class="qx-bg__glow"></div>
+  </div>
+  <script>
+  (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
+  </script>
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../D:/Python projects/Quantix/index.html" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
+      <nav id="site-nav" aria-label="Основная навигация">
+        <a href="../D:/Python projects/Quantix/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__roof" d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__body" d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 1 1 1V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.home">Главная</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/library/index.html" class="nav-item is-active">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__page" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__cover" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__lines" d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.library">Библиотека</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="nav-icon__rim" d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="nav-icon__flask" d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="nav-icon__liquid" d="M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle class="nav-icon__bubble" cx="11" cy="16" r="1" fill="currentColor"/><circle class="nav-icon__bubble" cx="13.5" cy="17.5" r=".8" fill="currentColor"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.laboratory">Лаборатория</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/learning/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.learning">Обучение</span>
+        </a>
+        <a href="../D:/Python projects/Quantix/settings/index.html" class="nav-item ">
+          <span class="nav-item__icon"><svg class="nav-icon__settings" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="nav-item__label" data-i18n="nav.settings">Настройки</span>
+        </a>
+        <div class="nav-mobile-auth">
+          
+            <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+            <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+          
+        </div>
+      </nav>
+      <div class="header-right">
+        
+          <a href="../D:/Python projects/Quantix/auth/login/index.html" class="btn btn-ghost btn-sm" data-i18n="auth.login">Войти</a>
+          <a href="../D:/Python projects/Quantix/auth/register/index.html" class="btn btn-primary btn-sm" data-i18n="auth.register">Регистрация</a>
+        
+        <button id="theme-toggle" type="button" aria-label="Переключить тему" title="Темная/светлая тема" style="background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch">
+  <button class="lang-switch__btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span class="lang-switch__code">RU</span>
+    <svg class="lang-switch__chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul class="lang-switch__menu" role="listbox">
+    <li role="option" data-value="ru">RU — Русский</li>
+    <li role="option" data-value="uz">UZ — O'zbek</li>
+    <li role="option" data-value="en">EN — English</li>
+  </ul>
+</div>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <script>
+    (function(){
+      const dropdowns = document.querySelectorAll('.profile-dropdown');
+      dropdowns.forEach(function(drop){
+        const btn = drop.querySelector('.profile-pill');
+        if(!btn) return;
+        var openTimer = null, closeTimer = null;
+        function setOpen(open){
+          drop.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            drop.querySelectorAll('.profile-menu__link').forEach(function(link){
+              link.style.opacity = '';
+              link.style.transform = '';
+              link.style.transitionDelay = '';
+            });
+          }
+        }
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          setOpen(!drop.classList.contains('is-open'));
+        });
+        // Open on hover so the menu is reachable without a click; a short
+        // delay keeps accidental pointer passes from flashing it open.
+        drop.addEventListener('mouseenter', function(){
+          window.clearTimeout(closeTimer);
+          openTimer = window.setTimeout(function(){ setOpen(true); }, 110);
+        });
+        drop.addEventListener('mouseleave', function(){
+          window.clearTimeout(openTimer);
+          closeTimer = window.setTimeout(function(){ setOpen(false); }, 240);
+        });
+        document.addEventListener('click', function(ev){
+          if(!drop.contains(ev.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function(ev){
+          if (ev.key === 'Escape' && drop.classList.contains('is-open')) {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+      });
+    })();
+  </script>
+  <main><div id="main-content"></div>
+
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>6</strong><span>разделов</span></div>
+        <div><strong>42</strong><span>формул</span></div>
+        <div><strong>12</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item "><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            
+            <li><a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra" class="nav-link ">A <span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus" class="nav-link ">∫ <span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/regression/index.html" data-lib-link="regression" class="nav-link active">R² <span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry" class="nav-link ">△ <span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability" class="nav-link ">P <span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></a></li>
+            
+            <li><a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods" class="nav-link ">≈ <span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></a></li>
+            
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link " data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/reference/index.html" data-lib-link="reference" class="nav-link " data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="../D:/Python projects/Quantix/laboratory/index.html" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/index.html#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="../D:/Python projects/Quantix/laboratory/index.html">Открыть лабораторию</a>
+        <a class="librail__pdf" href="https://github.com/N1ck806/quantix" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        
+<div class="lib-view" data-lib-view="regression" data-lib-title="Регрессия — Библиотека Quantix">
+  <section class="library-hero library-hero--section">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current"><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></span>
+      </nav>
+      <div class="section-hero">
+        <div class="section-hero__text">
+          <span class="hero-eyebrow" data-i18n="library.section_eyebrow">Раздел библиотеки</span>
+          <div class="section-hero__title">
+            <span class="section-hero__symbol" aria-hidden="true">R²</span>
+            <h1><span class="lang-inline" data-lang-block="ru">Регрессия</span><span class="lang-inline" data-lang-block="en">Regression</span><span class="lang-inline" data-lang-block="uz">Regressiya</span></h1>
+          </div>
+          <p class="library-hero__lead"><span class="lang-inline" data-lang-block="ru">Подбор зависимости по данным: прямая, полином и оценка качества модели.</span><span class="lang-inline" data-lang-block="en">Fitting a relationship to data: a line, a polynomial and model quality.</span><span class="lang-inline" data-lang-block="uz">Ma’lumotlar bo‘yicha bog‘lanishni tanlash: to‘g‘ri chiziq, polinom va model sifati.</span></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../D:/Python projects/Quantix/laboratory/index.html#reg">
+              <span data-i18n="library.open_tool">Открыть инструмент</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="#basics" data-i18n="library.jump_basics">С нуля</a>
+            <a class="btn" href="#examples" data-i18n="library.jump_examples">Примеры</a>
+            <a class="btn btn-ghost" href="#formulas" data-i18n="library.jump_formulas">К формулам</a>
+            <a class="btn btn-ghost" href="../D:/Python projects/Quantix/library/index.html" data-lib-link="home" data-i18n="library.all_sections">Все разделы</a>
+          </div>
+        </div>
+        <div class="section-hero__card">
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.basics_short">с нуля</span></div>
+          <div class="section-hero__metric"><strong>2</strong><span data-i18n="library.examples_short">примеров</span></div>
+          <div class="section-hero__metric"><strong>7</strong><span data-i18n="library.formulas_short">формул</span></div>
+          <div class="section-hero__metric"><strong>6</strong><span data-i18n="library.concepts_short">понятий</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container library-layout">
+    <main class="library-main">
+      <section class="library-panel" id="basics">
+        <div class="library-panel__head">
+          <span class="library-panel__num">01</span>
+          <div><h2 data-i18n="library.from_zero">С нуля</h2><p data-i18n="library.from_zero_sub">Самое важное простыми словами — начните отсюда.</p></div>
+        </div>
+        <div class="basics-list">
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Что такое регрессия</span><span class="lang-inline" data-lang-block="en">What regression is</span><span class="lang-inline" data-lang-block="uz">Regressiya nima</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Регрессия ищет зависимость между величинами и строит модель для прогноза. Простая линейная регрессия подбирает прямую y = ax + b так, чтобы она проходила как можно ближе ко всем точкам.</span><span class="lang-inline" data-lang-block="en">Regression looks for a relationship between quantities and builds a model for prediction. Simple linear regression fits a line y = ax + b that stays as close as possible to all points.</span><span class="lang-inline" data-lang-block="uz">Regressiya kattaliklar orasidagi bog‘lanishni qidiradi va prognoz uchun model tuzadi. Oddiy chiziqli regressiya barcha nuqtalarga imkon qadar yaqin o‘tadigan y = ax + b to‘g‘ri chizig‘ini tanlaydi.</span></p>
+          </article>
+          
+          <article class="basic-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Остатки и качество модели</span><span class="lang-inline" data-lang-block="en">Residuals and model quality</span><span class="lang-inline" data-lang-block="uz">Qoldiqlar va model sifati</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Остаток — разница между реальным значением и прогнозом. Чем меньше остатки, тем лучше модель описывает данные. Коэффициент детерминации R² показывает долю разброса y, объяснённую моделью: R² = 1 — идеальное совпадение.</span><span class="lang-inline" data-lang-block="en">A residual is the difference between the actual value and the prediction. Smaller residuals mean a better fit. The coefficient of determination R² shows the share of the variation in y explained by the model: R² = 1 is a perfect fit.</span><span class="lang-inline" data-lang-block="uz">Qoldiq — haqiqiy qiymat va prognoz orasidagi farq. Qoldiqlar qanchalik kichik bo‘lsa, model ma’lumotlarni shunchalik yaxshi tasvirlaydi. Determinatsiya koeffitsiyenti R² y ning model bilan izohlangan tarqoqligi ulushini ko‘rsatadi: R² = 1 — mukammal moslik.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="theory">
+        <div class="library-panel__head">
+          <span class="library-panel__num">02</span>
+          <div><h2 data-i18n="library.theory">Теория</h2><p data-i18n="library.theory_sub">Коротко о главном — без лишних формул.</p></div>
+        </div>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Метод наименьших квадратов</span><span class="lang-inline" data-lang-block="en">Least squares</span><span class="lang-inline" data-lang-block="uz">Eng kichik kvadratlar</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Линейная регрессия ищет прямую y = kx + b, минимизирующую сумму квадратов остатков. Остаток — разница между наблюдаемым и предсказанным значением. МНК даёт явные формулы для k и b.</span><span class="lang-inline" data-lang-block="en">Linear regression finds the line y = kx + b that minimizes the sum of squared residuals. A residual is the difference between observed and predicted values. Least squares gives closed formulas for k and b.</span><span class="lang-inline" data-lang-block="uz">Chiziqli regressiya y = kx + b to‘g‘ri chizig‘ini topadi va qoldiqlar kvadratlari yig‘indisini minimallashtiradi. Qoldiq — kuzatilgan va bashorat qilingan qiymatlar farqi. EKK k va b uchun aniq formulalar beradi.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Качество модели</span><span class="lang-inline" data-lang-block="en">Model quality</span><span class="lang-inline" data-lang-block="uz">Model sifati</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Коэффициент детерминации R² показывает долю дисперсии y, объяснённую моделью. R² близок к 1 у хорошей модели, но он растёт при добавлении степеней полинома, поэтому сравнивайте также adjusted R² и ошибку RMSE.</span><span class="lang-inline" data-lang-block="en">The coefficient of determination R² is the share of y variance explained by the model. It is close to 1 for a good fit, but it grows when polynomial degree increases, so compare adjusted R² and RMSE too.</span><span class="lang-inline" data-lang-block="uz">Determinatsiya koeffitsiyenti R² model tushuntirgan y dispersiyasining ulushini ko‘rsatadi. Yaxshi modelda R² 1 ga yaqin, lekin polinom darajasi oshganda u ham o‘sadi, shuning uchun adjusted R² va RMSE ni ham solishtiring.</span></p>
+        </article>
+        
+        <article class="theory-block">
+          <h3><span class="lang-inline" data-lang-block="ru">Почему квадраты, а не модули</span><span class="lang-inline" data-lang-block="en">Why squares, not absolute values</span><span class="lang-inline" data-lang-block="uz">Nega kvadratlar, modullar emas</span></h3>
+          <p><span class="lang-inline" data-lang-block="ru">Сумма квадратов остатков удобна: она дифференцируема, и её минимум находится из линейных уравнений. Квадраты сильнее штрафуют большие ошибки, поэтому модель чувствительна к выбросам — это стоит проверять на графике.</span><span class="lang-inline" data-lang-block="en">The sum of squared residuals is convenient: it is differentiable and its minimum comes from linear equations. Squares penalise large errors more strongly, so the model is sensitive to outliers — check this on a plot.</span><span class="lang-inline" data-lang-block="uz">Qoldiqlar kvadratlari yig‘indisi qulay: u differensiallanuvchi va uning minimumi chiziqli tenglamalardan topiladi. Kvadratlar katta xatolarni kuchliroq jazolaydi, shuning uchun model chetki qiymatlarga sezgir — buni grafikda tekshiring.</span></p>
+        </article>
+        
+      </section>
+
+      <section class="library-panel" id="concepts">
+        <div class="library-panel__head">
+          <span class="library-panel__num">03</span>
+          <div><h2 data-i18n="library.concepts">Ключевые понятия</h2><p data-i18n="library.concepts_sub">Слова, которые понадобятся в лаборатории.</p></div>
+        </div>
+        <div class="concept-grid">
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Остаток</span><span class="lang-inline" data-lang-block="en">Residual</span><span class="lang-inline" data-lang-block="uz">Qoldiq</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Разность y − ŷ. Большие остатки указывают на плохое согласие модели с точкой.</span><span class="lang-inline" data-lang-block="en">The difference y − ŷ. Large residuals indicate a poor fit at that point.</span><span class="lang-inline" data-lang-block="uz">y − ŷ farqi. Katta qoldiqlar modelning nuqtaga yomon mosligini ko‘rsatadi.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">R²</span><span class="lang-inline" data-lang-block="en">R²</span><span class="lang-inline" data-lang-block="uz">R²</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Доля объяснённой дисперсии. Может быть отрицательным для неудачной модели вне обучающих данных.</span><span class="lang-inline" data-lang-block="en">Share of explained variance. It can be negative for a poor model outside the training data.</span><span class="lang-inline" data-lang-block="uz">Tushuntirilgan dispersiya ulushi. O‘quv ma’lumotlaridan tashqarida yomon model uchun manfiy bo‘lishi mumkin.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Переобучение</span><span class="lang-inline" data-lang-block="en">Overfitting</span><span class="lang-inline" data-lang-block="uz">Ortiqcha moslashish</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Слишком сложная модель запоминает шум. Признак — высокий R² при больших ошибках на новых данных.</span><span class="lang-inline" data-lang-block="en">An overly complex model memorizes noise. A sign is high R² with large errors on new data.</span><span class="lang-inline" data-lang-block="uz">Juda murakkab model shovqinni yodlaydi. Belgi — yangi ma’lumotlarda katta xatolar bilan birga yuqori R².</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Степень полинома</span><span class="lang-inline" data-lang-block="en">Polynomial degree</span><span class="lang-inline" data-lang-block="uz">Polinom darajasi</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Максимальная степень в модели. Для n точек степень должна быть меньше n.</span><span class="lang-inline" data-lang-block="en">The highest power in the model. For n points the degree must be less than n.</span><span class="lang-inline" data-lang-block="uz">Modeldagi eng yuqori daraja. n nuqta uchun daraja n dan kichik bo‘lishi kerak.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Корреляция</span><span class="lang-inline" data-lang-block="en">Correlation</span><span class="lang-inline" data-lang-block="uz">Korrelyatsiya</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Число от −1 до 1, показывающее силу линейной связи. Корреляция не означает причинности: обе величины могут зависеть от третьего фактора.</span><span class="lang-inline" data-lang-block="en">A number from −1 to 1 showing the strength of a linear relationship. Correlation does not imply causation: both quantities may depend on a third factor.</span><span class="lang-inline" data-lang-block="uz">−1 dan 1 gacha son chiziqli bog‘lanish kuchini ko‘rsatadi. Korrelyatsiya sabab-oqibatni bildirmaydi: ikkala kattalik uchinchi omilga bog‘liq bo‘lishi mumkin.</span></p>
+          </article>
+          
+          <article class="concept-card">
+            <h3><span class="lang-inline" data-lang-block="ru">Переобучение</span><span class="lang-inline" data-lang-block="en">Overfitting</span><span class="lang-inline" data-lang-block="uz">Ortiqcha o‘rganish</span></h3>
+            <p><span class="lang-inline" data-lang-block="ru">Модель слишком точно подстроилась под обучающие данные и плохо работает на новых. Полином высокой степени часто переобучается.</span><span class="lang-inline" data-lang-block="en">A model fits the training data too closely and performs poorly on new data. High-degree polynomials often overfit.</span><span class="lang-inline" data-lang-block="uz">Model o‘quv ma’lumotlariga haddan tashqari moslashib, yangi ma’lumotlarda yomon ishlaydi. Yuqori darajali ko‘phadlar ko‘pincha ortiqcha o‘rganadi.</span></p>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="examples">
+        <div class="library-panel__head">
+          <span class="library-panel__num">04</span>
+          <div><h2 data-i18n="library.examples">Разобранные примеры</h2><p data-i18n="library.examples_sub">Пошаговые решения с ответом и объяснением.</p></div>
+        </div>
+        <div class="example-list">
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">01</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Прямая наименьших квадратов</span><span class="lang-inline" data-lang-block="en">Least-squares line</span><span class="lang-inline" data-lang-block="uz">Eng kichik kvadratlar chizig‘i</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">По точкам (1, 2), (2, 3), (3, 5) постройте линейную регрессию.</span><span class="lang-inline" data-lang-block="en">Fit a linear regression to the points (1, 2), (2, 3), (3, 5).</span><span class="lang-inline" data-lang-block="uz">(1, 2), (2, 3), (3, 5) nuqtalar uchun chiziqli regressiya tuzing.</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">Средние: x̄ = 2, ȳ = 10/3. Отклонения по x: −1, 0, 1.</span><span class="lang-inline" data-lang-block="en">Means: x̄ = 2, ȳ = 10/3. Deviations in x: −1, 0, 1.</span><span class="lang-inline" data-lang-block="uz">O‘rtachalar: x̄ = 2, ȳ = 10/3. x bo‘yicha chetlanishlar: −1, 0, 1.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Sxx = 1 + 0 + 1 = 2; Sxy = (−1)(2 − 10/3) + 0 + 1(5 − 10/3) = 3.</span><span class="lang-inline" data-lang-block="en">Sxx = 1 + 0 + 1 = 2; Sxy = (−1)(2 − 10/3) + 0 + 1(5 − 10/3) = 3.</span><span class="lang-inline" data-lang-block="uz">Sxx = 1 + 0 + 1 = 2; Sxy = (−1)(2 − 10/3) + 0 + 1(5 − 10/3) = 3.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Наклон a = Sxy/Sxx = 1.5, свободный член b = ȳ − a·x̄ = 10/3 − 3 = 1/3.</span><span class="lang-inline" data-lang-block="en">Slope a = Sxy/Sxx = 1.5, intercept b = ȳ − a·x̄ = 10/3 − 3 = 1/3.</span><span class="lang-inline" data-lang-block="uz">Nishablik a = Sxy/Sxx = 1.5, ozod had b = ȳ − a·x̄ = 10/3 − 3 = 1/3.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">y = 1.5x + 1/3.</span><span class="lang-inline" data-lang-block="en">y = 1.5x + 1/3.</span><span class="lang-inline" data-lang-block="uz">y = 1.5x + 1/3.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">Метод наименьших квадратов минимизирует сумму квадратов остатков. Квадраты удобны: они не дают положительным и отрицательным ошибкам взаимно уничтожиться.</span><span class="lang-inline" data-lang-block="en">Least squares minimises the sum of squared residuals. Squares are convenient: they prevent positive and negative errors from cancelling out.</span><span class="lang-inline" data-lang-block="uz">Eng kichik kvadratlar usuli qoldiqlar kvadratlari yig‘indisini minimallashtiradi. Kvadratlar qulay: ular musbat va manfiy xatolarning o‘zaro yo‘qolishiga yo‘l qo‘ymaydi.</span></p>
+            </div>
+          </article>
+          
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">02</span>
+              <h3><span class="lang-inline" data-lang-block="ru">Как читать R² и наклон</span><span class="lang-inline" data-lang-block="en">Reading R² and slope</span><span class="lang-inline" data-lang-block="uz">R² va nishablikni o‘qish</span></h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p><span class="lang-inline" data-lang-block="ru">Модель дала y = 2.1x + 4 и R² = 0.94. Что это значит?</span><span class="lang-inline" data-lang-block="en">A model gives y = 2.1x + 4 and R² = 0.94. What does it mean?</span><span class="lang-inline" data-lang-block="uz">Model y = 2.1x + 4 va R² = 0.94 berdi. Bu nimani bildiradi?</span></p>
+            </div>
+            <ol class="example-steps">
+              
+              <li>
+                <span class="example-step__num">1</span>
+                <p><span class="lang-inline" data-lang-block="ru">R² = 0.94 означает, что модель объясняет 94% разброса y.</span><span class="lang-inline" data-lang-block="en">R² = 0.94 means the model explains 94% of the variation in y.</span><span class="lang-inline" data-lang-block="uz">R² = 0.94 model y tarqoqligining 94% ini izohlashini bildiradi.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">2</span>
+                <p><span class="lang-inline" data-lang-block="ru">Наклон 2.1: при увеличении x на 1 единицу прогноз y растёт в среднем на 2.1.</span><span class="lang-inline" data-lang-block="en">Slope 2.1: increasing x by 1 raises the predicted y by 2.1 on average.</span><span class="lang-inline" data-lang-block="uz">Nishablik 2.1: x ni 1 birlikka oshirish prognoz y ni o‘rtacha 2.1 ga oshiradi.</span></p>
+              </li>
+              
+              <li>
+                <span class="example-step__num">3</span>
+                <p><span class="lang-inline" data-lang-block="ru">Свободный член 4 — прогноз при x = 0, но он имеет смысл только если x = 0 достижим.</span><span class="lang-inline" data-lang-block="en">The intercept 4 is the prediction at x = 0, but it only makes sense if x = 0 is attainable.</span><span class="lang-inline" data-lang-block="uz">Ozod had 4 — x = 0 dagi prognoz, ammo u faqat x = 0 ga erishish mumkin bo‘lsa mantiqiy.</span></p>
+              </li>
+              
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p><span class="lang-inline" data-lang-block="ru">Сильная линейная связь; рост x на 1 даёт в среднем +2.1 к y.</span><span class="lang-inline" data-lang-block="en">A strong linear relationship; a 1-unit increase in x gives about +2.1 in y.</span><span class="lang-inline" data-lang-block="uz">Kuchli chiziqli bog‘lanish; x ni 1 ga oshirish y ni o‘rtacha +2.1 ga oshiradi.</span></p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p><span class="lang-inline" data-lang-block="ru">R² не доказывает причинность и не гарантирует точный прогноз за пределами данных. Всегда смотрите на график остатков и диапазон x.</span><span class="lang-inline" data-lang-block="en">R² does not prove causation or guarantee accurate predictions outside the data. Always inspect the residual plot and the range of x.</span><span class="lang-inline" data-lang-block="uz">R² sabab-oqibatni isbotlamaydi va ma’lumotlardan tashqarida aniq prognozni kafolatlamaydi. Har doim qoldiqlar grafigi va x oralig‘iga qarang.</span></p>
+            </div>
+          </article>
+          
+        </div>
+      </section>
+
+      <section class="library-panel" id="formulas">
+        <div class="library-panel__head">
+          <span class="library-panel__num">05</span>
+          <div><h2 data-i18n="library.formulas">Формулы</h2><p data-i18n="library.formulas_sub">Нажмите ⧉, чтобы скопировать выражение.</p></div>
+        </div>
+        <div class="formula-grid">
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Линейная модель</span><span class="lang-inline" data-lang-block="en">Linear model</span><span class="lang-inline" data-lang-block="uz">Chiziqli model</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="ŷ = kx + b" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">ŷ = kx + b</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">k — наклон, b — сдвиг.</span><span class="lang-inline" data-lang-block="en">k is the slope, b is the intercept.</span><span class="lang-inline" data-lang-block="uz">k — qiyalik, b — siljish.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Наклон МНК</span><span class="lang-inline" data-lang-block="en">Least-squares slope</span><span class="lang-inline" data-lang-block="uz">EKK qiyaligi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="k = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">k = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Знаменатель должен быть отличен от нуля.</span><span class="lang-inline" data-lang-block="en">The denominator must be nonzero.</span><span class="lang-inline" data-lang-block="uz">Maxraj noldan farqli bo‘lishi kerak.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Сдвиг МНК</span><span class="lang-inline" data-lang-block="en">Least-squares intercept</span><span class="lang-inline" data-lang-block="uz">EKK siljishi</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="b = ȳ − kx̄" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">b = ȳ − kx̄</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Прямая проходит через точку средних (x̄, ȳ).</span><span class="lang-inline" data-lang-block="en">The line passes through the means (x̄, ȳ).</span><span class="lang-inline" data-lang-block="uz">To‘g‘ri chiziq o‘rtacha nuqta (x̄, ȳ) orqali o‘tadi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Коэффициент детерминации</span><span class="lang-inline" data-lang-block="en">Coefficient of determination</span><span class="lang-inline" data-lang-block="uz">Determinatsiya koeffitsiyenti</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="R² = 1 − SSres / SStot" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">R² = 1 − SSres / SStot</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">SSres — сумма квадратов остатков, SStot — общая дисперсия.</span><span class="lang-inline" data-lang-block="en">SSres is the residual sum of squares, SStot is the total sum of squares.</span><span class="lang-inline" data-lang-block="uz">SSres — qoldiqlar kvadratlari yig‘indisi, SStot — umumiy kvadratlar yig‘indisi.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">RMSE</span><span class="lang-inline" data-lang-block="en">RMSE</span><span class="lang-inline" data-lang-block="uz">RMSE</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="RMSE = √(Σ(yᵢ−ŷᵢ)² / n)" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">RMSE = √(Σ(yᵢ−ŷᵢ)² / n)</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Средняя ошибка в единицах y.</span><span class="lang-inline" data-lang-block="en">Average error in units of y.</span><span class="lang-inline" data-lang-block="uz">y birliklaridagi o‘rtacha xato.</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">МНК для прямой</span><span class="lang-inline" data-lang-block="en">Least-squares line</span><span class="lang-inline" data-lang-block="uz">Chiziq uchun EKK</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="a = Sxy / Sxx,  b = ȳ − a·x̄" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">a = Sxy / Sxx,  b = ȳ − a·x̄</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span><span class="lang-inline" data-lang-block="en">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span><span class="lang-inline" data-lang-block="uz">Sxy = Σ(xᵢ − x̄)(yᵢ − ȳ), Sxx = Σ(xᵢ − x̄)².</span></p>
+</article>
+          
+          <article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name"><span class="lang-inline" data-lang-block="ru">Коэффициент детерминации</span><span class="lang-inline" data-lang-block="en">Coefficient of determination</span><span class="lang-inline" data-lang-block="uz">Determinatsiya koeffitsiyenti</span></h3>
+    <button type="button" class="formula-copy" data-copy-formula="R² = 1 − SSres / SStot" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">R² = 1 − SSres / SStot</div>
+  <p class="formula-card__note"><span class="lang-inline" data-lang-block="ru">SSres — сумма квадратов остатков, SStot — общий разброс y около среднего.</span><span class="lang-inline" data-lang-block="en">SSres is the residual sum of squares, SStot is the total variation of y about its mean.</span><span class="lang-inline" data-lang-block="uz">SSres — qoldiqlar kvadratlari yig‘indisi, SStot — y ning o‘rtacha atrofidagi umumiy tarqoqligi.</span></p>
+</article>
+          
+        </div>
+        <div class="library-panel__footer">
+          <a class="btn btn-ghost btn-sm" href="../D:/Python projects/Quantix/library/formulas/index.html" data-lib-link="formulas" data-i18n="library.all_formulas">Все формулы платформы</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="library-aside">
+      <div class="aside-card">
+        <h2 data-i18n="library.jump_title">На этой странице</h2>
+        <div class="section-anchors">
+          <a href="#basics" data-i18n="library.from_zero">С нуля</a>
+          <a href="#theory" data-i18n="library.theory">Теория</a>
+          <a href="#concepts" data-i18n="library.concepts">Ключевые понятия</a>
+          <a href="#examples" data-i18n="library.examples">Разобранные примеры</a>
+          <a href="#formulas" data-i18n="library.formulas">Формулы</a>
+        </div>
+      </div>
+
+      <div class="aside-card aside-card--tools">
+        <h2 data-i18n="library.tools">Инструменты раздела</h2>
+        <div class="tool-link-list">
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#reg">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Линейная регрессия</span><span class="lang-inline" data-lang-block="en">Linear regression</span><span class="lang-inline" data-lang-block="uz">Chiziqli regressiya</span></strong><small><span class="lang-inline" data-lang-block="ru">Прямая, R², MSE и остатки.</span><span class="lang-inline" data-lang-block="en">Line, R², MSE and residuals.</span><span class="lang-inline" data-lang-block="uz">To‘g‘ri chiziq, R², MSE va qoldiqlar.</span></small></span>
+          </a>
+          
+          <a class="tool-link" href="../D:/Python projects/Quantix/laboratory/index.html#reg-poly">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong><span class="lang-inline" data-lang-block="ru">Полиномиальная регрессия</span><span class="lang-inline" data-lang-block="en">Polynomial regression</span><span class="lang-inline" data-lang-block="uz">Polinomial regressiya</span></strong><small><span class="lang-inline" data-lang-block="ru">Подбор кривой заданной степени с диагностикой.</span><span class="lang-inline" data-lang-block="en">Fit a curve of a chosen degree with diagnostics.</span><span class="lang-inline" data-lang-block="uz">Tanlangan darajadagi egri chiziqni diagnostika bilan tanlash.</span></small></span>
+          </a>
+          
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.tips">Полезные замечания</h2>
+        <ul class="tip-list">
+          
+          <li><span class="lang-inline" data-lang-block="ru">Нужно минимум две точки; для полинома степени d — больше d точек.</span><span class="lang-inline" data-lang-block="en">At least two points are needed; for degree d use more than d points.</span><span class="lang-inline" data-lang-block="uz">Kamida ikki nuqta kerak; d daraja uchun d dan ko‘p nuqta kerak.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Выбросы сильно влияют на МНК — проверяйте остатки.</span><span class="lang-inline" data-lang-block="en">Outliers strongly affect least squares — inspect residuals.</span><span class="lang-inline" data-lang-block="uz">Chetki qiymatlar EKK ga kuchli ta’sir qiladi — qoldiqlarni tekshiring.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Не сравнивайте R² моделей с разным числом параметров без adjusted R².</span><span class="lang-inline" data-lang-block="en">Do not compare R² across models with different parameter counts without adjusted R².</span><span class="lang-inline" data-lang-block="uz">Turli parametr sonli modellarning R² sini adjusted R² siz solishtirmang.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Всегда стройте график данных: линейная модель подходит не всегда.</span><span class="lang-inline" data-lang-block="en">Always plot the data: a linear model is not always appropriate.</span><span class="lang-inline" data-lang-block="uz">Har doim ma’lumotlar grafigini tuzing: chiziqli model har doim mos kelavermaydi.</span></li>
+          
+          <li><span class="lang-inline" data-lang-block="ru">Не экстраполируйте далеко за пределы наблюдаемых x.</span><span class="lang-inline" data-lang-block="en">Do not extrapolate far beyond the observed range of x.</span><span class="lang-inline" data-lang-block="uz">Kuzatilgan x oralig‘idan ancha tashqariga ekstrapolyatsiya qilmang.</span></li>
+          
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.other_sections">Другие разделы</h2>
+        <div class="mini-section-list">
+          
+          <a href="../D:/Python projects/Quantix/library/linear-algebra/index.html" data-lib-link="linear-algebra">
+            <span class="mini-section-list__symbol">A</span>
+            <span><span class="lang-inline" data-lang-block="ru">Линейная алгебра</span><span class="lang-inline" data-lang-block="en">Linear algebra</span><span class="lang-inline" data-lang-block="uz">Chiziqli algebra</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/calculus/index.html" data-lib-link="calculus">
+            <span class="mini-section-list__symbol">∫</span>
+            <span><span class="lang-inline" data-lang-block="ru">Математический анализ</span><span class="lang-inline" data-lang-block="en">Calculus</span><span class="lang-inline" data-lang-block="uz">Matematik analiz</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/geometry/index.html" data-lib-link="geometry">
+            <span class="mini-section-list__symbol">△</span>
+            <span><span class="lang-inline" data-lang-block="ru">Геометрия</span><span class="lang-inline" data-lang-block="en">Geometry</span><span class="lang-inline" data-lang-block="uz">Geometriya</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/probability/index.html" data-lib-link="probability">
+            <span class="mini-section-list__symbol">P</span>
+            <span><span class="lang-inline" data-lang-block="ru">Вероятность и статистика</span><span class="lang-inline" data-lang-block="en">Probability &amp; statistics</span><span class="lang-inline" data-lang-block="uz">Ehtimollik va statistika</span></span>
+          </a>
+          
+          <a href="../D:/Python projects/Quantix/library/numerical-methods/index.html" data-lib-link="numerical-methods">
+            <span class="mini-section-list__symbol">≈</span>
+            <span><span class="lang-inline" data-lang-block="ru">Численные методы</span><span class="lang-inline" data-lang-block="en">Numerical methods</span><span class="lang-inline" data-lang-block="uz">Raqamli usullar</span></span>
+          </a>
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark"></span>
+        <span>Quantix</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="../D:/Python projects/Quantix/index.html" data-i18n="nav.home">Главная</a>
+        <a href="../D:/Python projects/Quantix/library/index.html" data-i18n="nav.library">Библиотека</a>
+        <a href="../D:/Python projects/Quantix/library/formulas/index.html" data-i18n="library.formulas">Формулы</a>
+        <a href="../D:/Python projects/Quantix/laboratory/index.html" data-i18n="nav.laboratory">Лаборатория</a>
+      </nav>
+      <div class="footer-copy">© 2026 Quantix · <span data-i18n="footer.tagline">Локальная платформа для вычислений</span></div>
+    </div>
+  </footer>
+  <script type="module">
+    import { renderCoordScene } from '/static/js/visualizations/scene-coord.js';
+    import { renderMatrixScene } from '/static/js/visualizations/scene-matrix.js';
+    window.renderCoordScene = renderCoordScene;
+    window.renderMatrixScene = renderMatrixScene;
+  </script>
+  <script>
+(function(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('class','bg-svg');
+  svg.setAttribute('viewBox','0 0 1200 800');
+  svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.id='bgGlow'; grad.setAttribute('cx','50%'); grad.setAttribute('cy','50%'); grad.setAttribute('r','60%');
+  const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
+  const accentA=cssVar('--accent','#3de0c8');
+  const accentB=cssVar('--accent-2','#8b7cff');
+  const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',accentA); s1.setAttribute('stop-opacity','0.18');
+  const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+  const g=document.createElementNS(svgNS,'g');
+  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const dots=[];
+  for(let i=0;i<40;i++){
+    const c=document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx',Math.random()*1200); c.setAttribute('cy',Math.random()*800);
+    c.setAttribute('r',Math.random()*2+0.5);
+    c.setAttribute('fill',i%2?accentB:accentA);
+    c.setAttribute('opacity',0.4+Math.random()*0.4);
+    // Always build the motion so the settings toggle can resume it without
+    // a reload. When animations are off we simply pause the timeline below.
+    const anim=document.createElementNS(svgNS,'animate');
+    anim.setAttribute('attributeName','cy'); anim.setAttribute('values',c.getAttribute('cy')+';'+(Math.random()*800)+';'+c.getAttribute('cy'));
+    anim.setAttribute('dur',(8+Math.random()*12)+'s'); anim.setAttribute('repeatCount','indefinite');
+    c.appendChild(anim);
+    dots.push(c);
+    g.appendChild(c);
+  }
+  const paint=()=>{
+    const a=cssVar('--accent','#3de0c8');
+    const b=cssVar('--accent-2','#8b7cff');
+    s1.setAttribute('stop-color',a);
+    s2.setAttribute('stop-color',b);
+    dots.forEach((dot,i)=>dot.setAttribute('fill',i%2?b:a));
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-bg']});
+  svg.appendChild(g);
+  document.body.prepend(svg);
+  if(!motion && typeof svg.pauseAnimations==='function'){
+    svg.pauseAnimations();
+  }
+})();
+</script>
+<style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
+  <script>
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.dir-card,.mini-card,.tool,.scene-card').forEach(el => {
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX-r.left)+'px');
+    el.style.setProperty('--my', (e.clientY-r.top)+'px');
+  });
+});
+</script>
+<div class="page-transition" id="pageTransition">
+  <div class="pt-bg"></div>
+  <div class="pt-wrap">
+    <div class="pt-mark" id="ptMark"></div>
+    <div class="pt-bar"><div class="pt-fill"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  const t=document.getElementById('pageTransition');
+  const mark=document.getElementById('ptMark');
+  let running=false;
+  function play(href){
+    if(running) return; running=true;
+    t.classList.add('active');
+    const fill=t.querySelector('.pt-fill');
+    fill.style.width='0%';
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 64 64'); svg.setAttribute('width','48'); svg.setAttribute('height','48');
+    const ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('cx','32');ring.setAttribute('cy','32');ring.setAttribute('r','26');
+    ring.setAttribute('fill','none');ring.setAttribute('stroke','#22d3ee');ring.setAttribute('stroke-width','3');
+    ring.setAttribute('stroke-dasharray','164');ring.setAttribute('stroke-dashoffset','164');
+    svg.appendChild(ring);
+    mark.innerHTML=''; mark.appendChild(svg);
+    ring.style.transition='stroke-dashoffset 600ms cubic-bezier(.22,1,.36,1)';
+    ring.style.strokeDashoffset='0';
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=5; fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(()=>{ window.location.href=href; running=false; }, 150);
+      }
+    },30);
+  }
+  function animationsOff(){
+    return document.documentElement.getAttribute('data-animations-off')==='1';
+  }
+  function shouldSkip(a,e){
+    if(animationsOff()) return true;
+    if(document.documentElement.getAttribute('data-page-transitions')==='0') return true;
+    if(document.documentElement.getAttribute('data-reduced-motion')==='1') return true;
+    if(e.defaultPrevented || e.button!==0) return true;
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return true;
+    if(!a || !a.href) return true;
+    if(a.target && a.target!=='_self') return true;
+    if(a.hasAttribute('download')) return true;
+    if(a.dataset.noTransition!==undefined) return true;
+    if(a.closest('.lang-switch,.brand')) return true;
+    if(a.getAttribute('href').startsWith('#')) return true;
+    const url=new URL(a.href,window.location.href);
+    if(url.origin!==window.location.origin) return true;
+    if(url.pathname===window.location.pathname && url.search===window.location.search && url.hash) return true;
+    return false;
+  }
+  document.querySelectorAll('a[href]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      if(shouldSkip(a,e)) return;
+      e.preventDefault(); play(a.href);
+    });
+  });
+  window.addEventListener('pageshow',()=>{
+    t.classList.remove('active');
+    running=false;
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/core/api.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/quantix-logo.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/core/i18n.js"></script>
+<script type="module" src="../D:/Python projects/Quantix/static/js/pages/profile.js?v=2"></script>
+<script>
+(function(){
+  const html=document.documentElement;
+  const btn=document.getElementById('theme-toggle');
+    if(btn) btn.addEventListener('click',()=>{
+      if (window.QuantixPrefs) { window.QuantixPrefs.toggleTheme(); return; }
+      const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+      if(next==='light') html.setAttribute('data-theme','light'); else html.removeAttribute('data-theme');
+      localStorage.setItem('theme',next);
+      localStorage.setItem('qx:themeMode', next);
+    });
+})();
+</script>
+<script>
+(function(){
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!header || !toggle || !nav) return;
+  const close = () => {
+    header.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = header.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) close();
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target)) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) close();
+  });
+})();
+</script>
+<script>
+(function () {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const items = header.querySelectorAll('nav .nav-item');
+  items.forEach((item) => {
+    const svg = item.querySelector('.nav-item__icon svg');
+    if (!svg) return;
+    const paths = svg.querySelectorAll('path, circle, line, rect');
+    paths.forEach((p) => {
+      try {
+        const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+        if (len > 0) {
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = '0';
+        }
+      } catch (e) {}
+    });
+    const drawIn = () => {
+      paths.forEach((p, i) => {
+        p.style.transition = 'none';
+        try {
+          const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+          if (len > 0) p.style.strokeDashoffset = String(len);
+        } catch (e) {}
+      });
+      // force reflow
+      void svg.getBoundingClientRect();
+      paths.forEach((p, i) => {
+        p.style.transition = 'stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)';
+        p.style.transitionDelay = (i * 40) + 'ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.add('is-drawing');
+    };
+    const drawOut = () => {
+      paths.forEach((p) => {
+        p.style.transition = 'stroke-dashoffset .3s ease';
+        p.style.transitionDelay = '0ms';
+        p.style.strokeDashoffset = '0';
+      });
+      const icon = item.querySelector('.nav-item__icon');
+      if (icon) icon.classList.remove('is-drawing');
+    };
+    item.addEventListener('mouseenter', drawIn);
+    item.addEventListener('mouseleave', drawOut);
+    item.addEventListener('focus', drawIn);
+    item.addEventListener('blur', drawOut);
+  });
+  // Settings gear continuous rotation on hover via JS
+  header.querySelectorAll('.nav-icon__settings').forEach((svg) => {
+    let raf = null;
+    let angle = 0;
+    const item = svg.closest('.nav-item');
+    if (!item) return;
+    const start = () => {
+      if (raf) return;
+      const step = () => {
+        angle = (angle + 2) % 360;
+        svg.style.transform = 'rotate(' + angle + 'deg)';
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      svg.style.transition = 'transform .3s var(--ease)';
+      svg.style.transform = 'rotate(0deg)';
+    };
+    item.addEventListener('mouseenter', start);
+    item.addEventListener('mouseleave', stop);
+    item.addEventListener('focus', start);
+    item.addEventListener('blur', stop);
+  });
+  // Beaker bubbles float
+  header.querySelectorAll('.nav-icon__bubble').forEach((b, i) => {
+    b.style.transition = 'transform .6s var(--ease), opacity .6s var(--ease)';
+  });
+})();
+</script>
+<script>
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal,.reveal-fade,.reveal-slide-up,.reveal-slide-down,.reveal-slide-left,.reveal-slide-right,.reveal-zoom').forEach(el => observer.observe(el));
+})();
+</script>
+<script>
+(function(){
+  window.addEventListener('storage', function(e){
+    if (e.key && e.key.indexOf('qx:') === 0) {
+      try { location.reload(); } catch (err) {}
+    }
+  });
+})();
+</script>
+<script src="../D:/Python projects/Quantix/static/js/HexGrid.js"></script>
+
+<script src="../D:/Python projects/Quantix/static/js/pages/library.js?v=5"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('/sw.js').then(function(){
+        // Remove the legacy /static/-scoped registration; it could never
+        // control pages and would otherwise keep its own cache around.
+        return navigator.serviceWorker.getRegistrations();
+      }).then(function(regs){
+        regs.forEach(function(reg){
+          if (reg.active && reg.active.scriptURL.indexOf('/static/sw.js') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function(){});
+    });
+  }
+  </script>
+
+  <!-- Command palette -->
+  <div id="cmdPalette" class="cmd-palette" hidden>
+    <div class="cmd-palette__backdrop"></div>
+    <div class="cmd-palette__box">
+      <input id="cmdInput" type="text" placeholder="Введите команду или страницу..." autocomplete="off">
+      <ul id="cmdList" class="cmd-palette__list"></ul>
+      <div class="cmd-palette__hint">↑↓ навигация · Enter открыть · Esc закрыть · Ctrl+K</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const palette = document.getElementById('cmdPalette');
+    const input = document.getElementById('cmdInput');
+    const list = document.getElementById('cmdList');
+    const commands = [
+      {label:'Главная', url:'/', keys:'g h'},
+      {label:'Лаборатория', url:'/laboratory/', keys:'g l'},
+      {label:'Библиотека', url:'/library/', keys:'g b'},
+      {label:'Обучение', url:'/learning/', keys:'g t'},
+      {label:'Настройки', url:'/settings', keys:'g s'},
+      {label:'Профиль', url:'/auth/profile', keys:'g p'},
+      {label:'Поиск', url:'/search', keys:'/'},
+      {label:'Закладки', url:'/bookmarks/', keys:''},
+      {label:'Лидерборд', url:'/leaderboard', keys:''},
+      {label:'Ежедневная задача', url:'/daily', keys:''},
+      {label:'Достижения', url:'/achievements', keys:''},
+      {label:'Повторение (SRS)', url:'/srs', keys:''},
+      {label:'3D Визуализация', url:'/lab3d', keys:''},
+    ];
+    let filtered = commands.slice();
+    let active = 0;
+    function render(){
+      list.innerHTML = '';
+      filtered.forEach((c,i)=>{
+        const li = document.createElement('li');
+        li.className = 'cmd-palette__item' + (i===active?' is-active':'');
+        li.innerHTML = '<span>'+c.label+'</span>' + (c.keys?'<kbd>'+c.keys+'</kbd>':'');
+        li.addEventListener('click', ()=> go(i));
+        list.appendChild(li);
+      });
+    }
+    function go(i){
+      if (filtered[i]) window.location.href = filtered[i].url;
+    }
+    function open(){ palette.hidden=false; input.value=''; filtered=commands.slice(); active=0; render(); setTimeout(()=>input.focus(),10); }
+    function close(){ palette.hidden=true; }
+    document.addEventListener('keydown', (e)=>{
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); open(); }
+      if (e.key==='Escape' && !palette.hidden) close();
+      if (!palette.hidden){
+        if (e.key==='ArrowDown'){ e.preventDefault(); active=Math.min(active+1,filtered.length-1); render(); }
+        if (e.key==='ArrowUp'){ e.preventDefault(); active=Math.max(active-1,0); render(); }
+        if (e.key==='Enter'){ e.preventDefault(); go(active); }
+      }
+    });
+    input.addEventListener('input', ()=>{
+      const q = input.value.toLowerCase();
+      filtered = commands.filter(c=>c.label.toLowerCase().includes(q));
+      active=0; render();
+    });
+    palette.querySelector('.cmd-palette__backdrop').addEventListener('click', close);
+  })();
+  </script>
+  <script>
+  (function(){
+    document.addEventListener('keydown', function(e){
+      if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
+      if (e.key === 'f' || e.key === 'F') {
+        document.body.classList.toggle('focus-mode');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    const pt = document.querySelector('.page-transition');
+    const fill = document.querySelector('.pt-fill');
+    if (!pt || !fill) return;
+    document.addEventListener('click', (e)=>{
+      if (document.documentElement.getAttribute('data-page-transitions')==='0') return;
+      if (document.documentElement.getAttribute('data-reduced-motion')==='1') return;
+      const a = e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto') || a.target==='_blank') return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.hasAttribute('data-no-transition')) return;
+      e.preventDefault();
+      pt.classList.add('active');
+      fill.style.transition = 'width 280ms var(--ease)';
+      fill.style.width = '100%';
+      setTimeout(()=>{ window.location.href = href; }, 260);
+    });
+  })();
+  </script>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protanopia"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</body>
+</html>
