@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="lKZsCbglxEYypiCb7ArHxz3JnJtHFcvXe6tMTMvoWyg">
+  <meta name="csrf-token" content="AmggjoHXbEe_JWK5wFK8RViWK0zCFhiCJS98d3K3F9M">
   <title>Quantix — Math Platform</title>
   <link rel="stylesheet" href="../../static/css/base.css?v=3">
   <link rel="stylesheet" href="../../static/css/backgrounds.css?v=1">
@@ -220,8 +220,8 @@
       
       
 
-      <form data-pages-auth="1" onsubmit="return false" class="reg-form" id="regForm">
-        <input type="hidden" name="csrf_token" value="lKZsCbglxEYypiCb7ArHxz3JnJtHFcvXe6tMTMvoWyg">
+      <form method="GET" action="#" class="reg-form" id="regForm">
+        <input type="hidden" name="csrf_token" value="AmggjoHXbEe_JWK5wFK8RViWK0zCFhiCJS98d3K3F9M">
         <div class="reg-row">
           <div class="reg-group">
             <label class="reg-label" for="reg-first-name">Имя</label>
@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (phoneDigits.length !== 12) { phoneInput?.parentElement?.classList.add('is-error'); ok = false; }
       if (!passInput?.value || passInput.value.length < 6) { passInput?.parentElement?.classList.add('is-error'); ok = false; }
       if (passInput?.value !== pass2Input?.value) { pass2Input?.parentElement?.classList.add('is-error'); ok = false; }
-      if (true) { return; } if (!ok) {
+      if (!ok) {
         e.preventDefault();
         const card = document.querySelector('.reg-card');
         card?.classList.remove('shake');
@@ -847,5 +847,5 @@ document.addEventListener('mousemove', e => {
     <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
   </defs>
 </svg>
-<script src="../../tools/pages_auth.js"></script></body>
+</body>
 </html>

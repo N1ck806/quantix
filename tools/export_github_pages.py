@@ -93,23 +93,24 @@ def rewrite(html: str, from_file: Path, pages: set[str]) -> str:
     return html
 
 
-def neutralize_forms(html: str) -> str:
-    """Wire auth forms to the browser-only Pages auth script. No POST, no 405."""
+def neutralize_forms(html: str, live_url: str = "") -> str:
+    """GitHub Pages has no server: forms must not POST here (405).
+
+    Point login/register at the live Flask app instead. No fake
+    localStorage auth. If live_url is empty, the form is disabled
+    and the page title still opens normally.
+    """
+    target = (live_url.rstrip("/") + "/auth/login") if live_url else "#"
     def form_repl(m: re.Match) -> str:
         tag = m.group(0)
         tag = re.sub(r'\s*method="POST"', '', tag, flags=re.I)
-        tag = tag.replace("<form", '<form data-pages-auth="1" onsubmit="return false"', 1)
+        tag = tag.replace("<form", f'<form method="GET" action="{target}"', 1)
         return tag
-
     html = re.sub(r"<form\b[^>]*>", form_repl, html, flags=re.I)
-    # Remove the old "static version" notice if a previous export left one.
     html = re.sub(r'<p class="qx-pages-notice".*?</p>', '', html, flags=re.S)
-    # Load browser auth before the page's own scripts so it intercepts submit.
-    script = '<script src="../../tools/pages_auth.js"></script>'
-    if "pages_auth.js" not in html:
-        html = html.replace("</body>", script + "</body>", 1) if "</body>" in html.lower() else html + script
-    # Stop the original inline submit loader from re-enabling POST flow.
-    html = html.replace("if (!ok) {", "if (true) { return; } if (!ok) {", 1)
+    html = re.sub(r'<script src="[^"]*pages_auth\.js"></script>', '', html)
+    html = html.replace("data-pages-auth=\"1\"\s*", "")
+    html = html.replace('onsubmit="return false"', '')
     return html
 
 
@@ -146,7 +147,8 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         exported = rewrite(html, out, set(pages))
         if path in FORM_PAGES:
-            exported = neutralize_forms(exported)
+            import os as _os
+            exported = neutralize_forms(exported, _os.environ.get("LIVE_URL", ""))
         out.write_text(exported, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}")
 

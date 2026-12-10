@@ -1,0 +1,23 @@
+# Render Blueprint — deploy from GitHub: render.com -> New -> Blueprint
+# Free web service. The filesystem is ephemeral: SQLite data in
+# instance/ is lost on redeploy/restart. For permanent accounts on
+# all devices, attach a persistent disk (paid) or move the app to
+# PostgreSQL later. Login/register works on the live server while
+# the instance runs.
+services:
+  - type: web
+    name: quantix
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_ENABLED
+        value: "True"

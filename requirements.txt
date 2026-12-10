@@ -16,3 +16,5 @@ aiogram>=3.13,<4
 # Branded PDF report (/report/quantix.pdf) — pdf_report.py
 reportlab>=4.0
 Pillow>=10.0
+# Production server on free hosting (Render/Railway/Fly): gunicorn wsgi:app
+gunicorn>=22,<24; sys_platform != "win32"
