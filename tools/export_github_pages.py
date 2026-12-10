@@ -35,11 +35,7 @@ SKIP_PREFIXES = ("/report/", "/api/", "/static/", "/telegram/")
 # server, so POST gives "405 Not Allowed". They stay in the repo for
 # reference but link to the local app instead (see STATIC_ONLY below).
 FORM_PAGES = ("/auth/login", "/auth/register")
-STATIC_NOTICE = (
-    '<p class="qx-pages-notice" style="margin:0 0 16px;padding:12px 16px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#e2e8f0;line-height:1.5">'
-    'Статичная версия на GitHub Pages. Вход и регистрация работают только в полной версии: запустите <code>.venv\\Scripts\\python run.py</code> и откройте <a href="http://127.0.0.1:8001/auth/login" style="color:#38bdf8">http://127.0.0.1:8001/auth/login</a>.'
-    "</p>"
-)
+STATIC_NOTICE = ""
 MAX_PAGES = 40
 
 
@@ -98,24 +94,22 @@ def rewrite(html: str, from_file: Path, pages: set[str]) -> str:
 
 
 def neutralize_forms(html: str) -> str:
-    """Make POST forms on GitHub Pages harmless: no 405 error."""
+    """Wire auth forms to the browser-only Pages auth script. No POST, no 405."""
     def form_repl(m: re.Match) -> str:
         tag = m.group(0)
-        return tag.replace(
-            'method="POST"', 'method="GET" data-pages-static="1"'
-        ).replace("method='POST'", "method='GET' data-pages-static='1'")
+        tag = re.sub(r'\s*method="POST"', '', tag, flags=re.I)
+        tag = tag.replace("<form", '<form data-pages-auth="1" onsubmit="return false"', 1)
+        return tag
 
     html = re.sub(r"<form\b[^>]*>", form_repl, html, flags=re.I)
-    # Insert a short notice right after the opening <main> / first form card.
-    if "qx-pages-notice" not in html:
-        html = html.replace("<main", STATIC_NOTICE + "<main", 1) if "<main" in html else STATIC_NOTICE + html
-    # JS submit handlers would show a loader and then POST anyway; stop them.
-    html = html.replace(
-        "form.addEventListener('submit'",
-        "form.addEventListener('submit', (e) => { e.preventDefault(); "
-        "alert('Вход работает только в полной версии. Запустите run.py и откройте http://127.0.0.1:8001/auth/login'); }, true); form.addEventListener('submit'",
-        1,
-    )
+    # Remove the old "static version" notice if a previous export left one.
+    html = re.sub(r'<p class="qx-pages-notice".*?</p>', '', html, flags=re.S)
+    # Load browser auth before the page's own scripts so it intercepts submit.
+    script = '<script src="../../tools/pages_auth.js"></script>'
+    if "pages_auth.js" not in html:
+        html = html.replace("</body>", script + "</body>", 1) if "</body>" in html.lower() else html + script
+    # Stop the original inline submit loader from re-enabling POST flow.
+    html = html.replace("if (!ok) {", "if (true) { return; } if (!ok) {", 1)
     return html
 
 

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="-P0_DFhbaBhWB-We4LU4PsCEzMHX05rBiSXzTVfD27U">
+  <meta name="csrf-token" content="jqk6tF7dK0rWeCXVqB3oM6ybEAhDF3PDLnQWZg_O2RA">
   <title>Quantix — Math Platform</title>
   <link rel="stylesheet" href="../../static/css/base.css?v=3">
   <link rel="stylesheet" href="../../static/css/backgrounds.css?v=1">
@@ -140,7 +140,7 @@
       });
     })();
   </script>
-  <p class="qx-pages-notice" style="margin:0 0 16px;padding:12px 16px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#e2e8f0;line-height:1.5">Статичная версия на GitHub Pages. Вход и регистрация работают только в полной версии: запустите <code>.venv\Scripts\python run.py</code> и откройте <a href="http://127.0.0.1:8001/auth/login" style="color:#38bdf8">http://127.0.0.1:8001/auth/login</a>.</p><main><div id="main-content"></div>
+  <main><div id="main-content"></div>
 
 <div class="auth-page auth-login-page">
   <div class="auth-bg-decor" aria-hidden="true">
@@ -207,8 +207,8 @@
       
       
 
-      <form method="GET" data-pages-static="1" class="auth-form" id="loginForm" novalidate>
-        <input type="hidden" name="csrf_token" value="-P0_DFhbaBhWB-We4LU4PsCEzMHX05rBiSXzTVfD27U">
+      <form data-pages-auth="1" onsubmit="return false" class="auth-form" id="loginForm" novalidate>
+        <input type="hidden" name="csrf_token" value="jqk6tF7dK0rWeCXVqB3oM6ybEAhDF3PDLnQWZg_O2RA">
         <div class="form-group">
           <label for="login-phone" data-i18n="auth.phone">Номер телефона</label>
           <div class="field-wrapper">
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const form = document.getElementById('loginForm');
   if (form) {
-    form.addEventListener('submit', (e) => { e.preventDefault(); alert('Вход работает только в полной версии. Запустите run.py и откройте http://127.0.0.1:8001/auth/login'); }, true); form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       const phoneInput = form.querySelector('input[name="phone"]');
       const passInput = form.querySelector('input[name="password"]');
       let ok = true;
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         passInput?.parentElement?.classList.add('is-error');
         ok = false;
       }
-      if (!ok) {
+      if (true) { return; } if (!ok) {
         e.preventDefault();
         const card = document.querySelector('.auth-card--login');
         card?.classList.remove('shake');
@@ -806,5 +806,5 @@ document.addEventListener('mousemove', e => {
     <filter id="cb-tritanopia"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
   </defs>
 </svg>
-</body>
+<script src="../../tools/pages_auth.js"></script></body>
 </html>
