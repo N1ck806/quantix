@@ -14,7 +14,7 @@ Run the local server first (PORT=8001), then:
 """
 from __future__ import annotations
 
-import posixpath
+import os
 import re
 import urllib.request
 from collections import deque
@@ -46,24 +46,21 @@ def page_to_file(url_path: str) -> Path:
     return ROOT / clean / "index.html"
 
 
-def rel_link(from_file: Path, url_path: str) -> str:
-    """Relative link from from_file to the exported file for url_path."""
-    target = page_to_file(url_path)
-    start = from_file.parent
-    rel = posixpath.relpath(target, start)
-    rel = rel.replace("\\", "/")
+def _rel(target: Path, start: Path) -> str:
+    rel = os.path.relpath(str(target), str(start)).replace("\\", "/")
     if not rel.startswith("."):
         rel = "./" + rel
     return rel
+
+
+def rel_link(from_file: Path, url_path: str) -> str:
+    """Relative link from from_file to the exported file for url_path."""
+    return _rel(page_to_file(url_path), from_file.parent)
 
 
 def static_link(from_file: Path, url_path: str) -> str:
-    start = from_file.parent
     target = ROOT / "static" / url_path[len("/static/") :]
-    rel = posixpath.relpath(target, start).replace("\\", "/")
-    if not rel.startswith("."):
-        rel = "./" + rel
-    return rel
+    return _rel(target, from_file.parent)
 
 
 def page_path(raw: str) -> str:
