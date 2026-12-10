@@ -31,6 +31,15 @@ ACTION_RE = re.compile(r'action="(/[^"]*)"')
 
 # Pages that need the Flask server (PDF report) cannot be exported.
 SKIP_PREFIXES = ("/report/", "/api/", "/static/", "/telegram/")
+# Auth pages must NOT be exported as working forms: GitHub Pages has no
+# server, so POST gives "405 Not Allowed". They stay in the repo for
+# reference but link to the local app instead (see STATIC_ONLY below).
+FORM_PAGES = ("/auth/login", "/auth/register")
+STATIC_NOTICE = (
+    '<p class="qx-pages-notice" style="margin:0 0 16px;padding:12px 16px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#e2e8f0;line-height:1.5">'
+    'Статичная версия на GitHub Pages. Вход и регистрация работают только в полной версии: запустите <code>.venv\\Scripts\\python run.py</code> и откройте <a href="http://127.0.0.1:8001/auth/login" style="color:#38bdf8">http://127.0.0.1:8001/auth/login</a>.'
+    "</p>"
+)
 MAX_PAGES = 40
 
 
@@ -88,6 +97,28 @@ def rewrite(html: str, from_file: Path, pages: set[str]) -> str:
     return html
 
 
+def neutralize_forms(html: str) -> str:
+    """Make POST forms on GitHub Pages harmless: no 405 error."""
+    def form_repl(m: re.Match) -> str:
+        tag = m.group(0)
+        return tag.replace(
+            'method="POST"', 'method="GET" data-pages-static="1"'
+        ).replace("method='POST'", "method='GET' data-pages-static='1'")
+
+    html = re.sub(r"<form\b[^>]*>", form_repl, html, flags=re.I)
+    # Insert a short notice right after the opening <main> / first form card.
+    if "qx-pages-notice" not in html:
+        html = html.replace("<main", STATIC_NOTICE + "<main", 1) if "<main" in html else STATIC_NOTICE + html
+    # JS submit handlers would show a loader and then POST anyway; stop them.
+    html = html.replace(
+        "form.addEventListener('submit'",
+        "form.addEventListener('submit', (e) => { e.preventDefault(); "
+        "alert('Вход работает только в полной версии. Запустите run.py и откройте http://127.0.0.1:8001/auth/login'); }, true); form.addEventListener('submit'",
+        1,
+    )
+    return html
+
+
 def collect_links(html: str) -> list[str]:
     links = []
     for raw in HREF_RE.findall(html) + SRC_RE.findall(html):
@@ -119,7 +150,10 @@ def main() -> None:
     for path, html in pages.items():
         out = page_to_file(path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(rewrite(html, out, set(pages)), encoding="utf-8")
+        exported = rewrite(html, out, set(pages))
+        if path in FORM_PAGES:
+            exported = neutralize_forms(exported)
+        out.write_text(exported, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}")
 
     print(f"done: {len(pages)} pages")

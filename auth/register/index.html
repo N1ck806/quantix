@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="_y9YS-1NBApKiVptYxL4UbuybwEx5UCQMlR9vsP24BY">
+  <meta name="csrf-token" content="ZZAb1qkoQh3eTotPd5JqsGN5wgQI1yuNN0TQEhF4AYw">
   <title>Quantix — Math Platform</title>
   <link rel="stylesheet" href="../../static/css/base.css?v=3">
   <link rel="stylesheet" href="../../static/css/backgrounds.css?v=1">
@@ -140,7 +140,7 @@
       });
     })();
   </script>
-  <main><div id="main-content"></div>
+  <p class="qx-pages-notice" style="margin:0 0 16px;padding:12px 16px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#e2e8f0;line-height:1.5">Статичная версия на GitHub Pages. Вход и регистрация работают только в полной версии: запустите <code>.venv\Scripts\python run.py</code> и откройте <a href="http://127.0.0.1:8001/auth/login" style="color:#38bdf8">http://127.0.0.1:8001/auth/login</a>.</p><main><div id="main-content"></div>
 
 <div class="auth-page auth-register-page">
   <div class="auth-bg-decor" aria-hidden="true">
@@ -220,8 +220,8 @@
       
       
 
-      <form method="POST" class="reg-form" id="regForm">
-        <input type="hidden" name="csrf_token" value="_y9YS-1NBApKiVptYxL4UbuybwEx5UCQMlR9vsP24BY">
+      <form method="GET" data-pages-static="1" class="reg-form" id="regForm">
+        <input type="hidden" name="csrf_token" value="ZZAb1qkoQh3eTotPd5JqsGN5wgQI1yuNN0TQEhF4AYw">
         <div class="reg-row">
           <div class="reg-group">
             <label class="reg-label" for="reg-first-name">Имя</label>
@@ -383,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const form = document.getElementById('regForm');
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => { e.preventDefault(); alert('Вход работает только в полной версии. Запустите run.py и откройте http://127.0.0.1:8001/auth/login'); }, true); form.addEventListener('submit', (e) => {
       let ok = true;
       const phoneInput = form.querySelector('input[name="phone"]');
       const passInput = form.querySelector('input[name="password"]');
