@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Материалы — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('materials') }}
+    <section class="workspace lm">
+      <header class="lm-hero">
+        <div class="lm-hero__text">
+          <span class="lp-eyebrow">Quantix · Обучение</span>
+          <h1>Учебные материалы</h1>
+          <p>Теория, конспекты, презентации и файлы от преподавателей. Открывайте карточку, чтобы читать текст и скачивать вложения.</p>
+          <div class="lm-hero__actions">
+            {% if can_publish %}
+            <a class="btn btn-primary" href="{{ url_for('learning.studio') }}">＋ Загрузить материал</a>
+            {% endif %}
+            <a class="btn btn-ghost" href="{{ url_for('learning.tests') }}">Перейти к тестам</a>
+          </div>
+        </div>
+        <div class="lm-hero__stats">
+          <div><strong>{{ materials|length }}</strong><span>материалов</span></div>
+          <div><strong>{{ materials|selectattr('cover_path')|list|length }}</strong><span>с обложкой</span></div>
+          <div><strong>{{ materials|map(attribute='attachments')|map('length')|sum }}</strong><span>вложений</span></div>
+        </div>
+      </header>
+
+      <form class="lm-toolbar" method="get" action="{{ url_for('learning.materials') }}">
+        <label class="lm-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" name="q" value="{{ query }}" placeholder="Поиск по названию и тексту материала">
+        </label>
+        {% if can_publish %}
+        <a class="lm-filter {{ 'is-active' if mine }}" href="{{ url_for('learning.materials', mine=0 if mine else 1, q=query) }}">Мои материалы</a>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-sm">Найти</button>
+        {% if query or mine %}
+        <a class="lm-filter" href="{{ url_for('learning.materials') }}">Сбросить</a>
+        {% endif %}
+      </form>
+
+      {% if materials %}
+      <div class="lm-grid">
+        {% for m in materials %}
+        <article class="lm-card">
+          <a class="lm-card__cover {{ 'lm-card__cover--plain' if not m.cover_path }}" href="{{ url_for('learning.material', mid=m.id) }}" aria-hidden="true" tabindex="-1">
+            {% if m.cover_path %}
+            <img src="{{ url_for('static', filename=m.cover_path) }}" alt="" loading="lazy">
+            {% else %}
+            <span class="lm-card__glyph">{{ m.title[:1]|upper }}</span>
+            {% endif %}
+            {% if m.attachments %}<span class="lm-card__attach-badge">◫ {{ m.attachments|length }}</span>{% endif %}
+          </a>
+          <div class="lm-card__body">
+            <div class="lm-card__badges">
+              {% if m.is_public %}
+              <span class="lm-badge lm-badge--public">Публичный</span>
+              {% else %}
+              <span class="lm-badge">{{ m.group_name or 'Ограничен' }}</span>
+              {% endif %}
+              {% if m.cover_path %}<span class="lm-badge lm-badge--soft">Обложка</span>{% endif %}
+            </div>
+            <h2 class="lm-card__title"><a href="{{ url_for('learning.material', mid=m.id) }}">{{ m.title }}</a></h2>
+            <p class="lm-card__excerpt">{{ m.content[:150] }}{% if m.content|length > 150 %}…{% endif %}</p>
+            <div class="lm-card__meta">
+              <span>{% if m.author_last or m.author_first %}{{ m.author_last }} {{ m.author_first }}{% else %}Quantix{% endif %}</span>
+              <span class="lm-card__dot">·</span>
+              <span>{{ m.created_at[:10] if m.created_at }}</span>
+              {% if m.attachments %}<span class="lm-card__dot">·</span><span>{{ m.attachments|length }} файл(а)</span>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="lm-empty">
+        <span class="lm-empty__icon">▤</span>
+        <h2>{{ 'По запросу ничего не найдено' if query else 'Материалов пока нет' }}</h2>
+        <p>{{ 'Попробуйте изменить запрос или сбросить фильтр.' if query else 'Преподаватели могут добавить первый материал через мастерскую.' }}</p>
+        {% if can_publish %}<a class="btn btn-primary" href="{{ url_for('learning.studio') }}">Открыть мастерскую</a>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

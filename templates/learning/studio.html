@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}{{ 'Редактировать материал' if material else 'Мастерская преподавателя' }} — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=6">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('studio') }}
+    <section class="workspace lm">
+      <header class="lm-hero lm-hero--compact">
+        <div class="lm-hero__text">
+          <span class="lp-eyebrow">Quantix · Преподавание</span>
+          <h1>{{ 'Редактировать материал' if material else 'Мастерская преподавателя' }}</h1>
+          <p>Опубликуйте конспект, презентацию или подборку файлов. Текст и вложения дополняют друг друга, а обложка сделает карточку заметнее в каталоге.</p>
+        </div>
+        <div class="lm-hero__actions">
+          <a class="btn btn-ghost" href="{{ url_for('learning.materials') }}">К материалам</a>
+        </div>
+      </header>
+
+      <form class="lm-form" method="POST"
+            action="{{ url_for('learning.studio_edit', mid=material.id) if material else url_for('learning.studio_create') }}"
+            enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="lm-form__grid">
+          <div class="lm-form__main">
+            <div class="lm-field">
+              <label for="lm-title">Название <span class="lm-req">*</span></label>
+              <input id="lm-title" name="title" maxlength="120" required value="{{ material.title if material else '' }}" placeholder="Например: Определители и правило Крамера">
+              <small>До 120 символов — это заголовок карточки.</small>
+            </div>
+
+            <div class="lm-field">
+              <label for="lm-content">Текст материала</label>
+              <textarea id="lm-content" name="content" rows="12" maxlength="20000" placeholder="Теория, разбор примера, конспект…">{{ material.content if material else '' }}</textarea>
+              <small>Можно оставить пустым, если прикладываете файлы или ссылку.</small>
+            </div>
+
+            <div class="lm-form__row">
+              <div class="lm-field">
+                <label for="lm-group">Группа</label>
+                <select id="lm-group" name="group_id">
+                  <option value="">— без группы —</option>
+                  {% for grp in groups %}
+                  <option value="{{ grp.id }}" {{ 'selected' if material and material.group_id == grp.id }}>{{ grp.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="lm-field">
+                <label for="lm-link">Ссылка на внешний материал</label>
+                <input id="lm-link" name="link_url" type="url" value="{{ material.link_url if material and material.link_url else '' }}" placeholder="https://…">
+              </div>
+            </div>
+
+            <label class="lm-check">
+              <input type="checkbox" name="is_public" value="1" {{ 'checked' if (material and material.is_public) or not material }}>
+              <span><strong>Публичный материал</strong><small>Доступен всем обучающимся — иначе только выбранной группе.</small></span>
+            </label>
+          </div>
+
+          <aside class="lm-form__side">
+            <div class="lm-field">
+              <label for="lm-cover">Обложка карточки <span class="lm-opt">опционально</span></label>
+              <div class="lm-cover-upload" id="lm-cover-drop">
+                <img id="lm-cover-preview"
+                     {% if material and material.cover_path %}src="{{ url_for('static', filename=material.cover_path) }}" class="is-visible"{% endif %}
+                     alt="Превью обложки">
+                <div class="lm-cover-upload__empty" id="lm-cover-empty" {% if material and material.cover_path %}style="display:none"{% endif %}>
+                  <span>◫</span>
+                  <strong>PNG, JPG, GIF или WebP</strong>
+                  <small>до 4 МБ · горизонтальное изображение</small>
+                </div>
+              </div>
+              <input id="lm-cover" name="cover" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <button type="button" class="lm-cover-clear" id="lm-cover-clear" hidden>Убрать выбранное фото</button>
+              {% if material and material.cover_path %}
+              <label class="lm-check lm-check--compact"><input type="checkbox" name="remove_cover" value="1" id="lm-remove-cover"><span>Удалить текущую обложку</span></label>
+              {% endif %}
+            </div>
+
+            <div class="lm-field">
+              <label for="lm-files">Файлы материала <span class="lm-opt">можно несколько</span></label>
+              <input id="lm-files" name="files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.csv">
+              <ul class="lm-picked" id="lm-picked" hidden></ul>
+              <small>До 12 файлов, каждый до 2 МБ. Выберите сразу несколько — лишние можно убрать крестиком ещё до сохранения.</small>
+            </div>
+
+            {% if attachments %}
+            <div class="lm-field">
+              <label>Уже прикреплено</label>
+              <ul class="lm-attach-list lm-attach-list--compact" id="lm-current-files">
+                {% for a in attachments %}
+                {% set ext = a.path.split('.')[-1]|lower %}
+                <li class="lm-attach lm-attach--row">
+                  {% if ext in ('png', 'jpg', 'jpeg', 'gif', 'webp') %}
+                  <img class="lm-attach__thumb" src="{{ url_for('static', filename=a.path) }}" alt="{{ a.name }}" loading="lazy">
+                  {% else %}
+                  <span class="lm-attach__icon">{{ ext|upper if ext else '◫' }}</span>
+                  {% endif %}
+                  <span class="lm-attach__text"><strong>{{ a.name }}</strong><small>{{ ext|upper }}</small></span>
+                  <label class="lm-attach__remove" title="Удалить файл">
+                    <input type="checkbox" name="remove_attachment" value="{{ a.path }}">
+                    <span>Удалить</span>
+                  </label>
+                </li>
+                {% endfor %}
+              </ul>
+              <small>Отметьте «Удалить» и сохраните материал — файл исчезнет из карточки и с диска.</small>
+            </div>
+            {% endif %}
+          </aside>
+        </div>
+
+        <div class="lm-form__actions">
+          <button type="submit" class="btn btn-primary">{{ 'Сохранить изменения' if material else 'Опубликовать материал' }}</button>
+          <a class="btn btn-ghost" href="{{ url_for('learning.material', mid=material.id) if material else url_for('learning.materials') }}">Отмена</a>
+        </div>
+      </form>
+
+      {% if own_materials %}
+      <section class="lm-own">
+        <div class="lm-own__head">
+          <h2>Мои материалы</h2>
+          <span>{{ own_materials|length }}</span>
+        </div>
+        <div class="lm-own__list">
+          {% for m in own_materials %}
+          <article class="lm-own__item">
+            <a class="lm-own__thumb {{ 'lm-card__cover--plain' if not m.cover_path }}" href="{{ url_for('learning.material', mid=m.id) }}">
+              {% if m.cover_path %}<img src="{{ url_for('static', filename=m.cover_path) }}" alt="" loading="lazy">{% else %}<span>{{ m.title[:1]|upper }}</span>{% endif %}
+            </a>
+            <div class="lm-own__text">
+              <a href="{{ url_for('learning.material', mid=m.id) }}" class="lm-own__title">{{ m.title }}</a>
+              <span class="lm-own__meta">{{ m.created_at[:10] if m.created_at }} · {{ m.attachments|length }} файл(а) · {{ 'публичный' if m.is_public else (m.group_name or 'ограничен') }}</span>
+            </div>
+            <div class="lm-own__actions">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.studio_edit', mid=m.id) }}">Изменить</a>
+              <form method="POST" action="{{ url_for('learning.studio_delete', mid=m.id) }}" onsubmit="return confirm('Удалить материал?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
+              </form>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  /* ---- cover: live preview and "I picked the wrong photo" reset ---- */
+  const coverInput = document.getElementById('lm-cover');
+  const preview = document.getElementById('lm-cover-preview');
+  const empty = document.getElementById('lm-cover-empty');
+  const clearCover = document.getElementById('lm-cover-clear');
+  const removeCover = document.getElementById('lm-remove-cover');
+  const originalCover = preview ? preview.getAttribute('src') || '' : '';
+  let objectUrl = '';
+
+  function showCover(src) {
+    if (!preview) return;
+    if (src) {
+      preview.src = src;
+      preview.classList.add('is-visible');
+      if (empty) empty.style.display = 'none';
+    } else {
+      preview.removeAttribute('src');
+      preview.classList.remove('is-visible');
+      if (empty) empty.style.display = '';
+    }
+  }
+
+  if (coverInput && preview) {
+    coverInput.addEventListener('change', function () {
+      const file = coverInput.files && coverInput.files[0];
+      if (!file) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      showCover(objectUrl);
+      if (clearCover) clearCover.hidden = false;
+    });
+  }
+
+  if (clearCover) {
+    clearCover.addEventListener('click', function () {
+      coverInput.value = '';
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
+      clearCover.hidden = true;
+      showCover(originalCover);
+    });
+  }
+
+  /* ---- existing attachments: preview the removal before saving ---- */
+  document.querySelectorAll('#lm-current-files .lm-attach__remove input').forEach(function (box) {
+    box.addEventListener('change', function () {
+      const row = box.closest('.lm-attach');
+      if (row) row.classList.toggle('is-removing', box.checked);
+    });
+  });
+
+  /* ---- new files: pick many, drop the mistaken one before submit ---- */
+  const fileInput = document.getElementById('lm-files');
+  const picked = document.getElementById('lm-picked');
+  if (!fileInput || !picked) return;
+
+  function humanSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
+    if (bytes >= 1024) return Math.round(bytes / 1024) + ' КБ';
+    return bytes + ' Б';
+  }
+
+  function render() {
+    const files = Array.from(fileInput.files || []);
+    picked.innerHTML = '';
+    picked.hidden = files.length === 0;
+    files.forEach(function (file, index) {
+      const item = document.createElement('li');
+      item.className = 'lm-picked__item';
+
+      const name = document.createElement('span');
+      name.className = 'lm-picked__name';
+      name.textContent = file.name;
+
+      const size = document.createElement('span');
+      size.className = 'lm-picked__size';
+      size.textContent = humanSize(file.size);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'lm-picked__remove';
+      remove.dataset.removeIndex = String(index);
+      remove.title = 'Убрать файл';
+      remove.setAttribute('aria-label', 'Убрать файл ' + file.name);
+      remove.textContent = '✕';
+
+      item.append(name, size, remove);
+      picked.appendChild(item);
+    });
+  }
+
+  function removeAt(index) {
+    const transfer = new DataTransfer();
+    Array.from(fileInput.files || []).forEach(function (file, i) {
+      if (i !== index) transfer.items.add(file);
+    });
+    fileInput.files = transfer.files;
+    render();
+  }
+
+  fileInput.addEventListener('change', render);
+  picked.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-remove-index]');
+    if (!button) return;
+    removeAt(Number(button.dataset.removeIndex));
+  });
+  render();
+})();
+</script>
+{% endblock %}

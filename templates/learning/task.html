@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% from "learning/_task_widgets.html" import answer_widget, answer_display, example_block, format_demo, given_block, graph_block %}
+{% block title %}{{ task.topic_title }} — тренировка{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('path') }}
+    <section class="workspace ltask">
+
+      <nav class="ltopic__crumbs">
+        <a href="{{ url_for('learning.path') }}">Учебный путь</a>
+        <span>/</span>
+        <a href="{{ url_for('learning.topic', slug=topic.slug) }}">{{ topic.title }}</a>
+      </nav>
+
+      <div class="ltask__grid">
+
+        <article class="ltask__main">
+          <header class="ltask__head">
+            <div>
+              <span class="lp-eyebrow">{{ task.topic_icon }} {{ task.topic_title }}</span>
+              <h1>Задание · {{ ['', 'база', 'средний', 'продвинутый'][task.difficulty] }}</h1>
+            </div>
+            <span class="llevel llevel--{{ task.difficulty }}">{{ ['', 'База', 'Средний', 'Продвинутый'][task.difficulty] }}</span>
+          </header>
+
+          {% if review %}
+          <div class="lresult {{ 'lresult--ok' if review.correct else 'lresult--bad' }}">
+            <div class="lresult__head">
+              <span class="lresult__icon">{{ '✓' if review.correct else '✕' }}</span>
+              <div>
+                <strong>{{ 'Верно! Задание засчитано' if review.correct else 'Пока неверно — разберите пример' }}</strong>
+                <span class="lresult__sub">
+                  {% if review.correct %}
+                  Уровень темы: {{ review.progress.level_label }} · серия верных: {{ review.progress.correct_streak }}
+                  {% else %}
+                  Сложность останется прежней, пока не будет двух верных ответов подряд.
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+            <div class="lresult__compare">
+              <div>
+                <span class="lresult__label">Ваш ответ</span>
+                {{ answer_display(review.task.kind, review.task.spec, review.given, 'wrong' if not review.correct else 'given') }}
+              </div>
+              <div>
+                <span class="lresult__label">Правильный ответ</span>
+                {{ answer_display(review.task.kind, review.task.spec, review.task.answer, 'correct') }}
+              </div>
+            </div>
+            <ol class="lresult__steps">
+              {% for step in review.task.steps %}<li>{{ step }}</li>{% endfor %}
+            </ol>
+            <div class="lresult__actions">
+              <a class="btn btn-primary" href="{{ url_for('learning.train', slug=topic.slug) }}">Следующее задание</a>
+              <a class="btn btn-ghost" href="{{ url_for('learning.topic', slug=topic.slug) }}">Повторить теорию</a>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="ltask__prompt">{{ task.prompt|safe }}</div>
+          {{ given_block(task.spec) }}
+          {{ graph_block(task.spec.graph) }}
+
+          {% if not review %}
+          <form method="POST" class="ltask__form" action="{{ url_for('learning.train', slug=topic.slug) }}" data-task-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="token" value="{{ token }}">
+            <h2 class="ltask__answer-title">Ваш ответ</h2>
+            {{ answer_widget(task) }}
+
+            <div class="lpreview" data-preview hidden>
+              <div class="lpreview__head">
+                <span>Так ответ будет отправлен</span>
+                <span class="lpreview__badge">проверьте порядок ячеек</span>
+              </div>
+              <div class="lpreview__body" data-preview-body></div>
+              <p class="lpreview__note" data-preview-note></p>
+            </div>
+
+            <div class="ltask__actions">
+              <button type="button" class="btn" data-preview-toggle>Проверить заполнение</button>
+              <button type="submit" class="btn btn-primary">Сдать задание</button>
+            </div>
+          </form>
+          {% else %}
+          <div class="ltask__actions">
+            <a class="btn btn-primary" href="{{ url_for('learning.train', slug=topic.slug) }}">Новое задание</a>
+          </div>
+          {% endif %}
+        </article>
+
+        <aside class="ltask__aside">
+          <div class="lpanel">
+            <h2>Прогресс темы</h2>
+            <div class="lstat">
+              <div><b>{{ progress.mastery }}%</b><span>освоение</span></div>
+              <div><b>{{ progress.solved }}/{{ progress.attempts }}</b><span>верных</span></div>
+              <div><b>{{ progress.streak }}</b><span>дней подряд</span></div>
+            </div>
+            <div class="lbar"><i style="width:{{ progress.mastery }}%"></i></div>
+            <p class="lpanel__note">
+              {% if progress.level < 3 %}
+              До уровня «{{ ['', 'Средний', 'Продвинутый'][progress.level + 1] }}» — {{ progress.next_level_in }}
+              {{ 'верный ответ' if progress.next_level_in == 1 else 'верных ответа' }} подряд.
+              {% else %}
+              Максимальный уровень. Держите серию без ошибок.
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="lpanel lpanel--format">
+            <h2>Как оформлять</h2>
+            {{ format_demo(task) }}
+          </div>
+
+          {{ example_block(topic.example) }}
+
+          <div class="lpanel lpanel--hint">
+            <h2>Подсказка</h2>
+            <p class="lpanel__note">{{ task.hint }}</p>
+          </div>
+
+          <div class="lpanel">
+            <h2>Сложность</h2>
+            <div class="llevels">
+              {% for lvl, label in [(1, 'База'), (2, 'Средний'), (3, 'Продвинутый')] %}
+              <a class="llevel llevel--{{ lvl }} {{ 'is-active' if task.difficulty == lvl }}"
+                 href="{{ url_for('learning.train', slug=topic.slug, level=lvl) }}">{{ label }}</a>
+              {% endfor %}
+            </div>
+            <p class="lpanel__note">По умолчанию уровень подбирается автоматически: три верных ответа подряд — вверх, два промаха — вниз.</p>
+          </div>
+
+          <div class="lpanel">
+            <h2>План дня</h2>
+            <p class="lpanel__note">Выполнено {{ daily.done }} из {{ daily.total }} заданий.</p>
+            <div class="lbar"><i style="width:{{ (daily.done / daily.total * 100) if daily.total else 0 }}%"></i></div>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.daily') }}">Открыть план</a>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}"></script>
+{% endblock %}

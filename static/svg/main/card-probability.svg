@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" role="img" aria-label="Вероятность и статистика"
+     font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="p1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b7cff"/>
+      <stop offset="1" stop-color="#ff7eb6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Axes -->
+  <line x1="20" y1="100" x2="180" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <line x1="20" y1="20" x2="20" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="180,100 174,97 174,103" fill="#6b7280"/>
+  <polygon points="20,20 17,26 23,26" fill="#6b7280"/>
+
+  <!-- Grid -->
+  <g opacity="0.08">
+    <line x1="20" y1="40" x2="180" y2="40" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="20" y1="60" x2="180" y2="60" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="20" y1="80" x2="180" y2="80" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="60" y1="20" x2="60" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="100" y1="20" x2="100" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="140" y1="20" x2="140" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+  </g>
+
+  <!-- Normal distribution curve -->
+  <path d="M20 98 C40 98 50 90 60 75 C70 55 80 30 100 22 C120 30 130 55 140 75 C150 90 160 98 180 98" fill="none" stroke="url(#p1)" stroke-width="2.5">
+    <animate attributeName="stroke-dasharray" values="0 200;200 0" dur="3s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Area under curve -->
+  <path d="M20 98 C40 98 50 90 60 75 C70 55 80 30 100 22 C120 30 130 55 140 75 C150 90 160 98 180 98 L180 100 L20 100 Z" fill="#8b7cff" opacity="0.15">
+    <animate attributeName="opacity" values="0.15;0.25;0.15" dur="4s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Histogram bars -->
+  <rect x="30" y="85" width="12" height="15" rx="2" fill="#ff7eb6" opacity="0.6">
+    <animate attributeName="height" values="15;18;15" dur="2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="50" y="70" width="12" height="30" rx="2" fill="#ff7eb6" opacity="0.7">
+    <animate attributeName="height" values="30;34;30" dur="2.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="70" y="50" width="12" height="50" rx="2" fill="#ff7eb6" opacity="0.8">
+    <animate attributeName="height" values="50;54;50" dur="2.4s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="90" y="30" width="12" height="70" rx="2" fill="#ff7eb6" opacity="0.9">
+    <animate attributeName="height" values="70;74;70" dur="2.1s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="110" y="50" width="12" height="50" rx="2" fill="#ff7eb6" opacity="0.8">
+    <animate attributeName="height" values="50;54;50" dur="2.3s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="130" y="70" width="12" height="30" rx="2" fill="#ff7eb6" opacity="0.7">
+    <animate attributeName="height" values="30;34;30" dur="2.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="150" y="85" width="12" height="15" rx="2" fill="#ff7eb6" opacity="0.6">
+    <animate attributeName="height" values="15;18;15" dur="2s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Mean line -->
+  <line x1="100" y1="20" x2="100" y2="100" stroke="#3de0c8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="100" y="18" font-size="9" fill="#3de0c8" text-anchor="middle">μ</text>
+
+  <!-- Standard deviation bracket -->
+  <path d="M100 95 L130 95" stroke="#8b7cff" stroke-width="1.5"/>
+  <path d="M100 92 L100 98" stroke="#8b7cff" stroke-width="1.5"/>
+  <path d="M130 92 L130 98" stroke="#8b7cff" stroke-width="1.5"/>
+  <text x="115" y="90" font-size="8" fill="#8b7cff" text-anchor="middle">σ</text>
+
+  <text x="100" y="112" font-size="10" font-weight="700" fill="#8b7cff" text-anchor="middle" font-family="monospace">P(X) ~ N(μ, σ²)</text>
+</svg>

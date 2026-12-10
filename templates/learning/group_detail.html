@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Группа — {{ group.name }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+<div class="admin-page admin-reveal">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__header">
+      <div class="admin-sidebar__logo">Q</div>
+      <div>
+        <h2 class="admin-sidebar__title">Обучение</h2>
+        <p class="admin-sidebar__subtitle">Группа</p>
+      </div>
+    </div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link">Панель</a>
+      <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link">Группы</a>
+      <a href="{{ url_for('learning.admin_group_detail', gid=group.id) }}" class="admin-nav__link is-active">{{ group.name }}</a>
+      <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-hero admin-reveal">
+      <div>
+        <span class="admin-hero__kicker">Группа</span>
+        <h1 class="admin-hero__title">{{ group.name }}</h1>
+        <p class="admin-hero__text">{{ group.description }}</p>
+      </div>
+      <div class="admin-hero__actions">
+        <a href="{{ url_for('learning.admin_edit_group', gid=group.id) }}" class="btn btn-ghost">Редактировать</a>
+        <a href="{{ url_for('learning.admin_groups') }}" class="btn btn-ghost">Назад</a>
+      </div>
+    </header>
+
+    <section class="admin-grid admin-reveal">
+      <article class="admin-card">
+        <header class="admin-card__header admin-card__header--row">
+          <div>
+            <h2 class="admin-card__title">Участники</h2>
+            <p class="admin-card__subtitle">{{ members|length }} человек</p>
+          </div>
+        </header>
+        <div style="padding:0 28px 28px;">
+          {% if members %}
+          <table class="admin-table" style="margin-top:16px;">
+            <thead><tr><th>Имя</th><th>Роль</th><th></th></tr></thead>
+            <tbody>
+            {% for m in members %}
+            <tr>
+              <td>{{ m.last_name }} {{ m.first_name }}</td>
+              <td><span class="role-badge role-{{ m.role }}">{{ m.role }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('learning.admin_remove_member', gid=group.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="user_id" value="{{ m.id }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p style="padding:16px 0;color:var(--text-3);">Нет участников.</p>
+          {% endif %}
+          <form method="POST" action="{{ url_for('learning.admin_add_member', gid=group.id) }}" style="display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <select name="user_id" style="max-width:260px;padding:10px 14px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(0,0,0,.2);color:var(--text-1);">
+              {% for u in users %}<option value="{{ u.id }}">{{ u.last_name }} {{ u.first_name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Добавить участника</button>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-grid admin-reveal">
+      <article class="admin-card">
+        <header class="admin-card__header admin-card__header--row">
+          <div>
+            <h2 class="admin-card__title">Тесты группы</h2>
+            <p class="admin-card__subtitle">Прикреплённые тесты</p>
+          </div>
+        </header>
+        <div style="padding:0 28px 28px;">
+          {% if tests %}
+          <table class="admin-table" style="margin-top:16px;">
+            <thead><tr><th>Название</th><th></th></tr></thead>
+            <tbody>
+            {% for t in tests %}
+            <tr>
+              <td>{{ t.title }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('learning.admin_group_detach_test', gid=group.id, tid=t.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">Открепить</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<p style="padding:16px 0;color:var(--text-3);">Нет тестов.</p>{% endif %}
+          <form method="POST" action="{{ url_for('learning.admin_group_attach_test', gid=group.id) }}" style="display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <select name="test_id" style="max-width:320px;padding:10px 14px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(0,0,0,.2);color:var(--text-1);">
+              {% for t in all_tests %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Прикрепить тест</button>
+          </form>
+        </div>
+      </article>
+
+      <article class="admin-card">
+        <header class="admin-card__header admin-card__header--row">
+          <div>
+            <h2 class="admin-card__title">Материалы группы</h2>
+            <p class="admin-card__subtitle">Прикреплённые материалы</p>
+          </div>
+        </header>
+        <div style="padding:0 28px 28px;">
+          {% if materials %}
+          <table class="admin-table" style="margin-top:16px;">
+            <thead><tr><th>Название</th><th></th></tr></thead>
+            <tbody>
+            {% for m in materials %}
+            <tr>
+              <td>{{ m.title }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('learning.admin_group_detach_material', gid=group.id, mid=m.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">Открепить</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<p style="padding:16px 0;color:var(--text-3);">Нет материалов.</p>{% endif %}
+          <form method="POST" action="{{ url_for('learning.admin_group_attach_material', gid=group.id) }}" style="display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <select name="material_id" style="max-width:320px;padding:10px 14px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(0,0,0,.2);color:var(--text-1);">
+              {% for m in all_materials %}<option value="{{ m.id }}">{{ m.title }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Прикрепить материал</button>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-grid admin-reveal">
+      <article class="admin-card">
+        <div style="padding:20px 28px 28px;">
+          <form method="POST" action="{{ url_for('learning.admin_delete_group', gid=group.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить группу?')">Удалить группу</button>
+          </form>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+{% endblock %}

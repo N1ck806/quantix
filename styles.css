@@ -1,0 +1,336 @@
+/* ===== Quantix — settings page ===== */
+html[data-animations-off] *, html[data-animations-off] { animation: none !important; transition: none !important; }
+.settings-group { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--surface-1);
+}
+.setting-label { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.setting-label > span:first-child { font-weight: 600; color: var(--text-1); font-size: 14px; }
+.setting-desc { font-size: 12px; color: var(--text-2); }
+.toggle-row { flex-direction: row; }
+.toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--border-strong); border-radius: 24px;
+  transition: background 0.3s var(--ease);
+}
+.toggle-slider::before {
+  position: absolute; content: ''; height: 18px; width: 18px;
+  left: 3px; bottom: 3px; background: var(--text-1); border-radius: 50%;
+  transition: transform 0.3s var(--ease);
+}
+input:checked + .toggle-slider { background: var(--accent); }
+input:checked + .toggle-slider::before { transform: translateX(20px); }
+.range-val { font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+@media (max-width: 640px) { .settings-group { gap: 10px; } }
+
+/* Appearance presets — one card switches background, palette and radius */
+.setting-row--stack { flex-direction: column; align-items: stretch; gap: 12px; }
+.qx-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); gap: 10px; }
+.qx-preset {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px; border-radius: 12px; cursor: pointer; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-2); font-family: inherit;
+  transition: border-color var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast), color var(--dur-fast);
+}
+.qx-preset:hover { transform: translateY(-1px); border-color: var(--border-strong); color: var(--text-1); }
+.qx-preset.is-active {
+  border-color: var(--accent); color: var(--text-1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.qx-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Miniature of the look: base colour, the preset's two accent lights and a
+   small "card" drawn with the radius that preset uses. */
+.qx-preset__preview {
+  position: relative; flex: 0 0 auto;
+  width: 54px; height: 42px; border-radius: 8px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-1) 12%, transparent);
+}
+.qx-preset__preview::after {
+  content: ''; position: absolute; left: 7px; right: 7px; bottom: 7px; height: 11px;
+  background: color-mix(in srgb, #ffffff 12%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
+}
+.qx-preset__preview--graphite { background: radial-gradient(circle at 22% 18%, rgba(61, 190, 176, 0.55), transparent 60%), radial-gradient(circle at 84% 78%, rgba(208, 154, 92, 0.42), transparent 58%), #0d1014; }
+.qx-preset__preview--graphite::after { border-radius: 8px; }
+.qx-preset__preview--slate { background: radial-gradient(circle at 22% 18%, rgba(110, 168, 220, 0.55), transparent 60%), radial-gradient(circle at 84% 78%, rgba(89, 194, 201, 0.40), transparent 58%), #0b1016; }
+.qx-preset__preview--slate::after { border-radius: 11px; }
+.qx-preset__preview--ink { background: radial-gradient(circle at 22% 18%, rgba(195, 204, 214, 0.34), transparent 58%), radial-gradient(circle at 84% 78%, rgba(143, 154, 166, 0.26), transparent 56%), #08090b; }
+.qx-preset__preview--ink::after { border-radius: 4px; }
+.qx-preset__preview--umber { background: radial-gradient(circle at 22% 18%, rgba(217, 160, 91, 0.55), transparent 60%), radial-gradient(circle at 84% 78%, rgba(184, 112, 63, 0.42), transparent 58%), #12100d; }
+.qx-preset__preview--umber::after { border-radius: 12px; }
+
+.qx-preset__meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.qx-preset__name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+.qx-preset__note { font-size: 11px; line-height: 1.4; color: var(--text-3); }
+
+@media (max-width: 640px) {
+  .qx-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qx-preset { padding: 8px; gap: 8px; }
+  .qx-preset__preview { width: 42px; height: 36px; }
+  .setting-row { flex-wrap: wrap; }
+}
+@media (max-width: 400px) {
+  /* Two 196px columns do not fit a 360px phone; drop to one so the note text
+     never wraps to a single word per line. */
+  .qx-presets { grid-template-columns: 1fr; }
+}
+
+/* Telegram phone linking */
+.account-phone-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    var(--surface-1);
+}
+.account-phone-link__body { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.account-phone-link__body strong { color: var(--text-1); font-size: 13px; }
+.account-phone-link__body p { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.account-phone-link .btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 640px) {
+  .account-phone-link { flex-direction: column; align-items: stretch; }
+  .account-phone-link .btn { width: 100%; }
+}
+/* ===== Custom animated graphical selects ===== */
+.q-select { position: relative; display: inline-block; min-width: 190px; }
+.q-select__trigger {
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); background: var(--surface-2);
+  color: var(--text-1); cursor: pointer; font: inherit; font-size: 14px;
+  transition: border-color var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+}
+.q-select__trigger:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--glow); }
+.q-select.is-open .q-select__trigger { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.q-select__chev { margin-left: auto; transition: transform var(--dur-med) var(--ease); flex: 0 0 auto; }
+.q-select.is-open .q-select__chev { transform: rotate(180deg); }
+.q-select__value { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-select__preview, .q-select__option-preview {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  font-weight: 700; font-size: 13px; color: var(--text-1); flex: 0 0 auto;
+}
+.q-select__preview--sans { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+.q-select__preview--serif { font-family: Georgia, "Times New Roman", serif; }
+.q-select__preview--mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.q-select__swatch {
+  width: 24px; height: 24px; border-radius: 7px;
+  border: 1px solid var(--border-strong); flex: 0 0 auto;
+  background: var(--surface-3);
+  transition: transform var(--dur-fast);
+}
+.q-select__swatch--mesh {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(var(--bg-rgb-2), 0.85), transparent 62%),
+    radial-gradient(circle at 75% 75%, rgba(var(--bg-rgb-1), 0.7), transparent 60%),
+    var(--surface-3);
+}
+.q-select__swatch--grid {
+  background-image:
+    linear-gradient(var(--border-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-strong) 1px, transparent 1px);
+  background-size: 6px 6px;
+  background-color: var(--surface-3);
+}
+.q-select__swatch--plain { background: linear-gradient(135deg, var(--surface-2), var(--surface-3)); }
+.q-select__menu {
+  position: absolute; top: calc(100% + 8px); right: 0; left: 0;
+  min-width: 100%; padding: 6px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong); background: var(--surface-1);
+  box-shadow: var(--shadow-lg); backdrop-filter: blur(18px) saturate(1.4);
+  opacity: 0; pointer-events: none; transform: translateY(-10px) scale(0.96);
+  transform-origin: top center; transition: opacity var(--dur-med) var(--ease), transform var(--dur-med) var(--ease);
+  z-index: 80; overflow: hidden;
+}
+.q-select.is-open .q-select__menu { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+.q-select__option {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--text-2); cursor: pointer; font: inherit; font-size: 14px;
+  text-align: left; transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.q-select__option:hover { background: var(--surface-2); color: var(--text-1); transform: translateX(2px); }
+.q-select__option.is-active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.q-select__option-label { font-weight: 600; }
+.q-select__option-preview.q-select__preview--sans { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+.q-select__option-preview.q-select__preview--serif { font-family: Georgia, "Times New Roman", serif; }
+.q-select__option-preview.q-select__preview--mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.q-select__menu .q-select__option:nth-child(1) { transition-delay: 0ms; }
+.q-select__menu .q-select__option:nth-child(2) { transition-delay: 40ms; }
+.q-select__menu .q-select__option:nth-child(3) { transition-delay: 80ms; }
+.q-select.is-open .q-select__option { animation: qSelectIn 220ms var(--ease) both; }
+@keyframes qSelectIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 640px) {
+  .q-select { min-width: 0; width: 100%; }
+  .setting-row { flex-wrap: wrap; }
+}
+/* Accent color picker */
+#accent-color {
+  width: 46px; height: 46px; border: 2px solid var(--border-strong);
+  border-radius: 50%; padding: 0; cursor: pointer; background: var(--surface-3);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), border-color var(--dur-fast);
+}
+#accent-color:hover { transform: scale(1.06); border-color: var(--accent); box-shadow: var(--glow); }
+
+/* Personalization stays as its own chapter with sub-sections */
+/* Premium settings layout */
+.settings-lab { align-items: stretch; }
+.settings-lab .sidebar {
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md, 0 12px 32px rgba(0,0,0,0.25));
+}
+.settings-lab .workspace {
+  background: color-mix(in srgb, var(--surface-1) 72%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-md, 0 12px 32px rgba(0,0,0,0.2));
+}
+.settings-lab .settings-group {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.settings-lab .setting-row { transition: transform var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast); }
+.settings-lab .setting-row:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 12%, transparent); }
+/* ===== Premium settings redesign ===== */
+.settings-lab {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  gap: 24px;
+  align-items: start;
+}
+.settings-lab .sidebar {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 112px);
+  overflow: auto;
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+    color-mix(in srgb, var(--surface-1) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--accent) 20%);
+  border-radius: 20px;
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35), inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+.settings-lab .sidebar h1 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.settings-lab .nav-chapter {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 600;
+  transition: all var(--dur-fast) var(--ease);
+}
+.settings-lab .nav-chapter:hover { color: var(--text-1); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.settings-lab .nav-chapter.active {
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.settings-lab .nav-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text-3);
+  font-size: 13px;
+  transition: all var(--dur-fast) var(--ease);
+}
+.settings-lab .nav-link:hover { color: var(--text-1); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.settings-lab .nav-link.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 600;
+}
+.settings-lab .workspace {
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 50%),
+    color-mix(in srgb, var(--surface-1) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--accent) 15%);
+  border-radius: 20px;
+  padding: 28px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3), inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent);
+}
+.settings-lab .tool-bar h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.settings-lab .settings-group {
+  padding: 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 4%, transparent);
+}
+.settings-lab .setting-row {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  background: color-mix(in srgb, var(--surface-1) 70%, transparent);
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.settings-lab .setting-row:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.settings-lab .setting-label > span:first-child { font-size: 14px; font-weight: 700; }
+.settings-lab .setting-desc { font-size: 12px; color: var(--text-3); }
+.settings-lab .qx-preset {
+  border-radius: 14px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.settings-lab .qx-preset.is-active {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), 0 8px 20px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.settings-lab .q-select__trigger {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.settings-lab input[type="range"] { accent-color: var(--accent); }
+.settings-lab .toggle-slider { background: color-mix(in srgb, var(--border-strong) 80%, transparent); }
+@media (max-width: 900px) {
+  .settings-lab { padding: 16px; }
+  .settings-lab .sidebar { position: static; max-height: none; }
+  .settings-lab .workspace { padding: 18px; }
+}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Форум — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>Форум</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('forum.index') }}" class="nav-link">Темы</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>Форум</h1>
+        {% if g.user %}
+        <form method="POST" action="{{ url_for('forum.create_topic') }}" style="margin-bottom:24px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="title" placeholder="Заголовок темы" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <textarea name="body" placeholder="Текст" rows="3" required style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать тему</button>
+        </form>
+        {% endif %}
+        <ul style="list-style:none;padding:0;">
+        {% for t in topics %}
+          <li style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;">
+            <a href="{{ url_for('forum.topic', tid=t.id) }}"><strong>{{ t.title }}</strong></a>
+            <div style="font-size:12px;color:var(--text-3);">{{ t.first_name }} {{ t.last_name }} · {{ t.created_at }} · ответов: {{ t.replies }}</div>
+          </li>
+        {% endfor %}
+        </ul>
+        {% if not topics %}<p>Тем пока нет.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

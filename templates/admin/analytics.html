@@ -1,0 +1,192 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Аналитика — Админ{% endblock %}
+{% block admin_kicker %}Данные{% endblock %}
+{% block admin_title %}Аналитика{% endblock %}
+{% block admin_subtitle %}Сводка по пользователям, тестам, материалам и активности за две недели.{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('admin.export_attempts') }}" class="btn btn-ghost btn-sm">{{ icon('download', 15) }} Попытки CSV</a>
+<a href="{{ url_for('admin.export_users_xlsx') }}" class="btn btn-ghost btn-sm">{{ icon('download', 15) }} Пользователи XLSX</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-metrics admin-reveal">
+  {% set cards = [
+    ('Пользователи', stats.users, 'users'),
+    ('Попытки', stats.attempts, 'activity'),
+    ('Сдано', stats.passed, 'check'),
+    ('Провалено', stats.attempts - stats.passed, 'x'),
+    ('Тесты', stats.tests, 'list'),
+    ('Материалы', stats.materials, 'book'),
+    ('Группы', stats.groups, 'layers'),
+    ('Сертификаты', stats.certified, 'shield')
+  ] %}
+  {% for label, value, ico in cards %}
+  <article class="admin-metric">
+    <span class="admin-metric__icon">{{ icon(ico, 17) }}</span>
+    <span class="admin-metric__value">{{ value }}</span>
+    <span class="admin-metric__label">{{ label }}</span>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--wide">
+    <header class="admin-card__header admin-card__header--row">
+      <div>
+        <h2 class="admin-card__title">Попытки за 14 дней</h2>
+        <p class="admin-card__subtitle">Общее число и доля успешных</p>
+      </div>
+      <span class="admin-badge admin-badge--soft">успешность {{ stats.pass_rate }}%</span>
+    </header>
+    <div class="admin-card__body">
+      <div class="admin-bars admin-bars--wide">
+        {% for point in series %}
+        <div class="admin-bars__col" title="{{ point.day }}: {{ point.total }} попыток, {{ point.passed }} успешных">
+          <span class="admin-bars__value">{{ point.total }}</span>
+          <span class="admin-bars__track">
+            <i class="admin-bars__total" style="height: {{ point.height }}%"></i>
+            <i class="admin-bars__passed" style="height: {{ (point.passed * 100 / point.total) if point.total else 0 }}%"></i>
+          </span>
+          <span class="admin-bars__day">{{ point.day }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--aside">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Роли</h2>
+        <p class="admin-card__subtitle">Доля от всех аккаунтов</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      {% for item in roles %}
+      <div class="admin-meter">
+        <div class="admin-meter__head">
+          <span class="role-badge role-{{ item.role }}">{{ item.role }}</span>
+          <strong>{{ item.count }}</strong>
+        </div>
+        <span class="admin-meter__bar"><i class="role-{{ item.role }}" style="width: {{ item.percent }}%"></i></span>
+        <span class="admin-meter__foot">{{ item.percent }}%</span>
+      </div>
+      {% endfor %}
+      <div class="admin-note-row">
+        <span>Комментарии: {{ stats.comments }}</span>
+        <span>Форум: {{ stats.forum_posts }}</span>
+        <span>Закладки: {{ stats.bookmarks }}</span>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Тесты по популярности</h2>
+        <p class="admin-card__subtitle">Попытки, средний балл и успешность</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Тест</th><th>Попытки</th><th>Сдано</th><th>Средний</th><th>Успешность</th></tr></thead>
+        <tbody>
+          {% for test in top_tests %}
+          <tr>
+            <td><strong>{{ test.title }}</strong><br><small class="admin-muted">проходной балл {{ test.pass_score }}</small></td>
+            <td>{{ test.attempts }}</td>
+            <td>{{ test.passed or 0 }}</td>
+            <td>{{ test.avg }}%</td>
+            <td>
+              <div class="admin-progress"><i style="width: {{ test.pass_rate }}%"></i><span>{{ test.pass_rate }}%</span></div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="admin-empty">Попыток по тестам пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Активные пользователи</h2>
+        <p class="admin-card__subtitle">Больше всего сданных тестов</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper admin-table-wrapper--flush">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Пользователь</th><th>Сдано</th><th>Попыток</th></tr></thead>
+        <tbody>
+          {% for student in top_students %}
+          <tr>
+            <td>
+              <a href="{{ url_for('admin.edit_user', user_id=student.id) }}" class="admin-row__title">{{ student.first_name }} {{ student.last_name }}</a>
+              <small class="admin-muted role-badge role-{{ student.role }}">{{ student.role }}</small>
+            </td>
+            <td>{{ student.passed or 0 }}</td>
+            <td>{{ student.attempts }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="admin-empty">Нет данных</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Группы</h2>
+        <p class="admin-card__subtitle">Состав и наполнение</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper admin-table-wrapper--flush">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Группа</th><th>Участники</th><th>Материалы</th><th>Тесты</th></tr></thead>
+        <tbody>
+          {% for group in groups %}
+          <tr>
+            <td><a href="{{ url_for('learning.admin_group_detail', gid=group.id) }}" class="admin-row__title">{{ group.name }}</a></td>
+            <td>{{ group.members }}</td>
+            <td>{{ group.materials }}</td>
+            <td>{{ group.tests }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="admin-empty">Групп пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Экспорт и резервное копирование</h2>
+        <p class="admin-card__subtitle">Выгрузка данных для отчётности</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <div class="admin-export-grid">
+        <a href="{{ url_for('admin.export_users') }}" class="admin-export">{{ icon('download', 16) }} Пользователи · CSV</a>
+        <a href="{{ url_for('admin.export_users_xlsx') }}" class="admin-export">{{ icon('download', 16) }} Пользователи · XLSX</a>
+        <a href="{{ url_for('admin.export_attempts') }}" class="admin-export">{{ icon('download', 16) }} Попытки · CSV</a>
+        <a href="{{ url_for('admin.export_attempts_xlsx') }}" class="admin-export">{{ icon('download', 16) }} Попытки · XLSX</a>
+        <a href="{{ url_for('admin.backup') }}" class="admin-export">{{ icon('database', 16) }} Снимок БД</a>
+        <a href="{{ url_for('admin.backups') }}" class="admin-export">{{ icon('database', 16) }} Все бэкапы</a>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

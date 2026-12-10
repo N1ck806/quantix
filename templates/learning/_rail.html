@@ -1,0 +1,90 @@
+{% macro rail(active) %}
+<aside class="sidebar lab-sidebar learning-rail">
+  <div class="labrail__head learning-rail__head">
+    <span class="labrail__mark learning-rail__mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 2 8l10 5 10-5-10-5Z"></path>
+        <path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"></path>
+      </svg>
+    </span>
+    <div>
+      <h1>Обучение</h1>
+      <p class="labrail__sub">курс · практика · прогресс</p>
+    </div>
+  </div>
+
+  <div class="learning-rail__quicknav">
+    <div class="learning-rail__quicknav-title">Быстрый переход</div>
+    <a href="{{ url_for('learning.index') }}" class="learning-rail__quick {{ 'is-active' if active == 'index' }}"><span class="learning-rail__quick-icon">▦</span> Обзор</a>
+    <a href="{{ url_for('learning.path') }}" class="learning-rail__quick {{ 'is-active' if active in ['path', 'topic', 'task'] }}"><span class="learning-rail__quick-icon">◈</span> Учебный путь</a>
+    <a href="{{ url_for('learning.materials') }}" class="learning-rail__quick {{ 'is-active' if active == 'materials' }}"><span class="learning-rail__quick-icon">▤</span> Материалы</a>
+    <a href="{{ url_for('learning.tests') }}" class="learning-rail__quick {{ 'is-active' if active == 'tests' }}"><span class="learning-rail__quick-icon">◍</span> Тесты</a>
+    {% if g.user and g.user.role in ['teacher', 'admin', 'coder'] %}
+    <a href="{{ url_for('learning.studio') }}" class="learning-rail__quick {{ 'is-active' if active == 'studio' }}"><span class="learning-rail__quick-icon">＋</span> Мастерская</a>
+    {% endif %}
+  </div>
+
+  <ul class="nav-tree">
+    <li class="nav-group">
+      <button class="nav-chapter active" type="button" data-toggle="learn-chapter-main">Обучение</button>
+      <ul class="nav-sub open" id="learn-chapter-main">
+        <li><a href="{{ url_for('learning.index') }}" class="nav-link {{ 'active' if active == 'index' }}">Обзор</a></li>
+        <li><a href="{{ url_for('learning.path') }}" class="nav-link {{ 'active' if active in ['path', 'topic', 'task'] }}">Учебный путь</a></li>
+        <li><a href="{{ url_for('learning.daily') }}" class="nav-link {{ 'active' if active == 'daily' }}">Задания дня</a></li>
+        <li><a href="{{ url_for('main.srs') }}" class="nav-link">Повторение (SRS)</a></li>
+        <li><a href="{{ url_for('learning.tests') }}" class="nav-link {{ 'active' if active == 'tests' }}">Тесты</a></li>
+        <li><a href="{{ url_for('learning.materials') }}" class="nav-link {{ 'active' if active == 'materials' }}">Материалы</a></li>
+      </ul>
+    </li>
+    <li class="nav-group">
+      <button class="nav-chapter" type="button" data-toggle="learn-chapter-progress">Прогресс</button>
+      <ul class="nav-sub open" id="learn-chapter-progress">
+        <li><a href="{{ url_for('learning.history') }}" class="nav-link {{ 'active' if active == 'history' }}">История</a></li>
+        <li><a href="{{ url_for('learning.progress') }}" class="nav-link {{ 'active' if active == 'progress' }}">Успеваемость</a></li>
+        <li><a href="{{ url_for('learning.certificate') }}" class="nav-link {{ 'active' if active == 'certificate' }}">Сертификат</a></li>
+      </ul>
+    </li>
+    {% if g.user and g.user.role in ['teacher', 'admin', 'coder'] %}
+    <li class="nav-group">
+      <button class="nav-chapter" type="button" data-toggle="learn-chapter-teach">Преподавание</button>
+      <ul class="nav-sub open" id="learn-chapter-teach">
+        <li><a href="{{ url_for('learning.studio') }}" class="nav-link {{ 'active' if active == 'studio' }}">Мастерская</a></li>
+        <li><a href="{{ url_for('learning.materials', mine=1) }}" class="nav-link">Мои материалы</a></li>
+        {% if g.user.role in ['admin', 'coder'] %}
+        <li><a href="{{ url_for('learning.admin_index') }}" class="nav-link">Админ-панель</a></li>
+        <li><a href="{{ url_for('learning.admin_materials') }}" class="nav-link">Управление материалами</a></li>
+        {% endif %}
+      </ul>
+    </li>
+    {% endif %}
+  </ul>
+
+  <div class="labrail__foot learning-rail__foot">
+    {% if daily %}
+    <a class="learning-rail__daily" href="{{ url_for('learning.daily') }}">
+      <span class="learning-rail__daily-label">План на сегодня</span>
+      <span class="learning-rail__daily-value">{{ daily.done }}/{{ daily.total }}</span>
+      <span class="learning-rail__daily-bar"><i style="width:{{ (daily.done / daily.total * 100) if daily.total else 0 }}%"></i></span>
+    </a>
+    {% endif %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('learning.daily') if not daily else url_for('learning.path') }}">Продолжить обучение</a>
+    <a class="labrail__pdf" href="{{ url_for('library.index') }}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Библиотека теории
+    </a>
+    <span class="labrail__status"><i></i> Quantix Learning</span>
+  </div>
+</aside>
+<script>
+(function () {
+  document.querySelectorAll('.learning-rail .nav-chapter[data-toggle]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var sub = document.getElementById(button.dataset.toggle);
+      if (!sub) return;
+      var open = sub.classList.toggle('open');
+      button.classList.toggle('active', open);
+    });
+  });
+})();
+</script>
+{% endmacro %}

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.env
+.env.local
+.venv
+.venv314/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+coverage.xml
+.coverage
+htmlcov/
+
+# Local settings
+instance/
+webpack-stats.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Misc
+*.log
+*.tmp
+*.bak
+# Full project snapshots kept next to the tree: Quantix.rar predates the
+# current .env and was not inspected (no RAR reader available), so it must not
+# be committed — it very likely contains .env and instance/quantix.db.
+*.rar
+*.zip
+*.7z
+# Generator originals (source artwork for static/img/bg)
+vibe_images/

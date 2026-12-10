@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Расписание — LMS{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>LMS</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Разделы</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link">Расписание</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>Расписание</h1>
+        {% if schedule %}
+        <ul>{% for s in schedule %}<li>{{ s.course_title }} — {{ s.title }}: {{ s.starts_at }}{% if s.ends_at %} — {{ s.ends_at }}{% endif %} {% if s.location %}({{ s.location }}){% endif %}</li>{% endfor %}</ul>
+        {% else %}<p>Расписания нет.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

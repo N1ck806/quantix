@@ -1,0 +1,176 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Пользователи — Админ{% endblock %}
+{% block admin_kicker %}Люди{% endblock %}
+{% block admin_title %}Пользователи{% endblock %}
+{% block admin_subtitle %}Поиск, роли, доступы и состояние аккаунтов — {{ pager.total }} записей по текущему фильтру.{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('admin.export_users') }}" class="btn btn-ghost btn-sm">{{ icon('download', 15) }} CSV</a>
+<a href="{{ url_for('admin.export_users_xlsx') }}" class="btn btn-ghost btn-sm">{{ icon('download', 15) }} XLSX</a>
+<a href="{{ url_for('auth.users_list') }}" class="btn btn-ghost btn-sm">Публичный список</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <div class="admin-toolbar">
+      <div>
+        <h2 class="admin-card__title">Список аккаунтов</h2>
+        <p class="admin-card__subtitle">Показано {{ pager.from }}–{{ pager.to }} из {{ pager.total }}</p>
+      </div>
+      <form method="get" class="admin-search">
+        <div class="admin-search__field">
+          {{ icon('search', 16) }}
+          <input type="text" name="q" value="{{ q }}" placeholder="Имя, телефон, email, город">
+        </div>
+        <div class="admin-role-filter">
+          <div class="admin-role-filter__icon role-{{ role or 'all' }}">
+            {% if role %}{{ role[0] | upper }}{% else %}{{ icon('users', 14) }}{% endif %}
+          </div>
+          <select name="role" class="admin-role-filter__select">
+            <option value="">Все роли</option>
+            {% for r in roles %}
+            <option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+          <svg class="admin-role-filter__chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="admin-role-filter admin-role-filter--plain">
+          <select name="status" class="admin-role-filter__select">
+            <option value="">Любой статус</option>
+            <option value="certified" {% if status == 'certified' %}selected{% endif %}>С сертификатом</option>
+            <option value="uncertified" {% if status == 'uncertified' %}selected{% endif %}>Без сертификата</option>
+            <option value="telegram" {% if status == 'telegram' %}selected{% endif %}>Telegram привязан</option>
+            <option value="no2fa" {% if status == 'no2fa' %}selected{% endif %}>Без 2FA</option>
+            <option value="email" {% if status == 'email' %}selected{% endif %}>С email</option>
+          </select>
+          <svg class="admin-role-filter__chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="admin-role-filter admin-role-filter--plain">
+          <select name="sort" class="admin-role-filter__select">
+            <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+            <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>По имени</option>
+            <option value="role" {% if sort == 'role' %}selected{% endif %}>По роли</option>
+            <option value="login" {% if sort == 'login' %}selected{% endif %}>По последнему входу</option>
+            <option value="certified" {% if sort == 'certified' %}selected{% endif %}>По сертификату</option>
+          </select>
+          <svg class="admin-role-filter__chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm admin-filter-btn">Применить</button>
+        {% if q or role or status or sort != 'new' %}
+        <a href="{{ url_for('admin.users') }}" class="btn btn-ghost btn-sm">Сбросить</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="admin-chips">
+      <a href="{{ url_for('admin.users', sort=sort) }}" class="admin-chip{{ ' is-active' if not role }}">Все <strong>{{ total_all }}</strong></a>
+      {% for r in roles %}
+      <a href="{{ url_for('admin.users', role=r, sort=sort) }}" class="admin-chip admin-chip--{{ r }}{{ ' is-active' if role == r }}">{{ r }} <strong>{{ role_counts[r] }}</strong></a>
+      {% endfor %}
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Профиль</th>
+            <th>Контакты</th>
+            <th>Роль и доступ</th>
+            <th>Активность</th>
+            <th class="admin-cell-actions">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <div class="admin-user-cell">
+                {% if u.avatar %}
+                <div class="admin-user-avatar"><img src="{{ u.avatar|e }}" alt=""></div>
+                {% else %}
+                <div class="admin-user-avatar">{{ (u.first_name or '?')[0] }}{{ (u.last_name or '?')[0] }}</div>
+                {% endif %}
+                <div class="admin-user-meta">
+                  <span class="admin-user-name">{{ u.first_name }} {{ u.last_name }}{% if u.patronymic %} {{ u.patronymic }}{% endif %}</span>
+                  <span class="admin-user-sub">ID #{{ u.id }}{% if u.city %} · {{ u.city }}{% endif %}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="admin-cell-stack">
+                <span>{{ u.phone }}</span>
+                <small>{{ u.email or 'email не указан' }}</small>
+              </span>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="admin-role-form" data-role="{{ u.role }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ url_for('admin.users', q=q, role=role, status=status, sort=sort, page=pager.page) }}">
+                <div class="admin-role-selector">
+                  <div class="admin-role-selector__icon role-{{ u.role }}">{{ u.role[0] | upper }}</div>
+                  <select name="role" class="admin-role-select" aria-label="Роль {{ u.first_name }} {{ u.last_name }}">
+                    {% for r in roles %}
+                    <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                  </select>
+                  <svg class="admin-role-selector__chev" viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm admin-role-apply">OK</button>
+              </form>
+              <div class="admin-flags">
+                {% if u.certified_at %}<span class="admin-badge admin-badge--on">сертификат</span>{% endif %}
+                {% if u.telegram_chat_id %}<span class="admin-badge admin-badge--soft">telegram</span>{% endif %}
+                {% if u.totp_enabled %}<span class="admin-badge admin-badge--soft">2FA</span>{% endif %}
+                {% if not u.email %}<span class="admin-badge admin-badge--off">без email</span>{% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="admin-cell-stack">
+                <span>{{ (u.last_login_at or 'не входил')[:16] }}</span>
+                <small>{{ u.login_count or 0 }} входов · с {{ (u.created_at or '')[:10] }}</small>
+              </span>
+            </td>
+            <td class="admin-cell-actions">
+              <div class="admin-actions">
+                <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="admin-icon-btn" title="Открыть профиль">{{ icon('user', 16) }}</a>
+                <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" data-confirm="Удалить пользователя {{ u.first_name }} {{ u.last_name }}? Это действие необратимо.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5">
+              <div class="admin-empty">
+                <div class="admin-empty__icon">{{ icon('users', 40) }}</div>
+                <h3 class="admin-empty__title">Пользователи не найдены</h3>
+                <p class="admin-empty__desc">Измените условия поиска или сбросьте фильтры</p>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-ghost btn-sm">Сбросить фильтры</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pager.pages > 1 %}
+    <nav class="admin-pagination" aria-label="Страницы">
+      <a class="admin-page-btn{{ ' is-disabled' if not pager.has_prev }}" href="{{ url_for('admin.users', q=q, role=role, status=status, sort=sort, page=pager.page - 1) if pager.has_prev else '#' }}">←</a>
+      {% for p in range(1, pager.pages + 1) %}
+        {% if p == 1 or p == pager.pages or (p >= pager.page - 2 and p <= pager.page + 2) %}
+        <a class="admin-page-btn{{ ' is-active' if p == pager.page }}" href="{{ url_for('admin.users', q=q, role=role, status=status, sort=sort, page=p) }}">{{ p }}</a>
+        {% elif p == pager.page - 3 or p == pager.page + 3 %}
+        <span class="admin-page-gap">…</span>
+        {% endif %}
+      {% endfor %}
+      <a class="admin-page-btn{{ ' is-disabled' if not pager.has_next }}" href="{{ url_for('admin.users', q=q, role=role, status=status, sort=sort, page=pager.page + 1) if pager.has_next else '#' }}">→</a>
+    </nav>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

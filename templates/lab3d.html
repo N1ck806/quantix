@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% block title %}3D Лаборатория — Quantix{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>3D Лаборатория</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Режимы</button>
+          <ul class="nav-sub open">
+            <li><a href="#" class="nav-link" data-mode="transform">Линейное преобразование</a></li>
+            <li><a href="#" class="nav-link" data-mode="surface">Поверхность z=f(x,y)</a></li>
+            <li><a href="#" class="nav-link" data-mode="montecarlo">Монте-Карло π</a></li>
+            <li><a href="#" class="nav-link" data-mode="decomposition">Разложения (SVD/LU)</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 id="modeTitle">Линейное преобразование</h1>
+        <div id="controls" style="margin-bottom:12px;"></div>
+        <div id="scene" style="position:relative;width:100%;height:520px;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+          <button id="resetView" style="position:absolute;top:10px;right:10px;z-index:5;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.45);color:#fff;cursor:pointer;font-size:12px;">Сброс вида</button>
+        </div>
+        <div id="info" style="margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--text-2);"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+  const container = document.getElementById('scene');
+  if (!container || !window.THREE) { if(container) container.innerHTML = '<p style="padding:20px;">Three.js не загружен (нужен интернет).</p>'; return; }
+  const THREE = window.THREE;
+
+  let scene, camera, renderer;
+  let mode = 'transform';
+  let animId = null;
+  let rotX = 0.4, rotY = 0.6, radius = 7;
+  let isDown = false, px = 0, py = 0;
+  let decompTimer = null;
+
+  const TAGS = ['transform','surface','mc','decomp'];
+
+  function clearTag(tag){
+    if (!scene) return;
+    const victims = scene.children.filter(c => c.userData && c.userData[tag]);
+    victims.forEach(c => scene.remove(c));
+  }
+  function clearAll(){
+    TAGS.forEach(clearTag);
+    if (decompTimer){ clearInterval(decompTimer); decompTimer = null; }
+  }
+
+  function initScene(){
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0e17);
+    camera = new THREE.PerspectiveCamera(60, container.clientWidth/container.clientHeight, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.id = 'resetView';
+    btn.textContent = 'Сброс вида';
+    btn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:5;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.45);color:#fff;cursor:pointer;font-size:12px;';
+    container.appendChild(btn);
+    container.appendChild(renderer.domElement);
+    btn.addEventListener('click', resetView);
+
+    const amb = new THREE.AmbientLight(0x8b7cff, 0.55);
+    scene.add(amb);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+    dir.position.set(5,8,5); scene.add(dir);
+    const dir2 = new THREE.DirectionalLight(0x3de0c8, 0.3);
+    dir2.position.set(-5,-3,-5); scene.add(dir2);
+
+    container.addEventListener('mousedown', e=>{ isDown=true; px=e.clientX; py=e.clientY; });
+    window.addEventListener('mouseup', ()=>isDown=false);
+    container.addEventListener('mousemove', e=>{
+      if(!isDown) return;
+      rotY += (e.clientX-px)*0.01; rotX += (e.clientY-py)*0.01;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX));
+      px=e.clientX; py=e.clientY;
+    });
+    container.addEventListener('wheel', e=>{ radius += e.deltaY*0.008; radius=Math.max(3,Math.min(16,radius)); e.preventDefault(); }, {passive:false});
+
+    const rv = document.getElementById('resetView');
+    if (rv) rv.addEventListener('click', resetView);
+
+    function applyCam(){
+      camera.position.x = radius*Math.sin(rotY)*Math.cos(rotX);
+      camera.position.y = radius*Math.sin(rotX);
+      camera.position.z = radius*Math.cos(rotY)*Math.cos(rotX);
+      camera.lookAt(0,0,0);
+    }
+    window.__resetView = function(){ rotX=0.4; rotY=0.6; radius=7; applyCam(); };
+    function resetView(){ window.__resetView(); }
+    window.resetView = resetView;
+
+    function animate(){
+      animId = requestAnimationFrame(animate);
+      applyCam();
+      camera.aspect = container.clientWidth/container.clientHeight || 1;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  function resetView(){ if (window.__resetView) window.__resetView(); }
+
+  function applyCamPublic(){ /* noop, handled in loop */ }
+
+  // helpers
+  function setControls(html){ document.getElementById('controls').innerHTML = html; }
+  function getVal(id){ const e=document.getElementById(id); return e?parseFloat(e.value):0; }
+  function makeLabel(text, color){
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = color || '#ffffff';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 32);
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(2.2, 0.55, 1);
+    return sp;
+  }
+
+  // ---------- Transform ----------
+  let transformReq = 0;
+  function buildTransform(M){
+    clearAll();
+    const group = new THREE.Group(); group.userData.transform = true;
+    // axes
+    group.add(new THREE.AxesHelper(2.5));
+    // original cube (ghost)
+    const origGeo = new THREE.BoxGeometry(2,2,2,6,6,6);
+    const origMesh = new THREE.Mesh(origGeo, new THREE.MeshStandardMaterial({ color:0x3de0c8, transparent:true, opacity:0.1, side:THREE.DoubleSide }));
+    group.add(origMesh);
+    const origWf = new THREE.LineSegments(new THREE.WireframeGeometry(origGeo), new THREE.LineBasicMaterial({ color:0x3de0c8, opacity:0.2, transparent:true }));
+    group.add(origWf);
+    // transformed cube
+    const geo = new THREE.BoxGeometry(2,2,2,8,8,8);
+    const pos = geo.attributes.position;
+    const m = new THREE.Matrix4();
+    m.set(M[0],M[1],M[2],0, M[3],M[4],M[5],0, M[6],M[7],M[8],0, 0,0,0,1);
+    for (let i=0;i<pos.count;i++){
+      const v = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+      v.applyMatrix4(m);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    const det = M[0]*(M[4]*M[8]-M[5]*M[7]) - M[1]*(M[3]*M[8]-M[5]*M[6]) + M[2]*(M[3]*M[7]-M[4]*M[6]);
+    const color = det>1 ? 0x3de0c8 : (det>0 ? 0x8b7cff : 0xff7eb6);
+    const mat = new THREE.MeshStandardMaterial({ color, transparent:true, opacity:0.55, side:THREE.DoubleSide, metalness:0.3, roughness:0.4 });
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    const wf = new THREE.WireframeGeometry(geo);
+    const wline = new THREE.LineSegments(wf, new THREE.LineBasicMaterial({ color:0xffffff, opacity:0.22, transparent:true }));
+    group.add(wline);
+    scene.add(group);
+
+    const info = document.getElementById('info');
+    const reqId = ++transformReq;
+    fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:[[M[0],M[1],M[2]],[M[3],M[4],M[5]],[M[6],M[7],M[8]]]})})
+      .then(r=>r.json()).then(d=>{
+        if (reqId !== transformReq) return;
+        if (!d.ok) { info.innerHTML = 'det = ' + det.toFixed(4); return; }
+        const detv = (typeof d.det === 'number') ? d.det : det;
+        const evs = (d.eigen||[]).map(e=> (e.value.im===0? e.value.re.toFixed(3) : (e.value.re.toFixed(2)+'+'+e.value.im.toFixed(2)+'i'))).join(', ');
+        // eigenvectors (real only)
+        if (d.eigen) {
+          d.eigen.forEach(e=>{
+            if (Math.abs(e.value.im) > 1e-9) return;
+            const v = e.vector;
+            if (Math.abs(v[1].im)>1e-9 || Math.abs(v[2].im)>1e-9) return;
+            const x=v[0].re, y=v[1].re, z=v[2].re;
+            const len = Math.sqrt(x*x+y*y+z*z);
+            if (len < 1e-9) return;
+            const dir = new THREE.Vector3(x/len, y/len, z/len);
+            const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0,0,0), 2.2, 0xff7eb6, 0.3, 0.15);
+            arrow.userData.transform = true;
+            scene.add(arrow);
+          });
+        }
+        info.innerHTML = 'det = ' + detv.toFixed(4) + (detv<0?' (ориентация инвертирована)':'') + (evs? '<br>Собственные значения: ' + evs : '');
+      }).catch(()=>{ info.innerHTML = 'det = ' + det.toFixed(4); });
+  }
+
+  function modeTransform(){
+    document.getElementById('modeTitle').textContent = 'Линейное преобразование 3×3';
+    const ids = [];
+    for (let r=0;r<3;r++) for (let c=0;c<3;c++) ids.push('m'+r+c);
+    let html = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;">';
+    for (let r=0;r<3;r++){
+      for (let c=0;c<3;c++){
+        const id = 'm'+r+c;
+        const def = (r===c)?1:0;
+        html += '<div><label style="font-size:11px;color:var(--text-3);">'+id+'</label><input type="range" id="'+id+'" min="-2" max="2" step="0.1" value="'+def+'" style="width:100%;"></div>';
+      }
+    }
+    html += '</div><button id="resetM" class="btn btn-ghost btn-sm" style="margin-top:8px;">Сброс матрицы</button>';
+    setControls(html);
+    function update(){
+      const M = [];
+      for (let r=0;r<3;r++) for (let c=0;c<3;c++) M.push(getVal('m'+r+c));
+      buildTransform(M);
+    }
+    ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', update); });
+    const rb = document.getElementById('resetM');
+    if (rb) rb.addEventListener('click', ()=>{
+      ids.forEach((id,i)=>{ document.getElementById(id).value = (i%4===0)?1:0; });
+      update();
+    });
+    update();
+  }
+
+  // ---------- Surface ----------
+  function surfaceFn(type, x, y, p){
+    const a=p.a, b=p.b, c=p.c;
+    if (type==='sin') return a*Math.sin(x*b) + c*Math.cos(y*0.5);
+    if (type==='cos') return a*Math.cos(x*b) + c*Math.sin(y*0.5);
+    if (type==='saddle') return a*x*x - b*y*y + c;
+    if (type==='gauss') return a*Math.exp(-(x*x+y*y)/(2*b*b+0.1)) + c;
+    return a*Math.sin(x*b)+c*Math.cos(y*0.5);
+  }
+  function buildSurface(params){
+    clearAll();
+    const type = params.type || 'sin';
+    const a=params.a, b=params.b, c=params.c;
+    const geo = new THREE.ParametricGeometry((u,v,target)=>{
+      const x = (u-0.5)*6;
+      const y = (v-0.5)*6;
+      const z = surfaceFn(type, x, y, {a,b,c});
+      target.set(x, z, y);
+    }, 60, 60);
+    const mat = new THREE.MeshStandardMaterial({ color:0x8b7cff, side:THREE.DoubleSide, metalness:0.2, roughness:0.6, transparent:true, opacity:0.85 });
+    const mesh = new THREE.Mesh(geo, mat); mesh.userData.surface = true;
+    scene.add(mesh);
+    const g = new THREE.GridHelper(6, 12, 0x3de0c8, 0x1e2646); g.userData.surface = true;
+    scene.add(g);
+    // tangent plane at center
+    const x0=0, y0=0;
+    const z0=surfaceFn(type,x0,y0,{a,b,c});
+    const h=0.01;
+    const fx=(surfaceFn(type,x0+h,y0,{a,b,c})-surfaceFn(type,x0-h,y0,{a,b,c}))/(2*h);
+    const fy=(surfaceFn(type,x0,y0+h,{a,b,c})-surfaceFn(type,x0,y0-h,{a,b,c}))/(2*h);
+    const planeGeo = new THREE.PlaneGeometry(2,2);
+    const planeMat = new THREE.MeshBasicMaterial({color:0xff7eb6, transparent:true, opacity:0.35, side:THREE.DoubleSide});
+    const plane = new THREE.Mesh(planeGeo, planeMat);
+    plane.position.set(x0, z0, y0);
+    plane.rotation.x = Math.atan2(-fy, 1);
+    plane.rotation.z = Math.atan2(fx, 1);
+    plane.userData.surface = true;
+    scene.add(plane);
+    const grad = new THREE.Vector3(fx,0,fy);
+    if (grad.length() > 1e-9){
+      const arrow = new THREE.ArrowHelper(grad.normalize(), new THREE.Vector3(x0,z0,y0), 1.2, 0xff7eb6, 0.2, 0.1);
+      arrow.userData.surface = true;
+      scene.add(arrow);
+    }
+    const pt = new THREE.Mesh(new THREE.SphereGeometry(0.08,16,16), new THREE.MeshBasicMaterial({color:0xff7eb6}));
+    pt.position.set(x0,z0,y0); pt.userData.surface=true; scene.add(pt);
+    document.getElementById('info').innerHTML = 'z = f(x,y) · тип: '+type+'<br>Градиент в (0,0): ('+fx.toFixed(2)+', '+fy.toFixed(2)+')';
+  }
+  function modeSurface(){
+    document.getElementById('modeTitle').textContent = 'Поверхность z = f(x,y)';
+    setControls('<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
+      '<select id="stype" style="padding:6px;border-radius:8px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);">'+
+      '<option value="sin">sin</option><option value="cos">cos</option><option value="saddle">saddle</option><option value="gauss">gauss</option></select>'+
+      '<label>a <input type="range" id="sa" min="-2" max="2" step="0.1" value="1" style="width:100px;"></label>'+
+      '<label>b <input type="range" id="sb" min="0.1" max="3" step="0.1" value="1" style="width:100px;"></label>'+
+      '<label>c <input type="range" id="sc" min="-2" max="2" step="0.1" value="0.5" style="width:100px;"></label></div>');
+    function update(){ buildSurface({type:document.getElementById('stype').value, a:getVal('sa'), b:getVal('sb'), c:getVal('sc')}); }
+    ['stype','sa','sb','sc'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', update); });
+    update();
+  }
+
+  // ---------- Monte Carlo ----------
+  function buildMonteCarlo(){
+    clearAll();
+    const N = parseInt((document.getElementById('mcN')||{}).value || '4000', 10) || 4000;
+    const inside = [], outside = [];
+    let inCount = 0;
+    for (let i=0;i<N;i++){
+      const x = Math.random()*2-1;
+      const y = Math.random()*2-1;
+      const z = Math.random()*2-1;
+      if (x*x+y*y+z*z <= 1){ inside.push(x,y,z); inCount++; } else { outside.push(x,y,z); }
+    }
+    function makePoints(arr, color){
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(arr,3));
+      const mat = new THREE.PointsMaterial({ color, size:0.035, sizeAttenuation:true });
+      const pts = new THREE.Points(geo, mat);
+      pts.userData.mc = true;
+      scene.add(pts);
+    }
+    makePoints(inside, 0x3de0c8);
+    makePoints(outside, 0xff7eb6);
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(1,32,32), new THREE.MeshBasicMaterial({ color:0xffffff, wireframe:true, opacity:0.15, transparent:true }));
+    sph.userData.mc = true;
+    scene.add(sph);
+    const piEst = 6*inCount/N;
+    document.getElementById('info').innerHTML = 'Точек: '+N+' · Внутри: '+inCount+' · π ≈ '+piEst.toFixed(4)+' (точное '+Math.PI.toFixed(4)+') · ошибка ' + (Math.abs(piEst-Math.PI)).toFixed(4);
+  }
+  function modeMonteCarlo(){
+    document.getElementById('modeTitle').textContent = 'Монте-Карло для π';
+    setControls('<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">'+
+      '<button id="runMC" class="btn btn-primary btn-sm">Запустить</button>'+
+      '<label>N <input type="range" id="mcN" min="500" max="8000" step="500" value="4000" style="width:140px;vertical-align:middle;"></label>'+
+      '<span id="mcNval" style="font-size:12px;color:var(--text-3);">4000</span></div>');
+    const sl = document.getElementById('mcN');
+    const vl = document.getElementById('mcNval');
+    if (sl && vl) sl.addEventListener('input', ()=> vl.textContent = sl.value);
+    const btn = document.getElementById('runMC');
+    if (btn) btn.addEventListener('click', buildMonteCarlo);
+    buildMonteCarlo();
+  }
+
+  // ---------- Decomposition ----------
+  function mkCube(mat, xoff, color){
+    const geo = new THREE.BoxGeometry(1.2,1.2,1.2, 8,8,8);
+    const pos = geo.attributes.position;
+    const m = new THREE.Matrix4();
+    m.set(mat[0][0],mat[0][1],mat[0][2],0, mat[1][0],mat[1][1],mat[1][2],0, mat[2][0],mat[2][1],mat[2][2],0, 0,0,0,1);
+    for (let i=0;i<pos.count;i++){
+      const v=new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i));
+      v.applyMatrix4(m);
+      pos.setXYZ(i,v.x,v.y,v.z);
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color, transparent:true, opacity:0.6, side:THREE.DoubleSide, metalness:0.2, roughness:0.5}));
+    mesh.position.x = xoff;
+    mesh.userData.decomp = true;
+    scene.add(mesh);
+    const wf = new THREE.WireframeGeometry(geo);
+    const wline = new THREE.LineSegments(wf, new THREE.LineBasicMaterial({color:0xffffff, opacity:0.25, transparent:true}));
+    wline.position.x = xoff;
+    wline.userData.decomp = true;
+    scene.add(wline);
+  }
+  function modeDecomposition(){
+    document.getElementById('modeTitle').textContent = 'Разложения матрицы (SVD / LU)';
+    setControls('<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
+      '<button id="runSVD" class="btn btn-primary btn-sm">SVD</button>'+
+      '<button id="runLU" class="btn btn-ghost btn-sm">LU</button>'+
+      '<span style="font-size:12px;color:var(--text-3);">Матрица из режима преобразования</span></div>');
+    const M = [];
+    for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+      const el = document.getElementById('m'+r+c);
+      M.push(el ? parseFloat(el.value) : (r===c?1:0));
+    }
+    const A = [[M[0],M[1],M[2]],[M[3],M[4],M[5]],[M[6],M[7],M[8]]];
+
+    const runSVD = document.getElementById('runSVD');
+    if (runSVD) runSVD.addEventListener('click', ()=>{
+      fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:A})})
+        .then(r=>r.json()).then(d=>{
+          if (!d.ok || !d.svd) return;
+          clearAll();
+          const svd = d.svd;
+          mkCube(svd.U, -3, 0x3de0c8);
+          const S = svd.S;
+          const sigMat = [[S[0],0,0],[0,S[1],0],[0,0,S[2]]];
+          mkCube(sigMat, 0, 0x8b7cff);
+          mkCube(svd.Vt, 3, 0xff7eb6);
+          // labels
+          const l1 = makeLabel('U', '#3de0c8'); l1.position.set(-3, 1.5, 0); l1.userData.decomp=true; scene.add(l1);
+          const l2 = makeLabel('Σ', '#8b7cff'); l2.position.set(0, 1.5, 0); l2.userData.decomp=true; scene.add(l2);
+          const l3 = makeLabel('Vᵀ', '#ff7eb6'); l3.position.set(3, 1.5, 0); l3.userData.decomp=true; scene.add(l3);
+          document.getElementById('info').innerHTML = 'SVD: A = U Σ Vᵀ<br>Сингулярные значения: ' + S.map(x=>x.toFixed(3)).join(', ');
+          if (decompTimer) clearInterval(decompTimer);
+          decompTimer = setInterval(()=>{ scene.children.forEach(c=>{ if(c.userData && c.userData.decomp && c.isMesh){ c.rotation.x += 0.005; c.rotation.y += 0.01; } }); }, 16);
+        });
+    });
+
+    const runLU = document.getElementById('runLU');
+    if (runLU) runLU.addEventListener('click', ()=>{
+      fetch('/api/linalg3d/transform', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({matrix:A})})
+        .then(r=>r.json()).then(d=>{
+          if (!d.ok || !d.lu) return;
+          clearAll();
+          const lu = d.lu;
+          mkCube(lu.L, -3, 0x3de0c8);
+          mkCube(lu.U, 3, 0xff7eb6);
+          const l1 = makeLabel('L', '#3de0c8'); l1.position.set(-3, 1.5, 0); l1.userData.decomp=true; scene.add(l1);
+          const l2 = makeLabel('U', '#ff7eb6'); l2.position.set(3, 1.5, 0); l2.userData.decomp=true; scene.add(l2);
+          document.getElementById('info').innerHTML = 'LU: A = L U (нижняя × верхняя треугольная)';
+          if (decompTimer) clearInterval(decompTimer);
+          decompTimer = setInterval(()=>{ scene.children.forEach(c=>{ if(c.userData && c.userData.decomp && c.isMesh){ c.rotation.x += 0.005; c.rotation.y += 0.01; } }); }, 16);
+        });
+    });
+
+    const svdBtn = document.getElementById('runSVD');
+    if (svdBtn) svdBtn.click();
+  }
+
+  function switchMode(m){
+    mode = m;
+    document.querySelectorAll('[data-mode]').forEach(a=>a.classList.toggle('active', a.dataset.mode===m));
+    clearAll();
+    if (mode==='transform') modeTransform();
+    else if (mode==='surface') modeSurface();
+    else if (mode==='montecarlo') modeMonteCarlo();
+    else if (mode==='decomposition') modeDecomposition();
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(a=>{
+    a.addEventListener('click', (e)=>{ e.preventDefault(); switchMode(a.dataset.mode); });
+  });
+
+  initScene();
+  switchMode('transform');
+
+  window.addEventListener('resize', ()=>{
+    if (camera && renderer) { camera.aspect = container.clientWidth/container.clientHeight || 1; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); }
+  });
+})();
+</script>
+{% endblock %}

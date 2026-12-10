@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% from "learning/_task_widgets.html" import answer_widget, answer_display, given_block, graph_block, num %}
+{% block title %}Задания дня — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('daily') }}
+    <section class="workspace ldaily">
+
+      <header class="ldaily__hero">
+        <div>
+          <span class="lp-eyebrow">Quantix · План на день</span>
+          <h1>Задания на {{ plan.day }}</h1>
+          <p>План собран по вашим результатам: слабые темы, повторение и одно задание-вызов.
+             Сложность каждого задания соответствует вашему текущему уровню.</p>
+        </div>
+        <div class="ldaily__ring" style="--p:{{ (done / total * 100) if total else 0 }}">
+          <div class="lpath__ring-inner">
+            <strong>{{ done }}/{{ total }}</strong>
+            <span>выполнено</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="ldaily__meta">
+        <span class="ldaily__badge">Средний уровень: {{ plan.overall }}%</span>
+        <span class="ldaily__badge">{{ done }} из {{ total }} готово</span>
+        <span class="ldaily__badge">
+          {% if done >= total %}день закрыт — завтра план обновится{% else %}следующее задание ниже{% endif %}
+        </span>
+      </div>
+
+      <div class="ldaily__list">
+        {% for task in plan.tasks %}
+        {% set i = loop.index0 %}
+        <article class="ldaily__card {{ 'is-done' if task.done }} {{ 'is-correct' if task.correct else ('is-wrong' if task.done else '') }}">
+          <header class="ldaily__card-head">
+            <span class="ldaily__slot ldaily__slot--{{ 'weak' if task.slot == 'Слабое место' else ('review' if task.slot == 'Повторение' else ('challenge' if task.slot == 'Вызов' else 'new')) }}">
+              {{ task.slot }}
+            </span>
+            <span class="ldaily__topic">{{ task.topic_icon }} {{ task.topic_title }}</span>
+            <span class="llevel llevel--{{ task.difficulty }}">{{ ['', 'База', 'Средний', 'Продвинутый'][task.difficulty] }}</span>
+            {% if task.done %}
+            <span class="lpill {{ 'lpill--ok' if task.correct else 'lpill--bad' }}">{{ 'Верно' if task.correct else 'Ошибка' }}</span>
+            {% endif %}
+          </header>
+
+          <div class="ltask__prompt">{{ task.prompt|safe }}</div>
+          {{ given_block(task.spec) }}
+          {{ graph_block(task.spec.graph) }}
+
+          {% if task.done %}
+          <div class="ldaily__done">
+            <div>
+              <span class="lresult__label">Ваш ответ</span>
+              {{ answer_display(task.kind, task.spec, task.given_answer, 'given' if task.correct else 'wrong') }}
+            </div>
+            <div>
+              <span class="lresult__label">Правильный ответ</span>
+              {{ answer_display(task.kind, task.spec, task.answer, 'correct') }}
+            </div>
+            <div class="ldaily__done-actions">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.topic', slug=task.topic) }}">Теория темы</a>
+              <a class="btn btn-sm" href="{{ url_for('learning.train', slug=task.topic) }}">Ещё задание</a>
+            </div>
+          </div>
+          <ol class="lresult__steps">
+            {% for step in task.steps %}<li>{{ step }}</li>{% endfor %}
+          </ol>
+          {% else %}
+          <form method="POST" action="{{ url_for('learning.daily_submit') }}" class="ldaily__form" data-task-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="idx" value="{{ i }}">
+            {{ answer_widget(task) }}
+
+            <div class="lpreview" data-preview hidden>
+              <div class="lpreview__head">
+                <span>Так ответ будет отправлен</span>
+                <span class="lpreview__badge">проверьте порядок ячеек</span>
+              </div>
+              <div class="lpreview__body" data-preview-body></div>
+              <p class="lpreview__note" data-preview-note></p>
+            </div>
+
+            <div class="ltask__actions">
+              <button type="button" class="btn" data-preview-toggle>Проверить заполнение</button>
+              <button type="submit" class="btn btn-primary">Сдать</button>
+            </div>
+          </form>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+
+      <section class="lpanel lpanel--accent">
+        <h2>Как обновляется план</h2>
+        <p class="lpanel__note">
+          План на день фиксируется при первом открытии и не меняется до завтрашнего дня.
+          Сложность заданий берётся из вашего уровня по каждой теме: три верных ответа подряд
+          повышают уровень, два промаха подряд — понижают. Поэтому слабые темы постепенно
+          возвращаются в план, пока освоение не станет устойчивым.
+        </p>
+      </section>
+
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}"></script>
+{% endblock %}

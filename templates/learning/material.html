@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}{{ material.title }} — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('materials') }}
+    <section class="workspace lm">
+      <nav class="ltopic__crumbs">
+        <a href="{{ url_for('learning.materials') }}">Материалы</a>
+        <span>/</span>
+        <span>{{ material.title }}</span>
+      </nav>
+
+      <article class="lm-detail">
+        {% if material.cover_path %}
+        <div class="lm-detail__cover"><img src="{{ url_for('static', filename=material.cover_path) }}" alt="Обложка материала «{{ material.title }}»"></div>
+        {% endif %}
+        <header class="lm-detail__head">
+          <div class="lm-card__badges">
+            {% if material.is_public %}
+            <span class="lm-badge lm-badge--public">Публичный</span>
+            {% else %}
+            <span class="lm-badge">{{ material.group_name or 'Ограничен' }}</span>
+            {% endif %}
+            {% if material.author_role %}<span class="lm-badge lm-badge--soft">{{ 'Преподаватель' if material.author_role == 'teacher' else 'Quantix' }}</span>{% endif %}
+          </div>
+          <h1>{{ material.title }}</h1>
+          <div class="lm-detail__meta">
+            <span>{% if material.author_last or material.author_first %}{{ material.author_last }} {{ material.author_first }}{% else %}Quantix{% endif %}</span>
+            <span class="lm-card__dot">·</span>
+            <span>{{ material.created_at[:16] if material.created_at }}</span>
+            {% if material.attachments %}<span class="lm-card__dot">·</span><span>{{ material.attachments|length }} вложени(й)</span>{% endif %}
+          </div>
+          {% if can_manage %}
+          <div class="lm-detail__actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.studio_edit', mid=material.id) }}">Редактировать</a>
+            <form method="POST" action="{{ url_for('learning.studio_delete', mid=material.id) }}" onsubmit="return confirm('Удалить материал?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
+            </form>
+          </div>
+          {% endif %}
+        </header>
+
+        {% if material.content %}
+        <div class="lm-detail__content">{{ material.content }}</div>
+        {% endif %}
+
+        {% if material.link_url or material.attachments %}
+        <section class="lm-detail__attachments">
+          <h2>Вложения</h2>
+          <div class="lm-attach-list">
+            {% if material.link_url %}
+            <a class="lm-attach" href="{{ material.link_url }}" target="_blank" rel="noopener">
+              <span class="lm-attach__icon">↗</span>
+              <span class="lm-attach__text"><strong>Внешняя ссылка</strong><small>{{ material.link_url }}</small></span>
+            </a>
+            {% endif %}
+            {% for a in material.attachments %}
+            <a class="lm-attach" href="{{ url_for('static', filename=a.path) }}" target="_blank" rel="noopener" download>
+              <span class="lm-attach__icon">◫</span>
+              <span class="lm-attach__text"><strong>{{ a.name }}</strong><small>Скачать файл</small></span>
+            </a>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </article>
+
+      <section class="lm-comments">
+        <h2>Комментарии <span class="lm-comments__count">{{ comments|length }}</span></h2>
+        <form method="POST" action="{{ url_for('learning.add_comment', mid=material.id) }}" class="lm-comment-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <textarea name="text" rows="3" placeholder="Поделитесь вопросом или заметкой по материалу"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">Отправить</button>
+        </form>
+        {% if comments %}
+        <ul class="lm-comment-list">
+          {% for c in comments %}
+          <li class="lm-comment">
+            <div class="lm-comment__head">
+              <strong>{{ c.first_name }} {{ c.last_name }}</strong>
+              <small>{{ c.created_at[:16] if c.created_at }}</small>
+            </div>
+            <p>{{ c.text }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="lm-muted">Комментариев пока нет.</p>
+        {% endif %}
+      </section>
+
+      <a href="{{ url_for('learning.materials') }}" class="btn btn-ghost" style="margin-top:18px;">← К материалам</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

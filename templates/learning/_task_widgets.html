@@ -1,0 +1,194 @@
+{# Визуальные виджеты заданий: матрицы, таблицы, графики, образцы заполнения. #}
+
+{% macro num(v) -%}{{ v|fmt_num }}{%- endmacro %}
+
+{% macro matrix_readonly(rows, label=None, extra_class='') %}
+{% if rows %}
+<div class="lw-given {{ extra_class }}">
+  {% if label %}<span class="lw-given__label">{{ label }}</span>{% endif %}
+  <div class="lw-matrix" style="--cols:{{ rows[0]|length }}">
+    {% for row in rows %}
+      {% for cell in row %}<span class="lw-matrix__cell">{{ num(cell) }}</span>{% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro given_block(spec) %}
+{% if spec %}
+<div class="lw-givens">
+  {{ matrix_readonly(spec.given, spec.given_label) }}
+  {{ matrix_readonly(spec.given2, spec.given2_label) }}
+  {{ matrix_readonly(spec.given3, spec.given3_label) }}
+  {% if spec.scalar %}<span class="lw-op">· k, k = {{ num(spec.scalar) }}</span>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro graph_block(g, interactive=false) %}
+{% if g %}
+<figure class="lw-graph" data-graph='{{ g|tojson }}' data-interactive="{{ '1' if interactive else '0' }}">
+  <svg viewBox="0 0 {{ g.w }} {{ g.h }}" role="img" aria-label="График функции {{ g.expr or '' }}">
+    <g class="lw-graph__grid">
+      {% for t in g.ticks_x %}
+      <line x1="{{ t.x }}" y1="12" x2="{{ t.x }}" y2="{{ g.h - 18 }}"></line>
+      {% endfor %}
+    </g>
+    <line class="lw-graph__axis" x1="12" y1="{{ g.zero_y }}" x2="{{ g.w - 12 }}" y2="{{ g.zero_y }}"></line>
+    <line class="lw-graph__axis" x1="{{ g.zero_x }}" y1="12" x2="{{ g.zero_x }}" y2="{{ g.h - 18 }}"></line>
+    <polyline class="lw-graph__curve" points="{{ g.path }}"></polyline>
+    {% for t in g.ticks_x %}
+    <text class="lw-graph__tick" x="{{ t.x }}" y="{{ g.h - 4 }}" text-anchor="middle">{{ t.label }}</text>
+    {% endfor %}
+    {% for a in g.asks %}
+    <line class="lw-graph__ask" x1="{{ a.px }}" y1="12" x2="{{ a.px }}" y2="{{ g.h - 18 }}"></line>
+    <circle class="lw-graph__ask-dot" cx="{{ a.px }}" cy="{{ g.h - 18 }}" r="3"></circle>
+    {% endfor %}
+    <g class="lw-graph__points" data-points-layer></g>
+  </svg>
+  <figcaption>{{ g.expr }}</figcaption>
+</figure>
+{% endif %}
+{% endmacro %}
+
+{% macro answer_widget(task, uid_prefix='') %}
+{% set spec = task.spec or {} %}
+{% if task.kind == 'matrix' %}
+<div class="lw-answer lw-answer--matrix" data-answer-kind="matrix">
+  <table class="lw-grid" style="--cols:{{ spec.cols }}">
+    <tbody>
+      {% for r in range(spec.rows) %}
+      <tr>
+        {% for c in range(spec.cols) %}
+        <td>
+          <input class="lw-cell" name="cell_{{ r }}_{{ c }}" data-r="{{ r }}" data-c="{{ c }}"
+                 inputmode="decimal" autocomplete="off" spellcheck="false"
+                 aria-label="Строка {{ r + 1 }}, столбец {{ c + 1 }}">
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="lw-answer__note">{{ spec.rows }}×{{ spec.cols }} · стрелки и Tab перемещают между клетками</p>
+</div>
+{% elif task.kind in ('table', 'graph') %}
+<div class="lw-answer lw-answer--table" data-answer-kind="{{ task.kind }}">
+  <table class="lw-table">
+    <thead>
+      <tr>
+        <th class="lw-table__corner"></th>
+        {% for col in spec.column_labels or ['Значение'] %}<th>{{ col }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% set labels = spec.row_labels or [] %}
+      {% for label in labels %}
+      {% set ri = loop.index0 %}
+      <tr>
+        <th scope="row">{{ label }}</th>
+        <td><input class="lw-cell" name="row_{{ ri }}" inputmode="decimal" autocomplete="off"
+                   data-row="{{ ri }}" aria-label="{{ label }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="lw-answer__note">Дроби: 3/4 · десятичные: 0,75 · Enter переходит к следующей строке</p>
+</div>
+{% elif task.kind == 'choice' %}
+<div class="lw-answer lw-answer--choice">
+  {% for opt in spec.options %}
+  <label class="lw-option">
+    <input type="radio" name="value" value="{{ opt }}">
+    <span>{{ opt }}</span>
+  </label>
+  {% endfor %}
+</div>
+{% else %}
+<div class="lw-answer lw-answer--number" data-answer-kind="number">
+  {% if spec.suffix %}<span class="lw-suffix">{{ spec.suffix }}</span>{% endif %}
+  <input class="lw-input lw-input--number" name="value" inputmode="decimal" autocomplete="off"
+         placeholder="Введите число" aria-label="Ответ">
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro answer_display(kind, spec, values, tone='given') %}
+{% set spec = spec or {} %}
+<div class="lw-display lw-display--{{ tone }}" data-display-kind="{{ kind }}">
+  {% if kind == 'matrix' %}
+  <div class="lw-matrix lw-matrix--answer" style="--cols:{{ spec.cols or (values[0]|length if values and values[0] is iterable and values[0] is not string else 1) }}">
+    {% for row in values or [] %}
+      {% for cell in row %}
+        <span class="lw-matrix__cell">{{ num(cell) if cell not in (None, '') else '—' }}</span>
+      {% endfor %}
+    {% endfor %}
+  </div>
+  {% elif kind in ('table', 'graph') %}
+  <table class="lw-table lw-table--readonly">
+    <tbody>
+      {% set labels = spec.row_labels or [] %}
+      {% for val in values or [] %}
+      <tr>
+        <th scope="row">{{ labels[loop.index0] if loop.index0 < labels|length else (loop.index0 + 1) }}</th>
+        <td>{{ num(val) if val not in (None, '') else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="lw-display__number">{{ num(values) if values not in (None, '') else '—' }}</div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro format_demo(task) %}
+{% set spec = task.spec or {} %}
+<div class="lw-format">
+  <div class="lw-format__head">
+    <span class="lw-format__title">Образец заполнения</span>
+    <span class="lw-format__order">в порядке нумерации</span>
+  </div>
+  {% if task.kind == 'matrix' %}
+  <div class="lw-matrix lw-matrix--demo" style="--cols:{{ spec.cols }}">
+    {% for i in range(spec.rows * spec.cols) %}
+    <span class="lw-matrix__cell"><b>{{ i + 1 }}</b></span>
+    {% endfor %}
+  </div>
+  <p class="lw-format__hint">Одна цифра — одна клетка. Вся строка слева направо, затем следующая строка.</p>
+  {% elif task.kind in ('table', 'graph') %}
+  <table class="lw-table lw-table--demo">
+    <tbody>
+      {% for label in spec.row_labels or [] %}
+      <tr>
+        <th scope="row">{{ label }}</th>
+        <td><span class="lw-format__cell">{{ loop.index }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="lw-format__hint">Каждому показателю — своя строка. Не переставляйте строки местами.</p>
+  {% else %}
+  <div class="lw-format__number">12 &nbsp;·&nbsp; 0,75 &nbsp;·&nbsp; 3/4</div>
+  <p class="lw-format__hint">Только число, без единиц и слов. Дроби и запятая допустимы.</p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro example_block(example) %}
+{% if example %}
+<details class="lw-example">
+  <summary><span class="lw-example__mark">✓</span> Пример решения — как правильно</summary>
+  <div class="lw-example__body">
+    <p class="lw-example__prompt">{{ example.prompt|safe }}</p>
+    {{ given_block(example.spec) }}
+    <div class="lw-example__label">Правильный ответ</div>
+    {{ answer_display(example.kind, example.spec, example.answer, 'example') }}
+    <ol class="lw-example__steps">
+      {% for step in example.steps %}<li>{{ step }}</li>{% endfor %}
+    </ol>
+  </div>
+</details>
+{% endif %}
+{% endmacro %}

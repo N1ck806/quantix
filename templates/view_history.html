@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}История просмотров — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1 data-i18n="vh.title">История просмотров</h1>
+        <form method="POST" action="{{ url_for('main.clear_view_history') }}" style="margin-bottom:16px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm" data-i18n="common.clear">Очистить</button>
+        </form>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('main.view_history') }}" class="nav-link">Просмотры</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="vh.title">История просмотров</h1>
+        {% if rows %}
+        <ul>{% for r in rows %}<li><a href="{{ r.url }}">{{ r.url }}</a> — {{ r.viewed_at }}</li>{% endfor %}</ul>
+        {% else %}<p>История пуста.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

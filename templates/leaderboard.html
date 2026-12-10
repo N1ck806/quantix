@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Лидерборд — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1 data-i18n="lb.title">Лидерборд</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('main.leaderboard') }}" class="nav-link">Рейтинг</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="lb.title">Лидерборд</h1>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr><th style="text-align:left;padding:8px;">#</th><th style="text-align:left;">Имя</th><th>Попытки</th><th>Сдано</th><th>Баллы</th><th>Репутация</th><th>Сертификат</th></tr></thead>
+          <tbody>
+          {% for r in rows %}
+          <tr>
+            <td style="padding:8px;">{{ loop.index }}</td>
+            <td>{{ r.last_name }} {{ r.first_name }}</td>
+            <td style="text-align:center;">{{ r.attempts or 0 }}</td>
+            <td style="text-align:center;">{{ r.passed or 0 }}</td>
+            <td style="text-align:center;">{{ r.total_score or 0 }}</td>
+            <td style="text-align:center;">{{ r.reputation or 0 }}</td>
+            <td style="text-align:center;">{% if r.certified_at %}✓{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

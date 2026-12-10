@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% from "learning/_task_widgets.html" import example_block, given_block, graph_block, num %}
+{% block title %}{{ topic.title }} — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('path') }}
+    <section class="workspace ltopic">
+
+      <nav class="ltopic__crumbs">
+        <a href="{{ url_for('learning.path') }}">Учебный путь</a>
+        <span>/</span>
+        <span>{{ topic.group }}</span>
+      </nav>
+
+      <header class="ltopic__hero">
+        <span class="ltopic__icon">{{ topic.icon }}</span>
+        <div class="ltopic__head">
+          <span class="lp-eyebrow">{{ topic.group }} · {{ topic.minutes }} мин</span>
+          <h1>{{ topic.title }}</h1>
+          <p>{{ topic.summary }}</p>
+        </div>
+        <div class="ltopic__level">
+          <span class="llevel llevel--{{ progress.level }}">{{ progress.level_label }}</span>
+          <div class="lbar lbar--wide"><i style="width:{{ progress.mastery }}%"></i></div>
+          <span class="ltopic__level-note">
+            Освоение {{ progress.mastery }}%
+            {% if progress.level < 3 %}· до повышения: {{ progress.next_level_in }}{% else %}· максимум{% endif %}
+          </span>
+        </div>
+      </header>
+
+      <div class="ltopic__body">
+        <article class="lpanel lpanel--theory">
+          <h2>Теория</h2>
+          <div class="lprose">{{ topic.theory|safe }}</div>
+
+          <h3>Ключевые формулы</h3>
+          <div class="lformulas">
+            {% for name, formula in topic.formulas %}
+            <div class="lformulas__row">
+              <span class="lformulas__name">{{ name }}</span>
+              <code class="lformulas__value">{{ formula }}</code>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <aside class="ltopic__aside">
+          <div class="lpanel">
+            <h2>Что вы освоите</h2>
+            <ul class="lobjectives">
+              {% for item in topic.objectives %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="lpanel lpanel--accent">
+            <h2>Как оформлять ответ</h2>
+            <p class="lpanel__note">{{ topic.format_note }}</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('learning.train', slug=topic.slug) }}">Перейти к тренировке</a>
+          </div>
+        </aside>
+      </div>
+
+      <section class="lpanel lpanel--example">
+        <h2>Разобранный пример</h2>
+        {{ example_block(topic.example) }}
+      </section>
+
+      <section class="lpanel">
+        <h2>Последние попытки</h2>
+        {% if stats %}
+        <table class="lhistory">
+          <thead><tr><th>Задание</th><th>Сложность</th><th>Результат</th><th>Дата</th></tr></thead>
+          <tbody>
+            {% for row in stats %}
+            <tr>
+              <td class="lhistory__prompt">{{ row.prompt }}</td>
+              <td>{{ ['', 'База', 'Средний', 'Продвинутый'][row.difficulty] if row.difficulty and row.difficulty < 4 else row.difficulty }}</td>
+              <td><span class="lpill {{ 'lpill--ok' if row.is_correct else 'lpill--bad' }}">{{ 'Верно' if row.is_correct else 'Ошибка' }}</span></td>
+              <td class="lhistory__date">{{ (row.created_at or '')[:16]|replace('T', ' ') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="lpanel__note">Попыток по этой теме ещё не было — начните с тренировки.</p>
+        {% endif %}
+      </section>
+
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}"></script>
+{% endblock %}

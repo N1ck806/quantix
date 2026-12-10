@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" width="400" height="225" role="img" aria-label="Мини-сцена 1">
+  <rect width="400" height="225" fill="transparent"/>
+  <g transform="translate(200,112)">
+    <circle r="60" fill="none" stroke="#3de0c8" stroke-width="2" opacity="0.6"/>
+    <circle r="40" fill="none" stroke="#8b7cff" stroke-width="2" opacity="0.6"/>
+    <circle r="20" fill="#ff7eb6" opacity="0.8"/>
+  </g>
+  <text x="200" y="205" font-family="monospace" font-size="12" fill="#b4bdd6" text-anchor="middle">Полярные координаты</text>
+</svg>

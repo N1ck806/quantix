@@ -1,0 +1,22 @@
+{% macro block(value, tag='div', cls='') -%}
+{% for code in ['ru', 'en', 'uz'] -%}
+<{{ tag }} class="lang-block{% if cls %} {{ cls }}{% endif %}" data-lang-block="{{ code }}">{{ value[code] }}</{{ tag }}>
+{%- endfor %}
+{%- endmacro %}
+
+{% macro inline(value, tag='span', cls='') -%}
+{% for code in ['ru', 'en', 'uz'] -%}
+<{{ tag }} class="lang-inline{% if cls %} {{ cls }}{% endif %}" data-lang-block="{{ code }}">{{ value[code] }}</{{ tag }}>
+{%- endfor %}
+{%- endmacro %}
+
+{% macro formula_card(item) -%}
+<article class="formula-card" data-searchable>
+  <div class="formula-card__head">
+    <h3 class="formula-card__name">{{ inline(item.name) }}</h3>
+    <button type="button" class="formula-copy" data-copy-formula="{{ item.expr }}" data-i18n-aria-label="library.copy_formula" data-i18n-title="library.copy_formula" aria-label="Copy formula" title="Copy formula">⧉</button>
+  </div>
+  <div class="formula-card__expr">{{ item.expr }}</div>
+  <p class="formula-card__note">{{ inline(item.note) }}</p>
+</article>
+{%- endmacro %}

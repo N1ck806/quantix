@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} — LMS{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>LMS</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Разделы</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>{{ assignment.title }}</h1>
+        <p>{{ assignment.description }}</p>
+        <p>Курс: {{ assignment.course_title }} · Дедлайн: {{ assignment.due_date or 'без дедлайна' }} · Макс. балл: {{ assignment.max_score }}</p>
+        {% if submission %}
+        <div style="padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:16px;">
+          <strong>Ваша работа:</strong>
+          <p style="white-space:pre-wrap;">{{ submission.content }}</p>
+          {% if submission.score is not none %}<p>Оценка: {{ submission.score }}/{{ assignment.max_score }} — {{ submission.feedback }}</p>{% else %}<p>Ожидает оценки</p>{% endif %}
+        </div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('lms.submit_assignment', aid=assignment.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <textarea name="content" rows="6" style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);" placeholder="Ваш ответ">{{ submission.content if submission else '' }}</textarea>
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Сдать работу</button>
+        </form>
+
+        {% if g.user and g.user.role in ['admin','coder','teacher'] %}
+        <h2 style="margin-top:24px;">Все сдачи</h2>
+        <ul style="list-style:none;padding:0;">
+        {% for s in all_submissions %}
+          <li style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;">
+            <strong>{{ s.first_name }} {{ s.last_name }}</strong> — {{ s.submitted_at }}
+            <p style="margin:6px 0 0;white-space:pre-wrap;">{{ s.content }}</p>
+            {% if s.score is not none %}<p>Оценка: {{ s.score }} — {{ s.feedback }}</p>{% endif %}
+            <form method="POST" action="{{ url_for('lms.grade_assignment', aid=assignment.id, uid=s.user_id) }}" style="margin-top:8px;display:flex;gap:8px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input name="score" type="number" value="{{ s.score or '' }}" placeholder="Балл" style="width:80px;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+              <input name="feedback" value="{{ s.feedback or '' }}" placeholder="Комментарий" style="flex:1;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+              <button type="submit" class="btn btn-sm btn-primary">Оценить</button>
+            </form>
+          </li>
+        {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

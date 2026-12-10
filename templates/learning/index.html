@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Обучение — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=6">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('index') }}
+    <section class="workspace lh">
+
+      <!-- ===== Hero ===== -->
+      <header class="lh-hero lh-anim" style="--i:0">
+        <span class="lh-hero__mesh" aria-hidden="true"></span>
+        <div class="lh-hero__text">
+          <span class="lp-eyebrow">Quantix · Обучение</span>
+          <h1>Ваш учебный кабинет</h1>
+          <p>Один экран для всей программы: задания дня, учебный путь, тесты, материалы и прогресс. Продолжайте с того места, где остановились.</p>
+          <div class="lh-hero__actions">
+            {% if daily.next %}
+            <a class="btn btn-primary" href="{{ url_for('learning.daily') }}">Продолжить обучение</a>
+            {% else %}
+            <a class="btn btn-primary" href="{{ url_for('learning.path') }}">Открыть учебный путь</a>
+            {% endif %}
+            <a class="btn" href="{{ url_for('learning.tests') }}">Пройти тест</a>
+            <a class="btn btn-ghost" href="{{ url_for('learning.materials') }}">Материалы</a>
+          </div>
+          <div class="lh-hero__chips">
+            <span class="lh-chip"><i class="lh-chip__dot" aria-hidden="true"></i> День {{ daily.day }}</span>
+            <span class="lh-chip">{{ groups|length }} групп</span>
+            <span class="lh-chip">{{ tests|length }} тестов</span>
+            {% if certified and certified.certified_at %}<span class="lh-chip lh-chip--ok">Сертифицирован</span>{% endif %}
+          </div>
+        </div>
+        <div class="lh-hero__progress">
+          <div class="lh-ring" style="--p:{{ overall }}">
+            <div class="lh-ring__inner">
+              <strong>{{ overall }}%</strong>
+              <span>программы</span>
+            </div>
+          </div>
+          <div class="lh-hero__today">
+            <span class="lh-hero__today-label">План на сегодня</span>
+            <div class="lh-bar"><i style="width:{{ (daily.done / daily.total * 100) if daily.total else 0 }}%"></i></div>
+            <span class="lh-hero__today-value">{{ daily.done }} / {{ daily.total }} заданий</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== Stats ===== -->
+      <div class="lh-stats">
+        <a class="lh-stat lh-anim" style="--i:1" href="{{ url_for('learning.path') }}">
+          <span class="lh-stat__icon" aria-hidden="true">◈</span>
+          <span class="lh-stat__body"><strong>{{ overall }}<small>%</small></strong><span>освоение программы</span></span>
+        </a>
+        <a class="lh-stat lh-anim" style="--i:2" href="{{ url_for('learning.tests') }}">
+          <span class="lh-stat__icon" aria-hidden="true">◍</span>
+          <span class="lh-stat__body"><strong>{{ tests|length }}</strong><span>доступных тестов</span></span>
+        </a>
+        <a class="lh-stat lh-anim" style="--i:3" href="{{ url_for('learning.materials') }}">
+          <span class="lh-stat__icon" aria-hidden="true">▤</span>
+          <span class="lh-stat__body"><strong>{{ materials|length }}</strong><span>материалов в доступе</span></span>
+        </a>
+        <a class="lh-stat lh-anim" style="--i:4" href="{{ url_for('learning.history') }}">
+          <span class="lh-stat__icon" aria-hidden="true">↻</span>
+          <span class="lh-stat__body"><strong>{{ attempts|length }}</strong><span>последних попыток</span></span>
+        </a>
+      </div>
+
+      <!-- ===== Today + modules ===== -->
+      <section class="lh-section lh-anim" style="--i:5">
+        <div class="lh-sec-head">
+          <div>
+            <h2>С чего продолжить</h2>
+            <p>Персональный план и быстрые переходы по разделам.</p>
+          </div>
+          <a class="lh-sec-link" href="{{ url_for('learning.daily') }}">Все задания дня →</a>
+        </div>
+
+        <div class="lh-focus">
+          <article class="lh-focus__card">
+            {% if daily.next %}
+            <div class="lh-focus__badges">
+              <span class="lh-focus__slot">{{ daily.next.slot }}</span>
+              <span class="llevel llevel--{{ daily.next.level or 1 }}">Уровень {{ daily.next.level or 1 }}</span>
+            </div>
+            <h3>{{ daily.next.topic_title }}</h3>
+            <p class="lh-focus__text">Следующее незавершённое задание дня. Короткий подход — и план на сегодня станет ближе к выполнению.</p>
+            <div class="lh-focus__foot">
+              <div class="lh-focus__progress">
+                <div class="lh-bar"><i style="width:{{ (daily.done / daily.total * 100) if daily.total else 0 }}%"></i></div>
+                <span>{{ daily.done }} из {{ daily.total }}</span>
+              </div>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('learning.daily') }}">Начать задание</a>
+            </div>
+            {% else %}
+            <div class="lh-focus__badges"><span class="lh-focus__slot lh-focus__slot--done">Готово</span></div>
+            <h3>Все задания дня выполнены</h3>
+            <p class="lh-focus__text">План на сегодня закрыт. Можно закрепить тему тестом или перейти к следующей главе учебного пути.</p>
+            <div class="lh-focus__foot">
+              <div class="lh-focus__progress">
+                <div class="lh-bar"><i style="width:100%"></i></div>
+                <span>{{ daily.done }} из {{ daily.total }}</span>
+              </div>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('learning.path') }}">Дальше по программе</a>
+            </div>
+            {% endif %}
+          </article>
+
+          <div class="lh-modules">
+            <a class="lh-module lh-anim" style="--i:6" href="{{ url_for('learning.path') }}">
+              <span class="lh-module__icon" aria-hidden="true">🧭</span>
+              <span class="lh-module__body"><strong>Учебный путь</strong><small>7 тем с теорией и практикой</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lh-module lh-anim" style="--i:7" href="{{ url_for('learning.tests') }}">
+              <span class="lh-module__icon" aria-hidden="true">🎯</span>
+              <span class="lh-module__body"><strong>Тесты</strong><small>Проверка знаний и разбор</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lh-module lh-anim" style="--i:8" href="{{ url_for('learning.materials') }}">
+              <span class="lh-module__icon" aria-hidden="true">📚</span>
+              <span class="lh-module__body"><strong>Материалы</strong><small>Теория, конспекты, файлы</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lh-module lh-anim" style="--i:9" href="{{ url_for('learning.progress') }}">
+              <span class="lh-module__icon" aria-hidden="true">📈</span>
+              <span class="lh-module__body"><strong>Успеваемость</strong><small>Баллы и динамика по темам</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lh-module lh-anim" style="--i:10" href="{{ url_for('main.srs') }}">
+              <span class="lh-module__icon" aria-hidden="true">🔁</span>
+              <span class="lh-module__body"><strong>Повторение</strong><small>SRS-карточки понятий</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="lh-module lh-anim" style="--i:11" href="{{ url_for('learning.certificate') }}">
+              <span class="lh-module__icon" aria-hidden="true">🏆</span>
+              <span class="lh-module__body"><strong>Сертификат</strong><small>Подтверждение обучения</small></span>
+              <span class="lh-module__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Materials ===== -->
+      <section class="lh-section lh-anim" style="--i:12">
+        <div class="lh-sec-head">
+          <div>
+            <h2>Свежие материалы</h2>
+            <p>Публикации преподавателей: теория, конспекты и вложения.</p>
+          </div>
+          <a class="lh-sec-link" href="{{ url_for('learning.materials') }}">Каталог материалов →</a>
+        </div>
+        {% if materials %}
+        <div class="lh-mats">
+          {% for m in materials[:3] %}
+          <article class="lm-card lh-anim" style="--i:{{ 13 + loop.index0 }}">
+            <a class="lm-card__cover {{ 'lm-card__cover--plain' if not m.cover_path }}" href="{{ url_for('learning.material', mid=m.id) }}" aria-hidden="true" tabindex="-1">
+              {% if m.cover_path %}
+              <img src="{{ url_for('static', filename=m.cover_path) }}" alt="" loading="lazy">
+              {% else %}
+              <span class="lm-card__glyph">{{ m.title[:1]|upper }}</span>
+              {% endif %}
+              {% if m.attachments %}<span class="lm-card__attach-badge">◫ {{ m.attachments|length }}</span>{% endif %}
+            </a>
+            <div class="lm-card__body">
+              <div class="lm-card__badges">
+                {% if m.is_public %}
+                <span class="lm-badge lm-badge--public">Публичный</span>
+                {% else %}
+                <span class="lm-badge">{{ m.group_name or 'Ограничен' }}</span>
+                {% endif %}
+              </div>
+              <h3 class="lm-card__title"><a href="{{ url_for('learning.material', mid=m.id) }}">{{ m.title }}</a></h3>
+              <p class="lm-card__excerpt">{{ m.content[:110] }}{% if m.content|length > 110 %}…{% endif %}</p>
+              <div class="lm-card__meta">
+                <span>{% if m.author_last or m.author_first %}{{ m.author_last }} {{ m.author_first }}{% else %}Quantix{% endif %}</span>
+                <span class="lm-card__dot">·</span>
+                <span>{{ m.created_at[:10] if m.created_at }}</span>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="lm-empty">
+          <span class="lm-empty__icon" aria-hidden="true">▤</span>
+          <h2>Материалов пока нет</h2>
+          <p>Как только преподаватель опубликует теорию или конспект, они появятся здесь.</p>
+          {% if can_publish %}<a class="btn btn-primary btn-sm" href="{{ url_for('learning.studio') }}">Загрузить материал</a>{% endif %}
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- ===== Tests + attempts ===== -->
+      <section class="lh-section lh-anim" style="--i:16">
+        <div class="lh-columns">
+          <div class="lh-panel">
+            <div class="lh-panel__head">
+              <h2>Доступные тесты</h2>
+              <a class="lh-sec-link" href="{{ url_for('learning.tests') }}">Все →</a>
+            </div>
+            {% if tests %}
+            <ul class="lh-list">
+              {% for t in tests[:5] %}
+              <li>
+                <a class="lh-row" href="{{ url_for('learning.take_test', test_id=t.id) }}">
+                  <span class="lh-row__mark" aria-hidden="true">◍</span>
+                  <span class="lh-row__body">
+                    <strong>{{ t.title }}</strong>
+                    <small>Проходной балл {{ t.pass_score }}%{% if t.time_limit %} · {{ t.time_limit }} мин{% endif %}</small>
+                  </span>
+                  <span class="lh-row__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="lh-muted">Нет доступных тестов.</p>
+            {% endif %}
+          </div>
+
+          <div class="lh-panel">
+            <div class="lh-panel__head">
+              <h2>Последние попытки</h2>
+              <a class="lh-sec-link" href="{{ url_for('learning.history') }}">История →</a>
+            </div>
+            {% if attempts %}
+            <ul class="lh-list">
+              {% for a in attempts[:5] %}
+              <li class="lh-attempt {{ 'is-pass' if a.passed else 'is-fail' }}">
+                <span class="lh-row__mark" aria-hidden="true">{{ '✓' if a.passed else '·' }}</span>
+                <span class="lh-row__body">
+                  <strong>{{ a.title }}</strong>
+                  <small>{{ a.started_at[:10] if a.started_at }}</small>
+                  <span class="lh-attempt__bar"><i style="width:{{ (a.score / a.max_score * 100) if a.max_score else 0 }}%"></i></span>
+                </span>
+                <span class="lh-attempt__score">{{ a.score }}/{{ a.max_score }}</span>
+                <span class="lpill {{ 'lpill--ok' if a.passed else 'lpill--bad' }}">{{ 'Сдан' if a.passed else 'Не сдан' }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="lh-muted">Попыток ещё не было. Начните с теста — результат появится здесь.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Groups + certificate ===== -->
+      <section class="lh-section lh-anim" style="--i:17">
+        <div class="lh-columns">
+          <div class="lh-panel">
+            <div class="lh-panel__head">
+              <h2>Мои группы</h2>
+              <span class="lh-panel__count">{{ groups|length }}</span>
+            </div>
+            {% if groups %}
+            <ul class="lh-list">
+              {% for grp in groups %}
+              <li>
+                <span class="lh-row lh-row--static">
+                  <span class="lh-row__mark lh-row__mark--group" aria-hidden="true">{{ grp.name[:1]|upper }}</span>
+                  <span class="lh-row__body">
+                    <strong>{{ grp.name }}</strong>
+                    <small>{{ grp.description or 'Учебная группа' }}</small>
+                  </span>
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="lh-muted">Вы не состоите в группах. Материалы и тесты с открытым доступом остаются доступны.</p>
+            {% endif %}
+          </div>
+
+          <div class="lh-certificate {{ 'is-earned' if certified and certified.certified_at }}">
+            <span class="lh-certificate__seal" aria-hidden="true">🏆</span>
+            <h2>{% if certified and certified.certified_at %}Сертификат получен{% else %}Сертификация{% endif %}</h2>
+            {% if certified and certified.certified_at %}
+            <p>Обучение подтверждено {{ certified.certified_at[:10] }}. Сертификат можно открыть и сохранить.</p>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('learning.certificate') }}">Открыть сертификат</a>
+            {% else %}
+            <p>Пройдите тесты и закройте программу, чтобы получить подтверждение прохождения обучения.</p>
+            <a class="btn btn-sm" href="{{ url_for('learning.path') }}">К учебному пути</a>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CTA ===== -->
+      <section class="lh-cta lh-anim" style="--i:18">
+        <div>
+          <h2>Готовы к следующему шагу?</h2>
+          <p>Откройте задания дня или выберите тему — прогресс сохраняется автоматически.</p>
+        </div>
+        <div class="lh-cta__actions">
+          <a class="btn btn-primary" href="{{ url_for('learning.daily') }}">Задания на сегодня</a>
+          <a class="btn btn-ghost" href="{{ url_for('learning.path') }}">Учебный путь</a>
+        </div>
+      </section>
+
+    </section>
+  </div>
+</div>
+{% endblock %}

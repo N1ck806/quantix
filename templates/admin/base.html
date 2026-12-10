@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-panel.css') }}?v=1">
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/admin.js') }}?v=3"></script>
+{% endblock %}
+{% block content %}
+{% set ep = request.endpoint or '' %}
+{% set learning_admin = ep.startswith('learning.admin') %}
+<div class="admin-page">
+  <aside class="admin-sidebar admin-reveal">
+    <div class="admin-sidebar__header">
+      <div class="admin-sidebar__logo">Q</div>
+      <div>
+        <h2 class="admin-sidebar__title">Админ-панель</h2>
+        <p class="admin-sidebar__subtitle">Quantix · управление</p>
+      </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Разделы админ-панели">
+      <div class="admin-nav__group">
+        <span class="admin-nav__label">Обзор</span>
+        <a href="{{ url_for('admin.index') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.index' }}">
+          {{ icon('grid') }}<span>Дашборд</span>
+        </a>
+        <a href="{{ url_for('admin.analytics') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.analytics' }}">
+          {{ icon('chart') }}<span>Аналитика</span>
+        </a>
+      </div>
+
+      <div class="admin-nav__group">
+        <span class="admin-nav__label">Люди</span>
+        <a href="{{ url_for('admin.users') }}" class="admin-nav__link{{ ' is-active' if ep in ['admin.users', 'admin.edit_user'] }}">
+          {{ icon('users') }}<span>Пользователи</span>
+        </a>
+        <a href="{{ url_for('auth.users_list') }}" class="admin-nav__link">
+          {{ icon('user') }}<span>Публичный список</span>
+        </a>
+      </div>
+
+      <div class="admin-nav__group">
+        <span class="admin-nav__label">Обучение</span>
+        <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link{{ ' is-active' if ep in ['learning.admin_groups', 'learning.admin_group_detail'] }}">
+          {{ icon('layers') }}<span>Группы</span>
+        </a>
+        <a href="{{ url_for('learning.admin_materials') }}" class="admin-nav__link{{ ' is-active' if ep in ['learning.admin_materials', 'learning.admin_edit_material'] }}">
+          {{ icon('book') }}<span>Материалы</span>
+        </a>
+        <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link{{ ' is-active' if ep == 'learning.admin_index' }}">
+          {{ icon('list') }}<span>Тесты и группы</span>
+        </a>
+        <a href="{{ url_for('admin.content') }}" class="admin-nav__link{{ ' is-active' if ep in ['admin.content'] }}">
+          {{ icon('flag') }}<span>Контент и модерация</span>
+        </a>
+      </div>
+
+      <div class="admin-nav__group">
+        <span class="admin-nav__label">Система</span>
+        <a href="{{ url_for('admin.audit_log') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.audit_log' }}">
+          {{ icon('activity') }}<span>Журнал действий</span>
+        </a>
+        <a href="{{ url_for('admin.backups') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.backups' }}">
+          {{ icon('database') }}<span>Резервные копии</span>
+        </a>
+        <a href="{{ url_for('admin.system') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.system' }}">
+          {{ icon('sliders') }}<span>Система</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="admin-sidebar__foot">
+      <span class="admin-sidebar__who">
+        <span class="admin-sidebar__dot"></span>
+        {{ g.user.first_name }} {{ g.user.last_name }}
+        <span class="admin-sidebar__role">{{ g.user.role }}</span>
+      </span>
+      <div class="admin-sidebar__foot-actions">
+        <a href="{{ url_for('learning.index') }}" class="btn btn-ghost btn-sm">К обучению</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm">Выйти</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-hero admin-reveal">
+      <div>
+        <span class="admin-hero__kicker">{% block admin_kicker %}Администрирование{% endblock %}</span>
+        <h1 class="admin-hero__title">{% block admin_title %}Панель управления{% endblock %}</h1>
+        <p class="admin-hero__text">{% block admin_subtitle %}{% endblock %}</p>
+      </div>
+      <div class="admin-hero__actions">{% block admin_actions %}{% endblock %}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="admin-flash">
+        {% for category, message in messages %}
+        <div class="admin-flash__item admin-flash__item--{{ category }}">
+          <span class="admin-flash__icon">{{ '✓' if category == 'success' else '!' if category == 'error' else 'i' }}</span>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+{% block admin_modals %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" role="img" aria-label="Регрессия и статистика"
+     font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7eb6"/>
+      <stop offset="1" stop-color="#3de0c8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Axes -->
+  <line x1="25" y1="100" x2="180" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <line x1="25" y1="20" x2="25" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="180,100 174,97 174,103" fill="#6b7280"/>
+  <polygon points="25,20 22,26 28,26" fill="#6b7280"/>
+  <text x="182" y="104" font-size="9" fill="#6b7280">x</text>
+  <text x="19" y="18" font-size="9" fill="#6b7280">y</text>
+
+  <!-- Grid -->
+  <g opacity="0.08">
+    <line x1="25" y1="40" x2="180" y2="40" stroke="#ff7eb6" stroke-width="0.5"/>
+    <line x1="25" y1="60" x2="180" y2="60" stroke="#ff7eb6" stroke-width="0.5"/>
+    <line x1="25" y1="80" x2="180" y2="80" stroke="#ff7eb6" stroke-width="0.5"/>
+    <line x1="65" y1="20" x2="65" y2="100" stroke="#ff7eb6" stroke-width="0.5"/>
+    <line x1="105" y1="20" x2="105" y2="100" stroke="#ff7eb6" stroke-width="0.5"/>
+    <line x1="145" y1="20" x2="145" y2="100" stroke="#ff7eb6" stroke-width="0.5"/>
+  </g>
+
+  <!-- Regression line -->
+  <line x1="35" y1="85" x2="170" y2="30" stroke="url(#r1)" stroke-width="2.5" stroke-linecap="round">
+    <animate attributeName="stroke-dasharray" values="0 200;200 0" dur="2.5s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Data points -->
+  <circle cx="45" cy="80" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="80;77;80" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="65" cy="70" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="70;67;70" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="85" cy="62" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="62;59;62" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="105" cy="52" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="52;49;52" dur="2.1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="125" cy="44" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="44;41;44" dur="2.3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="145" cy="38" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="38;35;38" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="165" cy="32" r="4" fill="#ff7eb6">
+    <animate attributeName="cy" values="32;29;32" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Residuals (vertical lines to regression) -->
+  <line x1="45" y1="80" x2="45" y2="78" stroke="#8b7cff" stroke-width="1" opacity="0.5" stroke-dasharray="2 2"/>
+  <line x1="85" y1="62" x2="85" y2="58" stroke="#8b7cff" stroke-width="1" opacity="0.5" stroke-dasharray="2 2"/>
+  <line x1="125" y1="44" x2="125" y2="48" stroke="#8b7cff" stroke-width="1" opacity="0.5" stroke-dasharray="2 2"/>
+
+  <!-- R² label -->
+  <rect x="130" y="80" width="50" height="18" rx="4" fill="rgba(255,255,255,0.08)" stroke="#3de0c8" stroke-width="1"/>
+  <text x="155" y="93" font-size="10" font-weight="700" fill="#3de0c8" text-anchor="middle" font-family="monospace">R² = 0.94</text>
+</svg>

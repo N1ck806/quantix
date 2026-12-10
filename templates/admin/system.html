@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Система — Админ{% endblock %}
+{% block admin_kicker %}Система{% endblock %}
+{% block admin_title %}Состояние системы{% endblock %}
+{% block admin_subtitle %}Окружение, база данных, хранилище и быстрые служебные действия.{% endblock %}
+{% block admin_actions %}
+<form method="post" action="{{ url_for('admin.system_check') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="btn btn-primary">{{ icon('shield', 16) }} Проверить целостность</button>
+</form>
+<a href="{{ url_for('admin.backups') }}" class="btn btn-ghost">{{ icon('database', 16) }} Бэкапы</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-stats admin-reveal">
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('database', 20) }}</span><span class="admin-stat__hint">{{ cfg.db_meta.journal_mode }}</span></span>
+    <span class="admin-stat__value admin-stat__value--sm">{{ cfg.db_meta.db_size_human }}</span>
+    <span class="admin-stat__label">Размер базы</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('book', 20) }}</span><span class="admin-stat__hint">{{ cfg.uploads.files }} файлов</span></span>
+    <span class="admin-stat__value admin-stat__value--sm">{{ cfg.uploads.human }}</span>
+    <span class="admin-stat__label">Загрузки</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('layers', 20) }}</span><span class="admin-stat__hint">{{ cfg.tables|length }} всего</span></span>
+    <span class="admin-stat__value">{{ cfg.tables_used }}</span>
+    <span class="admin-stat__label">Таблиц с данными</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('activity', 20) }}</span><span class="admin-stat__hint">с {{ cfg.started }}</span></span>
+    <span class="admin-stat__value admin-stat__value--sm">{{ cfg.uptime }}</span>
+    <span class="admin-stat__label">Время работы</span>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Инфраструктура</h2>
+        <p class="admin-card__subtitle">Ключевые параметры окружения</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <dl class="admin-kv">
+        <div><dt>Почта (SMTP)</dt><dd><span class="admin-badge {{ 'admin-badge--on' if cfg.mail_configured else 'admin-badge--off' }}">{{ 'настроена' if cfg.mail_configured else 'не настроена' }}</span></dd></div>
+        <div><dt>Режим</dt><dd>{{ 'debug' if cfg.debug else 'production' }}</dd></div>
+        <div><dt>Путь к базе</dt><dd><code>{{ cfg.db_meta.db_path }}</code></dd></div>
+        <div><dt>SQLite</dt><dd>{{ cfg.db_meta.page_count }} страниц × {{ cfg.db_meta.page_size }} Б</dd></div>
+        <div><dt>Лимит загрузки</dt><dd>{{ cfg.max_upload }}</dd></div>
+        <div><dt>Резервные копии</dt><dd>{{ cfg.backups.count }} файлов · {{ cfg.backups.human }}</dd></div>
+        <div><dt>Python / Flask</dt><dd>{{ cfg.python }} · {{ cfg.flask }}</dd></div>
+        <div><dt>Платформа</dt><dd>{{ cfg.platform }}</dd></div>
+      </dl>
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Быстрые действия</h2>
+        <p class="admin-card__subtitle">Частые административные задачи</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <div class="admin-export-grid">
+        <a href="{{ url_for('admin.users') }}" class="admin-export">{{ icon('users', 16) }} Пользователи</a>
+        <a href="{{ url_for('admin.content') }}" class="admin-export">{{ icon('flag', 16) }} Модерация контента</a>
+        <a href="{{ url_for('admin.audit_log') }}" class="admin-export">{{ icon('activity', 16) }} Журнал действий</a>
+        <a href="{{ url_for('admin.backup') }}" class="admin-export">{{ icon('download', 16) }} Снять копию БД</a>
+        <a href="{{ url_for('admin.export_users') }}" class="admin-export">{{ icon('download', 16) }} Пользователи · CSV</a>
+        <a href="{{ url_for('main.settings') }}" class="admin-export">{{ icon('sliders', 16) }} Настройки платформы</a>
+      </div>
+      <p class="admin-note">Проверка целостности выполняет только чтение (<code>PRAGMA integrity_check</code>) и не меняет данные.</p>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Таблицы базы данных</h2>
+        <p class="admin-card__subtitle">Количество записей по каждой таблице</p>
+      </div>
+      <span class="admin-badge admin-badge--soft">{{ cfg.tables|length }} таблиц</span>
+    </header>
+    <div class="admin-card__body">
+      <div class="admin-table-grid">
+        {% for table in cfg.tables %}
+        <div class="admin-table-row">
+          <span class="admin-table-row__name">{{ table.name }}</span>
+          <span class="admin-table-row__count">{{ table.count }}</span>
+          <span class="admin-table-row__bar"><i style="width: {{ (table.count * 100 / cfg.tables[0].count) if cfg.tables[0].count else 0 }}%"></i></span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

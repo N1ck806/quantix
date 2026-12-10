@@ -1,0 +1,1688 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="lab">
+  <aside class="sidebar lab-sidebar">
+    <div class="labrail__head">
+      <span class="labrail__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>
+      </span>
+      <div>
+        <h2 data-i18n="lab.title">Laboratory</h2>
+        <p class="labrail__sub">вычисления · графики</p>
+      </div>
+    </div>
+    <div class="labrail__meter"><span></span></div>
+    <ul class="nav-tree">
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter active" data-toggle="la" data-i18n="section.linear_algebra">Linear algebra</button>
+          <button class="chap-help" data-help="help-linear" aria-label="About Linear algebra" title="About section"></button>
+        </div>
+        <ul class="nav-sub open" id="la">
+          <li><a href="#matrix" class="nav-link active" data-section="matrix" data-i18n="lab.matrix">Matrices</a></li>
+          <li><a href="#matrix-ops" class="nav-link" data-section="matrix-ops" data-i18n="tool.matrix_ops">Matrix arithmetic</a></li>
+          <li><a href="#matrix-system" class="nav-link" data-section="matrix-system" data-i18n="tool.matrix_system">Linear systems</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter" data-toggle="ca" data-i18n="section.calculus">Calculus</button>
+          <button class="chap-help" data-help="help-calculus" aria-label="About Calculus" title="About section"></button>
+        </div>
+        <ul class="nav-sub" id="ca">
+          <li><a href="#calc-deriv" class="nav-link" data-section="calc-deriv" data-i18n="tool.deriv">Derivative</a></li>
+          <li><a href="#calc-integral" class="nav-link" data-section="calc-integral" data-i18n="tool.integral">Integral</a></li>
+          <li><a href="#calc-limit" class="nav-link" data-section="calc-limit" data-i18n="tool.limit">Limits</a></li>
+          <li><a href="#func-graph" class="nav-link" data-section="func-graph" data-i18n="tool.functions">Functions &amp; Graphs</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter" data-toggle="ra" data-i18n="section.regression">Regression</button>
+          <button class="chap-help" data-help="help-regression" aria-label="About Regression" title="About section"></button>
+        </div>
+        <ul class="nav-sub" id="ra">
+          <li><a href="#reg" class="nav-link" data-section="reg" data-i18n="tool.regression">Linear regression</a></li>
+          <li><a href="#reg-poly" class="nav-link" data-section="reg-poly" data-i18n="tool.regression_poly">Polynomial regression</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter" data-toggle="ge" data-i18n="section.geometry">Geometry</button>
+          <button class="chap-help" data-help="help-geometry" aria-label="About Geometry" title="About section"></button>
+        </div>
+        <ul class="nav-sub" id="ge">
+          <li><a href="#vec-ops" class="nav-link" data-section="vec-ops" data-i18n="tool.vector_ops">Vector operations</a></li>
+          <li><a href="#vec-geo" class="nav-link" data-section="vec-geo" data-i18n="tool.vector_geo">Analytic geometry</a></li>
+          <li><a href="#planimetry" class="nav-link" data-section="planimetry" data-i18n="tool.planimetry">Plane geometry</a></li>
+          <li><a href="#stereometry" class="nav-link" data-section="stereometry" data-i18n="tool.stereometry">Solid geometry</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter" data-toggle="pr" data-i18n="section.probability">Probability &amp; Stats</button>
+          <button class="chap-help" data-help="help-probability" aria-label="About Probability" title="About section"></button>
+        </div>
+        <ul class="nav-sub" id="pr">
+          <li><a href="#prob-comb" class="nav-link" data-section="prob-comb" data-i18n="tool.combinatorics">Combinatorics</a></li>
+          <li><a href="#prob-binomial" class="nav-link" data-section="prob-binomial" data-i18n="tool.binomial">Binomial distribution</a></li>
+          <li><a href="#prob-normal" class="nav-link" data-section="prob-normal" data-i18n="tool.normal">Normal distribution</a></li>
+          <li><a href="#prob-stats" class="nav-link" data-section="prob-stats" data-i18n="tool.descriptive_stats">Descriptive statistics</a></li>
+          <li><a href="#prob-bayes" class="nav-link" data-section="prob-bayes" data-i18n="tool.bayes">Bayes' formula</a></li>
+          <li><a href="#prob-sim" class="nav-link" data-section="prob-sim" data-i18n="tool.simulation">Simulation</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="chapter-row">
+          <button class="nav-chapter" data-toggle="nm" data-i18n="section.numerical">Numerical methods</button>
+          <button class="chap-help" data-help="help-numerical" aria-label="About Numerical methods" title="About section"></button>
+        </div>
+        <ul class="nav-sub" id="nm">
+          <li><a href="#num-bisection" class="nav-link" data-section="num-bisection" data-i18n="tool.bisection">Bisection method</a></li>
+          <li><a href="#num-newton" class="nav-link" data-section="num-newton" data-i18n="tool.newton">Newton's method</a></li>
+          <li><a href="#num-integrate" class="nav-link" data-section="num-integrate" data-i18n="tool.numerical_integrate">Numerical integration</a></li>
+          <li><a href="#num-diff" class="nav-link" data-section="num-diff" data-i18n="tool.numerical_diff">Numerical derivative</a></li>
+          <li><a href="#num-interp" class="nav-link" data-section="num-interp" data-i18n="tool.interpolation">Interpolation</a></li>
+       <li><a href="#num-ode" class="nav-link" data-section="num-ode" data-i18n="tool.ode">Differential equations</a></li>
+         </ul>
+       </li>
+       <li class="nav-group">
+         <div class="chapter-row">
+           <button class="nav-chapter" data-toggle="sy" data-i18n="section.symbolic">Symbolic</button>
+         </div>
+         <ul class="nav-sub" id="sy">
+           <li><a href="#symbolic" class="nav-link" data-section="symbolic" data-i18n="tool.symbolic">Symbolic matrices</a></li>
+         </ul>
+       </li>
+       <li class="nav-group">
+         <div class="chapter-row">
+           <button class="nav-chapter" data-toggle="ad" data-i18n="section.advanced">Advanced</button>
+         </div>
+         <ul class="nav-sub" id="ad">
+           <li><a href="#complex" class="nav-link" data-section="complex" data-i18n="tool.complex">Complex numbers</a></li>
+           <li><a href="#number-theory" class="nav-link" data-section="number-theory" data-i18n="tool.number_theory">Number theory</a></li>
+           <li><a href="#polynomial" class="nav-link" data-section="polynomial" data-i18n="tool.polynomial">Polynomials</a></li>
+         </ul>
+       </li>
+     </ul>
+    <div class="labrail__foot">
+      <div class="labrail__status"><i aria-hidden="true"></i> ядро доступно</div>
+      <a class="labrail__pdf" href="{{ url_for('main.pdf_report') }}" download>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        PDF-обзор
+      </a>
+    </div>
+  </aside>
+
+  <section class="workspace">
+
+    <div class="lab-intel" id="labIntel">
+      <section class="lab-intel__panel lab-intel__panel--wide">
+        <header class="lab-intel__head">
+          <span class="lab-intel__eyebrow">покрытие разделов</span>
+          <h2>Инструменты по направлениям</h2>
+        </header>
+        <div class="lab-intel__bars" id="labIntelBars"></div>
+      </section>
+      <section class="lab-intel__panel lab-intel__panel--donut">
+        <header class="lab-intel__head">
+          <span class="lab-intel__eyebrow">ядро</span>
+          <h2>Контур вычислений</h2>
+        </header>
+        <div class="lab-intel__donut">
+          <svg viewBox="0 0 120 120" id="labIntelDonut" aria-hidden="true">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="var(--border)" stroke-width="10"/>
+            <circle id="labDonutArc" cx="60" cy="60" r="48" fill="none" stroke="url(#labDonutGrad)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="0 302" transform="rotate(-90 60 60)"/>
+            <defs>
+              <linearGradient id="labDonutGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="var(--accent-2)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="lab-intel__donut-label"><strong id="labToolCount">0</strong><span>инструментов</span></div>
+        </div>
+        <p class="lab-intel__note">точные дроби · шаги · графики</p>
+      </section>
+      <section class="lab-intel__panel lab-intel__panel--stats">
+        <header class="lab-intel__head">
+          <span class="lab-intel__eyebrow">состояние</span>
+          <h2>Лаборатория онлайн</h2>
+        </header>
+        <ul class="lab-intel__stats">
+          <li><span>Разделов</span><strong id="labChapterCount">0</strong></li>
+          <li><span>Графиков</span><strong>6</strong></li>
+          <li><span>Формат</span><strong>exact</strong></li>
+        </ul>
+        <div class="lab-intel__pulse"><i aria-hidden="true"></i> сервер вычислений доступен</div>
+      </section>
+    </div>
+
+    <!-- ============ MATRICES ============ -->
+    <div id="matrix" class="lab-tool active">
+      <section class="page-head bg-decor bg-decor--glow reveal-fade reveal-delay-1">
+        <div class="page-head__inner">
+          <nav class="crumbs" aria-label="Breadcrumbs">
+            <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Home</a>
+            <span class="crumbs__sep" aria-hidden="true">/</span>
+            <a href="{{ url_for('library.section', slug='linear-algebra') }}" data-i18n="nav.library">Library</a>
+            <span class="crumbs__sep" aria-hidden="true">/</span>
+            <span class="crumbs__current" data-i18n="matrix.calculator">Matrix calculator</span>
+          </nav>
+          <h1 data-i18n="matrix.calculator">Matrix Calculator</h1>
+          <p class="page-head__sub" data-i18n="matrix.subtitle">
+            Determinant, rank, inverse, transpose, trace, linear system.
+            Step-by-step solution. Fractions stay fractions.
+          </p>
+          <div class="page-head__chips">
+            <span class="chip-formula"><span class="dot"></span><span data-i18n="matrix.det.short">det A</span></span>
+            <span class="chip-formula chip-formula--cool"><span class="dot"></span><span data-i18n="matrix.rank.short">rank A</span></span>
+            <span class="chip-formula chip-formula--violet"><span class="dot"></span><span data-i18n="matrix.inv.short">A⁻¹</span></span>
+            <span class="chip-formula chip-formula--warm"><span class="dot"></span><span data-i18n="matrix.transpose.short">Aᵀ</span></span>
+            <span class="chip-formula"><span class="dot"></span><span data-i18n="matrix.trace.short">tr A</span></span>
+            <span class="chip-formula chip-formula--cool"><span class="dot"></span><span data-i18n="matrix.solve.short">Ax = b</span></span>
+          </div>
+          <div class="tool-status"><span class="chip-chip" id="matrix-chip"></span></div>
+        </div>
+      </section>
+
+      <section class="calc-layout reveal-slide-up reveal-delay-2">
+        <form class="calc-input" id="matrix-form" novalidate>
+          <div class="calc-card">
+            <div class="calc-card__head"><span class="calc-card__num">1</span><h2 data-i18n="matrix.size">Matrix size</h2></div>
+            <div class="calc-dims">
+              <div class="field field--inline">
+                <span class="field__label" data-i18n="matrix.rows">Rows</span>
+                <div class="dims-control">
+                  <button type="button" class="dims-btn" data-step="rows" data-dir="-1" aria-label="Decrease rows">−</button>
+                  <input type="number" id="m-rows" name="rows" class="dims-value" value="2" min="1" max="20" step="1" inputmode="numeric">
+                  <button type="button" class="dims-btn" data-step="rows" data-dir="1" aria-label="Increase rows">+</button>
+                </div>
+              </div>
+              <span class="calc-dims__x" aria-hidden="true">×</span>
+              <div class="field field--inline">
+                <span class="field__label" data-i18n="matrix.cols">Cols</span>
+                <div class="dims-control">
+                  <button type="button" class="dims-btn" data-step="cols" data-dir="-1" aria-label="Decrease cols">−</button>
+                  <input type="number" id="m-cols" name="cols" class="dims-value" value="2" min="1" max="20" step="1" inputmode="numeric">
+                  <button type="button" class="dims-btn" data-step="cols" data-dir="1" aria-label="Increase cols">+</button>
+                </div>
+              </div>
+            </div>
+            <p class="calc-hint calc-hint--below" data-i18n="matrix.size.hint">Matrices up to 20×20.</p>
+          </div>
+
+          <div class="calc-card calc-card--matrix">
+            <div class="calc-card__head"><span class="calc-card__num">A</span><h2 data-i18n="matrix.matrix_a">Matrix A</h2></div>
+            <p class="calc-hint" data-i18n="matrix.hint">Integers, decimals, fractions like <code>1/2</code>, expressions like <code>sqrt(2)</code>. Empty cell = 0.</p>
+            <div class="matrix-toolbar" role="toolbar" aria-label="Matrix A actions">
+              <button type="button" class="matrix-tool" data-action="zeros" data-target="a"><span class="matrix-tool__icon">○</span><span data-i18n="matrix.action.zeros">Zeros</span></button>
+              <button type="button" class="matrix-tool" data-action="identity" data-target="a"><span class="matrix-tool__icon">◉</span><span data-i18n="matrix.action.identity">Identity</span></button>
+              <button type="button" class="matrix-tool" data-action="random" data-target="a"><span class="matrix-tool__icon">⚄</span><span data-i18n="matrix.action.random">Random</span></button>
+              <button type="button" class="matrix-tool" data-action="transpose" data-target="a"><span class="matrix-tool__icon">⇄</span><span data-i18n="matrix.action.transpose">Transpose</span></button>
+              <button type="button" class="matrix-tool" data-action="square" data-target="a"><span class="matrix-tool__icon">□</span><span data-i18n="matrix.action.square">Square</span></button>
+              <button type="button" class="matrix-tool" data-action="copy" data-target="a"><span class="matrix-tool__icon">⧉</span><span data-i18n="matrix.action.copy">Copy</span></button>
+              <button type="button" class="matrix-tool" data-action="paste" data-target="a"><span class="matrix-tool__icon">↧</span><span data-i18n="matrix.action.paste">Paste</span></button>
+              <button type="button" class="matrix-tool matrix-tool--expand" data-action="expand" data-target="a" aria-pressed="false"><span class="matrix-tool__icon">⤢</span><span data-i18n="matrix.action.expand">Expand</span></button>
+            </div>
+            <div class="matrix-input" id="matrixInput" data-rows="2" data-cols="2">
+              <span class="matrix-input__bracket matrix-input__bracket--left" aria-hidden="true"></span>
+              <div class="matrix-input__scroll"><div class="matrix-input__grid" id="m-grid"></div></div>
+              <span class="matrix-input__bracket matrix-input__bracket--right" aria-hidden="true"></span>
+            </div>
+            <div class="matrix-keypad" id="matrixKeypad" role="toolbar" aria-label="Quick input">
+              <div class="matrix-keypad__row">
+                <button type="button" class="keypad-key" data-insert="7">7</button>
+                <button type="button" class="keypad-key" data-insert="8">8</button>
+                <button type="button" class="keypad-key" data-insert="9">9</button>
+                <button type="button" class="keypad-key keypad-key--wide" data-insert="/">/</button>
+                <button type="button" class="keypad-key keypad-key--accent" data-insert="sqrt(">√</button>
+              </div>
+              <div class="matrix-keypad__row">
+                <button type="button" class="keypad-key" data-insert="4">4</button>
+                <button type="button" class="keypad-key" data-insert="5">5</button>
+                <button type="button" class="keypad-key" data-insert="6">6</button>
+                <button type="button" class="keypad-key keypad-key--wide" data-insert="*">·</button>
+                <button type="button" class="keypad-key keypad-key--accent" data-insert="pi">π</button>
+              </div>
+              <div class="matrix-keypad__row">
+                <button type="button" class="keypad-key" data-insert="1">1</button>
+                <button type="button" class="keypad-key" data-insert="2">2</button>
+                <button type="button" class="keypad-key" data-insert="3">3</button>
+                <button type="button" class="keypad-key keypad-key--wide" data-insert="-">−</button>
+                <button type="button" class="keypad-key keypad-key--action" data-keypad="clear">⌫</button>
+              </div>
+              <div class="matrix-keypad__row">
+                <button type="button" class="keypad-key keypad-key--wide" data-insert="0">0</button>
+                <button type="button" class="keypad-key keypad-key--wide" data-insert=".">.</button>
+                <button type="button" class="keypad-key keypad-key--action" data-keypad="reset">AC</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-card">
+            <div class="calc-card__head"><span class="calc-card__num">b</span><h2 data-i18n="matrix.b_vector">Vector b</h2></div>
+            <p class="calc-hint" data-i18n="matrix.b_hint">Used by “Solve Ax = b”. Separate the components with spaces or commas.</p>
+            <input id="m-bvec" class="lab-input" type="text" value="5 11" autocomplete="off" spellcheck="false" placeholder="5 11">
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="m-power" data-i18n="matrix.power">Power</label>
+                <input id="m-power" type="number" value="2" min="-12" max="12" step="1">
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-card">
+            <div class="calc-card__head"><span class="calc-card__num">3</span><h2 data-i18n="matrix.operation">Operation</h2></div>
+            <p class="calc-hint" data-i18n="matrix.operation.hint">Click a tile to select.</p>
+            <div class="op-tiles">
+              <div class="op-tile op-tile--cyan">
+                <input type="radio" name="op" value="det" id="op-det" class="op-tile__input" checked>
+                <label class="op-tile__label" for="op-det">
+                  <span class="op-tile__icon">det</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="tool.det">Determinant</span><span class="op-tile__formula" data-i18n="matrix.det.short">det A</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--cool">
+                <input type="radio" name="op" value="rank" id="op-rank" class="op-tile__input">
+                <label class="op-tile__label" for="op-rank">
+                  <span class="op-tile__icon">rank</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.rank">Rank</span><span class="op-tile__formula" data-i18n="matrix.rank.short">rank A</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--violet">
+                <input type="radio" name="op" value="inv" id="op-inv" class="op-tile__input">
+                <label class="op-tile__label" for="op-inv">
+                  <span class="op-tile__icon">A⁻¹</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.inv">Inverse</span><span class="op-tile__formula" data-i18n="matrix.inv.short">A⁻¹</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--warm">
+                <input type="radio" name="op" value="transpose" id="op-transpose" class="op-tile__input">
+                <label class="op-tile__label" for="op-transpose">
+                  <span class="op-tile__icon">Aᵀ</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.transpose">Transpose</span><span class="op-tile__formula" data-i18n="matrix.transpose.short">Aᵀ</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--rose">
+                <input type="radio" name="op" value="trace" id="op-trace" class="op-tile__input">
+                <label class="op-tile__label" for="op-trace">
+                  <span class="op-tile__icon">tr</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.trace">Trace</span><span class="op-tile__formula" data-i18n="matrix.trace.short">tr A</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--cool">
+                <input type="radio" name="op" value="solve" id="op-solve" class="op-tile__input">
+                <label class="op-tile__label" for="op-solve">
+                  <span class="op-tile__icon">Ax=b</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.solve">Solve Ax=b</span><span class="op-tile__formula" data-i18n="matrix.solve.short">Ax = b</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--cool">
+                <input type="radio" name="op" value="eigen" id="op-eigen" class="op-tile__input">
+                <label class="op-tile__label" for="op-eigen">
+                  <span class="op-tile__icon">λ</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.eigen">Eigenvalues</span><span class="op-tile__formula" data-i18n="matrix.eigen.short">λ(A)</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--warm">
+                <input type="radio" name="op" value="charpoly" id="op-charpoly" class="op-tile__input">
+                <label class="op-tile__label" for="op-charpoly">
+                  <span class="op-tile__icon">p(λ)</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.charpoly">Char. poly.</span><span class="op-tile__formula" data-i18n="matrix.charpoly.short">det(λI−A)</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--rose">
+                <input type="radio" name="op" value="adjugate" id="op-adjugate" class="op-tile__input">
+                <label class="op-tile__label" for="op-adjugate">
+                  <span class="op-tile__icon">adj</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.adjugate">Adjugate</span><span class="op-tile__formula" data-i18n="matrix.adjugate.short">adj A</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--cool">
+                <input type="radio" name="op" value="lu" id="op-lu" class="op-tile__input">
+                <label class="op-tile__label" for="op-lu">
+                  <span class="op-tile__icon">LU</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.lu">LU decomp.</span><span class="op-tile__formula" data-i18n="matrix.lu.short">PA=LU</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--violet">
+                <input type="radio" name="op" value="condition" id="op-condition" class="op-tile__input">
+                <label class="op-tile__label" for="op-condition">
+                  <span class="op-tile__icon">κ</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.condition">Condition</span><span class="op-tile__formula" data-i18n="matrix.condition.short">κ(A)</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--warm">
+                <input type="radio" name="op" value="nullity" id="op-nullity" class="op-tile__input">
+                <label class="op-tile__label" for="op-nullity">
+                  <span class="op-tile__icon">η</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.nullity">Nullity</span><span class="op-tile__formula" data-i18n="matrix.nullity.short">η(A)</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--rose">
+                <input type="radio" name="op" value="properties" id="op-properties" class="op-tile__input">
+                <label class="op-tile__label" for="op-properties">
+                  <span class="op-tile__icon">⚙</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.properties">Properties</span><span class="op-tile__formula" data-i18n="matrix.properties.short">symm./orth.</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--violet">
+                <input type="radio" name="op" value="power" id="op-power" class="op-tile__input">
+                <label class="op-tile__label" for="op-power">
+                  <span class="op-tile__icon">Aⁿ</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.power">Power</span><span class="op-tile__formula" data-i18n="matrix.power.short">Aⁿ</span></span>
+                </label>
+              </div>
+              <div class="op-tile op-tile--cyan">
+                <input type="radio" name="op" value="norm" id="op-norm" class="op-tile__input">
+                <label class="op-tile__label" for="op-norm">
+                  <span class="op-tile__icon">‖A‖</span>
+                  <span class="op-tile__body"><span class="op-tile__name" data-i18n="matrix.op.norm">Norm</span><span class="op-tile__formula" data-i18n="matrix.norm.short">‖A‖</span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-actions">
+            <button type="submit" class="btn-primary btn-lg" id="calcSubmit"><span data-i18n="common.calculate">Calculate</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="reset" class="btn-ghost" id="calcReset" data-i18n="matrix.btn.clear">Clear</button>
+          </div>
+        </form>
+
+        <aside class="calc-output reveal-zoom reveal-delay-3" id="calcOutput">
+          <div class="calc-empty" id="calcEmpty">
+            <div class="empty-state">
+              <div class="empty-state__icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 3v18" stroke="currentColor" stroke-width="1.6"/></svg></div>
+              <h3 class="empty-state__title" data-i18n="matrix.result.empty_title">Result appears here</h3>
+              <p class="empty-state__text" data-i18n="matrix.result.empty_text">Enter matrix, choose operation, click «Calculate». Each step will have a formula and explanation.</p>
+            </div>
+          </div>
+          <div class="calc-loading" id="calcLoading" hidden>
+            <div class="skeleton skeleton--title"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line-short"></div>
+            <div class="skeleton skeleton--card" style="margin-top:24px;"></div>
+          </div>
+          <div class="calc-result" id="calcResult" hidden></div>
+          <div class="calc-export" id="calcExport" hidden>
+            <button type="button" class="btn-ghost btn-sm" data-copy="latex" data-i18n="matrix.btn.latex">LaTeX</button>
+            <button type="button" class="btn-ghost btn-sm" data-copy="json" data-i18n="matrix.btn.json">JSON</button>
+            <button type="button" class="btn-ghost btn-sm" data-copy="text" data-i18n="matrix.btn.text">Text</button>
+          </div>
+          <div class="tutorial" id="calcTutorial" hidden></div>
+        </aside>
+      </section>
+    </div>
+
+    <!-- ============ MATRIX ARITHMETIC ============ -->
+    <div id="matrix-ops" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.matrix_ops">Matrix arithmetic</h1>
+              <p class="tool-head__sub" data-i18n="tool.matrix_ops.sub">Add, subtract, multiply matrices or multiply by a scalar.</p>
+            </div>
+            <div class="chip-chip" id="mo-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="mo-form">
+            <div class="tool-field">
+              <label for="mo-op" data-i18n="label.operation">Operation</label>
+              <select id="mo-op">
+                <option value="add" data-i18n="matrix.op.add">A + B</option>
+                <option value="sub" data-i18n="matrix.op.sub">A − B</option>
+                <option value="mul" data-i18n="matrix.op.mul">A · B</option>
+                <option value="scalar" data-i18n="matrix.op.scalar">k · A</option>
+              </select>
+            </div>
+            <div class="tool-field">
+              <label for="mo-a" data-i18n="label.matrix_a">Matrix A</label>
+              <textarea id="mo-a" rows="4" spellcheck="false">1 2
+3 4</textarea>
+              <small data-i18n="matrix.rows_hint">One row per line, values separated by spaces.</small>
+            </div>
+            <div class="tool-field" id="mo-b-field">
+              <label for="mo-b" data-i18n="label.matrix_b">Matrix B</label>
+              <textarea id="mo-b" rows="4" spellcheck="false">4 3
+2 1</textarea>
+            </div>
+            <div class="tool-field" id="mo-scalar-field" hidden>
+              <label for="mo-scalar" data-i18n="label.scalar">Scalar k</label>
+              <input id="mo-scalar" type="text" value="2" autocomplete="off">
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button>
+            </div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="mo-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="mo-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="tutorial" id="mo-tutorial" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LINEAR SYSTEMS ============ -->
+    <div id="matrix-system" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.matrix_system">Linear systems</h1>
+              <p class="tool-head__sub" data-i18n="tool.matrix_system.sub">Solve Ax = b, inspect the rank and follow the Gaussian elimination steps.</p>
+            </div>
+            <div class="chip-chip" id="ms-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="ms-form">
+            <div class="tool-field">
+              <label for="ms-a" data-i18n="label.matrix_a">Matrix A</label>
+              <textarea id="ms-a" rows="4" spellcheck="false">2 1
+1 -1</textarea>
+              <small data-i18n="matrix.rows_hint">One row per line, values separated by spaces.</small>
+            </div>
+            <div class="tool-field">
+              <label for="ms-b" data-i18n="label.vector_b">Vector b</label>
+              <input id="ms-b" type="text" value="5 1" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button>
+            </div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="ms-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="ms-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="tutorial" id="ms-tutorial" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DERIVATIVE ============ -->
+    <div id="calc-deriv" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.deriv">Derivative</h1>
+              <p class="tool-head__sub" data-i18n="tool.deriv.sub">Symbolic derivative and an optional value at a point.</p>
+            </div>
+            <div class="chip-chip" id="deriv-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="c-form">
+            <div class="tool-field">
+              <label for="c-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="c-expr" type="text" value="x**2" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="tool-field">
+              <label for="c-point" data-i18n="label.point">Point (optional)</label>
+              <input id="c-point" type="text" placeholder="e.g. 3" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="c-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="c-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ INTEGRAL ============ -->
+    <div id="calc-integral" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.integral">Integral</h1>
+              <p class="tool-head__sub" data-i18n="tool.integral.sub">Indefinite integral or a definite integral when both bounds are filled in.</p>
+            </div>
+            <div class="chip-chip" id="integral-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="i-form">
+            <div class="tool-field">
+              <label for="i-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="i-expr" type="text" value="x" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="i-a" data-i18n="label.from">From</label>
+                <input id="i-a" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="i-b" data-i18n="label.to">To</label>
+                <input id="i-b" type="text" value="2" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="i-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="i-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LIMITS ============ -->
+    <div id="calc-limit" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.limit">Limits</h1>
+              <p class="tool-head__sub" data-i18n="tool.limit.sub">Point limits, one-sided limits and limits at infinity. Use oo for infinity.</p>
+            </div>
+            <div class="chip-chip" id="lim-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="lim-form">
+            <div class="tool-field">
+              <label for="lim-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="lim-expr" type="text" value="sin(x)/x" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="lim-point" data-i18n="label.limit_point">Point (or oo)</label>
+                <input id="lim-point" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="lim-direction" data-i18n="label.direction">Direction</label>
+                <select id="lim-direction">
+                  <option value="both" data-i18n="limit.both">Both sides</option>
+                  <option value="+" data-i18n="limit.right">From the right</option>
+                  <option value="-" data-i18n="limit.left">From the left</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="lim-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="lim-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ FUNCTIONS & GRAPHS ============ -->
+    <div id="func-graph" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.functions">Functions &amp; Graphs</h1>
+              <p class="tool-head__sub" data-i18n="tool.functions.sub">Plot a function and inspect zeros, extrema, monotonicity and asymptotes.</p>
+            </div>
+            <div class="chip-chip" id="func-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="f-form">
+            <div class="tool-field">
+              <label for="f-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="f-expr" type="text" value="x**2 - 4" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="f-xmin" data-i18n="label.x_min">x min</label>
+                <input id="f-xmin" type="text" value="-5" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="f-xmax" data-i18n="label.x_max">x max</label>
+                <input id="f-xmax" type="text" value="5" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="f-points" data-i18n="label.points_count">Number of points</label>
+              <input id="f-points" type="number" value="400" min="50" max="2000" step="50">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="f-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="f-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="graph-area">
+              <div class="graph-plot"><svg class="graph-svg" id="func-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+              <div class="graph-info" id="func-info"><span class="graph-info-empty" data-i18n="graph.empty">Plot a function to see its shape and key points.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LINEAR REGRESSION ============ -->
+    <div id="reg" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.regression">Linear regression</h1>
+              <p class="tool-head__sub" data-i18n="tool.regression.sub">Fit y = kx + b and inspect R², MSE and residuals.</p>
+            </div>
+            <div class="chip-chip" id="reg-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="r-form">
+            <div class="tool-field">
+              <label for="r-x" data-i18n="label.x_values">X values</label>
+              <input id="r-x" type="text" value="1 2 3 4 5" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="r-y" data-i18n="label.y_values">Y values</label>
+              <input id="r-y" type="text" value="2 4 5 4 7" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="r-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="r-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="result-card result-card--chart">
+              <div class="result-head"><span class="result-badge">Точки и линия тренда</span></div>
+              <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="reg-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ POLYNOMIAL REGRESSION ============ -->
+    <div id="reg-poly" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.regression_poly">Polynomial regression</h1>
+              <p class="tool-head__sub" data-i18n="tool.regression_poly.sub">Fit a polynomial of a chosen degree and compare the quality metrics.</p>
+            </div>
+            <div class="chip-chip" id="rp-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="rp-form">
+            <div class="tool-field">
+              <label for="rp-x" data-i18n="label.x_values">X values</label>
+              <input id="rp-x" type="text" value="1 2 3 4 5" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="rp-y" data-i18n="label.y_values">Y values</label>
+              <input id="rp-y" type="text" value="1 4 9 16 25" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="rp-degree" data-i18n="label.degree">Degree</label>
+              <input id="rp-degree" type="number" value="2" min="1" max="12" step="1">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="rp-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="rp-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="result-card result-card--chart">
+              <div class="result-head"><span class="result-badge">Кривая регрессии</span></div>
+              <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="rp-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VECTOR OPERATIONS ============ -->
+    <div id="vec-ops" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.vector_ops">Vector operations</h1>
+              <p class="tool-head__sub" data-i18n="tool.vector_ops.sub">Lengths, sums, dot and cross products, angle and projection.</p>
+            </div>
+            <div class="chip-chip" id="vec-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="vec-form">
+            <div class="tool-field">
+              <label for="vec-u" data-i18n="label.vector_u">Vector u</label>
+              <input id="vec-u" type="text" value="1 2 3" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="vec-v" data-i18n="label.vector_v">Vector v</label>
+              <input id="vec-v" type="text" value="4 5 6" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="vec-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="vec-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="graph-area">
+              <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="vec-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ANALYTIC GEOMETRY ============ -->
+    <div id="vec-geo" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.vector_geo">Analytic geometry</h1>
+              <p class="tool-head__sub" data-i18n="tool.vector_geo.sub">Distances, midpoint, triangle area and the line through two points in 3D.</p>
+            </div>
+            <div class="chip-chip" id="geo-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="geo-form">
+            <div class="tool-field">
+              <label for="geo-p" data-i18n="label.point_p">Point P (x,y,z)</label>
+              <input id="geo-p" type="text" value="1 2 3" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="geo-a" data-i18n="label.point_a">Point A (x,y,z)</label>
+              <input id="geo-a" type="text" value="0 0 0" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="geo-b" data-i18n="label.point_b">Point B (x,y,z)</label>
+              <input id="geo-b" type="text" value="3 4 0" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="geo-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="geo-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PLANIMETRY ============ -->
+    <div id="planimetry" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.planimetry">Plane geometry</h1>
+              <p class="tool-head__sub" data-i18n="tool.planimetry.sub">Triangle, circle and rectangle: area, perimeter, angles and radii.</p>
+            </div>
+            <div class="chip-chip" id="pl-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="pl-form">
+            <div class="tool-field">
+              <label for="pl-shape" data-i18n="label.shape">Shape</label>
+              <select id="pl-shape">
+                <option value="triangle" data-i18n="shape.triangle">Triangle</option>
+                <option value="circle" data-i18n="shape.circle">Circle</option>
+                <option value="rectangle" data-i18n="shape.rectangle">Rectangle</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="tool-field" id="pl-a-field">
+                <label for="pl-a" id="pl-a-label" data-i18n="label.side_a">Side a</label>
+                <input id="pl-a" type="text" value="3" autocomplete="off">
+              </div>
+              <div class="tool-field" id="pl-b-field">
+                <label for="pl-b" id="pl-b-label" data-i18n="label.side_b">Side b</label>
+                <input id="pl-b" type="text" value="4" autocomplete="off">
+              </div>
+              <div class="tool-field" id="pl-c-field">
+                <label for="pl-c" id="pl-c-label" data-i18n="label.side_c">Side c</label>
+                <input id="pl-c" type="text" value="5" autocomplete="off">
+              </div>
+            </div>
+            <p class="tool-hint" id="pl-hint" data-i18n="planimetry.hint">For a triangle enter three sides; for a circle enter the radius; for a rectangle enter width and height.</p>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="pl-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="pl-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STEREOMETRY ============ -->
+    <div id="stereometry" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.stereometry">Solid geometry</h1>
+              <p class="tool-head__sub" data-i18n="tool.stereometry.sub">Sphere, cylinder, cone and rectangular box: volume and surface area.</p>
+            </div>
+            <div class="chip-chip" id="st-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="st-form">
+            <div class="tool-field">
+              <label for="st-shape" data-i18n="label.shape">Shape</label>
+              <select id="st-shape">
+                <option value="sphere" data-i18n="shape.sphere">Sphere</option>
+                <option value="cylinder" data-i18n="shape.cylinder">Cylinder</option>
+                <option value="cone" data-i18n="shape.cone">Cone</option>
+                <option value="box" data-i18n="shape.box">Rectangular box</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="tool-field" id="st-a-field">
+                <label for="st-a" id="st-a-label" data-i18n="label.radius">Radius</label>
+                <input id="st-a" type="text" value="2" autocomplete="off">
+              </div>
+              <div class="tool-field" id="st-b-field">
+                <label for="st-b" id="st-b-label" data-i18n="label.height">Height</label>
+                <input id="st-b" type="text" value="3" autocomplete="off">
+              </div>
+              <div class="tool-field" id="st-c-field">
+                <label for="st-c" id="st-c-label" data-i18n="label.depth">Depth</label>
+                <input id="st-c" type="text" value="4" autocomplete="off">
+              </div>
+            </div>
+            <p class="tool-hint" data-i18n="stereometry.hint">Sphere needs a radius; cylinder and cone need a radius and height; a box needs three dimensions.</p>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="st-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="st-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ COMBINATORICS ============ -->
+    <div id="prob-comb" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.combinatorics">Combinatorics</h1>
+              <p class="tool-head__sub" data-i18n="tool.combinatorics.sub">Factorial, permutations, arrangements and combinations for n and k.</p>
+            </div>
+            <div class="chip-chip" id="comb-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="comb-form">
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="comb-n" data-i18n="label.n">n</label>
+                <input id="comb-n" type="number" value="5" min="0" max="170">
+              </div>
+              <div class="tool-field">
+                <label for="comb-k" data-i18n="label.k">k</label>
+                <input id="comb-k" type="number" value="3" min="0" max="170">
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="comb-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="comb-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BINOMIAL ============ -->
+    <div id="prob-binomial" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.binomial">Binomial distribution</h1>
+              <p class="tool-head__sub" data-i18n="tool.binomial.sub">PMF, CDF, coefficient, mean and variance for n trials with success probability p.</p>
+            </div>
+            <div class="chip-chip" id="binom-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="binom-form">
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="binom-n" data-i18n="label.trials">n (trials)</label>
+                <input id="binom-n" type="number" value="10" min="0" max="1000">
+              </div>
+              <div class="tool-field">
+                <label for="binom-k" data-i18n="label.successes">k (successes)</label>
+                <input id="binom-k" type="number" value="5" min="0" max="1000">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="binom-p" data-i18n="label.p">p (probability)</label>
+              <input id="binom-p" type="text" value="0.5" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="binom-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="binom-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="result-card result-card--chart">
+              <div class="result-head"><span class="result-badge">Распределение P(X = k)</span></div>
+              <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="binom-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ NORMAL ============ -->
+    <div id="prob-normal" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.normal">Normal distribution</h1>
+              <p class="tool-head__sub" data-i18n="tool.normal.sub">Density and cumulative probability at a point for N(μ, σ²).</p>
+            </div>
+            <div class="chip-chip" id="norm-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="norm-form">
+            <div class="tool-field">
+              <label for="norm-x" data-i18n="label.x">x</label>
+              <input id="norm-x" type="text" value="0" autocomplete="off">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="norm-mu" data-i18n="label.mu">μ (mean)</label>
+                <input id="norm-mu" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="norm-sigma" data-i18n="label.sigma">σ (std dev)</label>
+                <input id="norm-sigma" type="text" value="1" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="norm-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="norm-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="result-card result-card--chart">
+              <div class="result-head"><span class="result-badge">Плотность N(μ, σ²)</span></div>
+              <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="norm-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DESCRIPTIVE STATISTICS ============ -->
+    <div id="prob-stats" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.descriptive_stats">Descriptive statistics</h1>
+              <p class="tool-head__sub" data-i18n="tool.descriptive_stats.sub">Mean, median, mode, quartiles, variance, standard deviation and range.</p>
+            </div>
+            <div class="chip-chip" id="stats-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="stats-form">
+            <div class="tool-field">
+              <label for="stats-data" data-i18n="label.data">Data values</label>
+              <input id="stats-data" type="text" value="1 2 3 4 5 6 7 8 9 10" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="stats-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="stats-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BAYES ============ -->
+    <div id="prob-bayes" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.bayes">Bayes' formula</h1>
+              <p class="tool-head__sub" data-i18n="tool.bayes.sub">Posterior probability from a prior, sensitivity and specificity.</p>
+            </div>
+            <div class="chip-chip" id="bayes-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="bayes-form">
+            <div class="tool-field">
+              <label for="bayes-prior" data-i18n="label.prior">Prior P(A)</label>
+              <input id="bayes-prior" type="text" value="0.01" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="bayes-sens" data-i18n="label.sensitivity">Sensitivity P(B|A)</label>
+              <input id="bayes-sens" type="text" value="0.99" autocomplete="off">
+            </div>
+            <div class="tool-field">
+              <label for="bayes-spec" data-i18n="label.specificity">Specificity P(¬B|¬A)</label>
+              <input id="bayes-spec" type="text" value="0.95" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="bayes-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="bayes-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SIMULATION ============ -->
+    <div id="prob-sim" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.simulation">Simulation</h1>
+              <p class="tool-head__sub" data-i18n="tool.simulation.sub">Compare empirical frequencies with theoretical binomial probabilities.</p>
+            </div>
+            <div class="chip-chip" id="sim-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="sim-form">
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="sim-n" data-i18n="label.trials_per_run">n (trials per run)</label>
+                <input id="sim-n" type="number" value="10" min="0" max="200">
+              </div>
+              <div class="tool-field">
+                <label for="sim-trials" data-i18n="label.runs">Number of runs</label>
+                <input id="sim-trials" type="number" value="1000" min="1" max="100000">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="sim-p" data-i18n="label.p">p (probability)</label>
+                <input id="sim-p" type="text" value="0.5" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="sim-seed" data-i18n="label.seed">Seed (optional)</label>
+                <input id="sim-seed" type="number" value="1" step="1">
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="sim-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="sim-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BISECTION ============ -->
+    <div id="num-bisection" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.bisection">Bisection method</h1>
+              <p class="tool-head__sub" data-i18n="tool.bisection.sub">Find a root on an interval where the function changes sign.</p>
+            </div>
+            <div class="chip-chip" id="bisect-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="bisect-form">
+            <div class="tool-field">
+              <label for="bisect-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="bisect-expr" type="text" value="x**2 - 4" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="bisect-a" data-i18n="label.a">a</label>
+                <input id="bisect-a" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="bisect-b" data-i18n="label.b">b</label>
+                <input id="bisect-b" type="text" value="3" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="bisect-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="bisect-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ NEWTON ============ -->
+    <div id="num-newton" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.newton">Newton's method</h1>
+              <p class="tool-head__sub" data-i18n="tool.newton.sub">Fast root finding from a function, its derivative and an initial guess.</p>
+            </div>
+            <div class="chip-chip" id="newton-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="newton-form">
+            <div class="tool-field">
+              <label for="newton-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="newton-expr" type="text" value="x**2 - 4" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="tool-field">
+              <label for="newton-df" data-i18n="label.df_expr">f'(x)</label>
+              <input id="newton-df" type="text" value="2*x" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="tool-field">
+              <label for="newton-x0" data-i18n="label.x0">x₀</label>
+              <input id="newton-x0" type="text" value="1" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="newton-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="newton-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ NUMERICAL INTEGRATION ============ -->
+    <div id="num-integrate" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.numerical_integrate">Numerical integration</h1>
+              <p class="tool-head__sub" data-i18n="tool.numerical_integrate.sub">Trapezoidal rule and Simpson's rule for a definite integral.</p>
+            </div>
+            <div class="chip-chip" id="numint-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="numint-form">
+            <div class="tool-field">
+              <label for="numint-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="numint-expr" type="text" value="x**2" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="numint-a" data-i18n="label.a">a</label>
+                <input id="numint-a" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="numint-b" data-i18n="label.b">b</label>
+                <input id="numint-b" type="text" value="2" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="numint-n" data-i18n="label.subintervals">n (subintervals)</label>
+              <input id="numint-n" type="number" value="100" min="2" max="100000" step="2">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="numint-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="numint-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ NUMERICAL DERIVATIVE ============ -->
+    <div id="num-diff" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.numerical_diff">Numerical derivative</h1>
+              <p class="tool-head__sub" data-i18n="tool.numerical_diff.sub">Compare a finite-difference approximation with the exact derivative.</p>
+            </div>
+            <div class="chip-chip" id="nd-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="nd-form">
+            <div class="tool-field">
+              <label for="nd-expr" data-i18n="label.function">Function f(x)</label>
+              <input id="nd-expr" type="text" value="x**2" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="nd-x" data-i18n="label.x">x</label>
+                <input id="nd-x" type="text" value="3" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="nd-h" data-i18n="label.step_h">Step h</label>
+                <input id="nd-h" type="text" value="0.00001" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="nd-method" data-i18n="label.method">Method</label>
+              <select id="nd-method">
+                <option value="central" data-i18n="method.central">Central difference</option>
+                <option value="forward" data-i18n="method.forward">Forward difference</option>
+                <option value="backward" data-i18n="method.backward">Backward difference</option>
+                <option value="richardson" data-i18n="method.richardson">Richardson extrapolation</option>
+              </select>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="nd-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="nd-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ INTERPOLATION ============ -->
+    <div id="num-interp" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.interpolation">Interpolation</h1>
+              <p class="tool-head__sub" data-i18n="tool.interpolation.sub">Build a Lagrange polynomial through a table of points and evaluate it.</p>
+            </div>
+            <div class="chip-chip" id="ni-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="ni-form">
+            <div class="tool-field">
+              <label for="ni-points" data-i18n="label.points_table">Points (one “x y” pair per line)</label>
+              <textarea id="ni-points" rows="6" spellcheck="false">0 0
+1 1
+2 4</textarea>
+            </div>
+            <div class="tool-field">
+              <label for="ni-x" data-i18n="label.x_eval">Evaluate at x</label>
+              <input id="ni-x" type="text" value="1.5" autocomplete="off">
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="ni-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="ni-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ODE ============ -->
+    <div id="num-ode" class="lab-tool">
+      <div class="tool-page">
+        <header class="tool-head">
+          <span class="tool-head__eyebrow" data-i18n="lab.tool_eyebrow">Quantix · Laboratory</span>
+          <div class="tool-head__row">
+            <div>
+              <h1 data-i18n="tool.ode">Differential equations</h1>
+              <p class="tool-head__sub" data-i18n="tool.ode.sub">Solve y′ = f(x, y) numerically with Euler or Runge–Kutta 4.</p>
+            </div>
+            <div class="chip-chip" id="ode-chip"></div>
+          </div>
+        </header>
+        <div class="tool-layout">
+          <form class="tool-form" id="ode-form">
+            <div class="tool-field">
+              <label for="ode-expr" data-i18n="label.ode_function">f(x, y)</label>
+              <input id="ode-expr" type="text" value="x + y" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="ode-x0" data-i18n="label.x0">x₀</label>
+                <input id="ode-x0" type="text" value="0" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="ode-y0" data-i18n="label.y0">y₀</label>
+                <input id="ode-y0" type="text" value="1" autocomplete="off">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="tool-field">
+                <label for="ode-xend" data-i18n="label.x_end">x end</label>
+                <input id="ode-xend" type="text" value="1" autocomplete="off">
+              </div>
+              <div class="tool-field">
+                <label for="ode-h" data-i18n="label.step_h">Step h</label>
+                <input id="ode-h" type="text" value="0.1" autocomplete="off">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="ode-method" data-i18n="label.method">Method</label>
+              <select id="ode-method">
+                <option value="rk4" data-i18n="method.rk4">Runge–Kutta 4</option>
+                <option value="euler" data-i18n="method.euler">Euler</option>
+              </select>
+            </div>
+            <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+          </form>
+          <div class="tool-output">
+            <div class="result-card">
+              <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="ode-out" data-i18n="result.copy_btn">Copy</button></div>
+              <div class="lab-result" id="ode-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+            </div>
+            <div class="graph-area">
+              <div class="graph-plot"><svg class="graph-svg" id="ode-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- ============ SYMBOLIC ============ -->
+  <div id="symbolic" class="lab-tool">
+    <div class="tool-page">
+      <header class="tool-head">
+        <span class="tool-head__eyebrow">Quantix · Laboratory</span>
+        <div class="tool-head__row">
+          <div>
+            <h1 data-i18n="tool.symbolic">Symbolic matrices</h1>
+            <p class="tool-head__sub" data-i18n="tool.symbolic_sub">Exact symbolic determinant, inverse, RREF, solve, eigenvalues, LU and properties.</p>
+          </div>
+        </div>
+      </header>
+      <div class="tool-layout">
+        <form class="tool-form" id="sym-form">
+          <div class="tool-field">
+            <label data-i18n="matrix.size">Matrix size</label>
+            <div class="dims-control">
+              <button type="button" class="dims-btn sym-dims-btn" data-sym-step="rows" data-dir="-1" aria-label="Decrease rows">−</button>
+              <input type="number" id="sym-rows" name="rows" class="dims-value" value="2" min="1" max="20" step="1" inputmode="numeric">
+              <button type="button" class="dims-btn sym-dims-btn" data-sym-step="rows" data-dir="1" aria-label="Increase rows">+</button>
+              <span class="calc-dims__x" aria-hidden="true">×</span>
+              <button type="button" class="dims-btn sym-dims-btn" data-sym-step="cols" data-dir="-1" aria-label="Decrease cols">−</button>
+              <input type="number" id="sym-cols" name="cols" class="dims-value" value="2" min="1" max="20" step="1" inputmode="numeric">
+              <button type="button" class="dims-btn sym-dims-btn" data-sym-step="cols" data-dir="1" aria-label="Increase cols">+</button>
+            </div>
+            <p class="calc-hint calc-hint--below" data-i18n="matrix.size.hint">Matrices up to 20×20.</p>
+          </div>
+          <div class="tool-field">
+            <label data-i18n="label.matrix_a">Matrix A</label>
+            <p class="calc-hint" data-i18n="matrix.hint">Integers, decimals, fractions like <code>1/2</code>, expressions like <code>sqrt(2)</code>. Empty cell = 0.</p>
+            <div class="matrix-input" id="symMatrixInput" data-rows="2" data-cols="2">
+              <span class="matrix-input__bracket matrix-input__bracket--left" aria-hidden="true"></span>
+              <div class="matrix-input__scroll"><div class="matrix-input__grid" id="sym-grid"></div></div>
+              <span class="matrix-input__bracket matrix-input__bracket--right" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tool-field">
+            <label for="sym-op" data-i18n="label.operation">Operation</label>
+            <select id="sym-op">
+<option value="determinant" data-i18n="tool.det">Determinant</option>
+<option value="inverse" data-i18n="matrix.op.inv">Inverse</option>
+<option value="rref" data-i18n="tool.rref">RREF</option>
+<option value="solve" data-i18n="matrix.op.solve">Solve Ax = b</option>
+<option value="eigen" data-i18n="matrix.op.eigen">Eigenvalues</option>
+<option value="lu" data-i18n="matrix.op.lu">LU</option>
+<option value="properties" data-i18n="matrix.op.properties">Properties</option>
+            </select>
+          </div>
+          <div class="tool-field" id="sym-b-field">
+            <label for="sym-b" data-i18n="label.vector_b">Vector b</label>
+            <input id="sym-b" type="text" value="5 11" autocomplete="off">
+          </div>
+          <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+        </form>
+        <div class="tool-output">
+          <div class="result-card">
+            <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span></div>
+            <div class="lab-result" id="sym-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+          </div>
+          <div class="graph-area">
+            <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="sym-svg" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ COMPLEX ============ -->
+  <div id="complex" class="lab-tool">
+    <div class="tool-page">
+      <header class="tool-head">
+        <span class="tool-head__eyebrow">Quantix · Laboratory</span>
+        <div class="tool-head__row">
+          <div>
+            <h1 data-i18n="tool.complex">Complex numbers</h1>
+            <p class="tool-head__sub" data-i18n="tool.complex_sub">Arithmetic, powers and polar form of complex numbers.</p>
+          </div>
+        </div>
+      </header>
+      <div class="tool-layout">
+        <form class="tool-form" id="complex-form">
+          <div class="tool-field">
+            <label for="complex-z1" data-i18n="label.complex_z1">z1</label>
+            <input id="complex-z1" type="text" value="3+4i" autocomplete="off">
+          </div>
+          <div class="tool-field">
+            <label for="complex-z2" data-i18n="label.complex_z2">z2</label>
+            <input id="complex-z2" type="text" value="1-2i" autocomplete="off">
+          </div>
+          <div class="tool-field">
+            <label for="complex-op" data-i18n="label.operation">Operation</label>
+            <select id="complex-op">
+              <option value="add">z1 + z2</option>
+              <option value="subtract">z1 - z2</option>
+              <option value="multiply">z1 * z2</option>
+              <option value="divide">z1 / z2</option>
+              <option value="power">z1 ^ z2</option>
+              <option value="conjugate">conj(z1)</option>
+              <option value="modulus">|z1|</option>
+              <option value="argument">arg(z1)</option>
+            </select>
+          </div>
+          <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+        </form>
+        <div class="tool-output">
+          <div class="result-card">
+            <div class="result-head"><span class="result-badge">Result</span></div>
+            <div class="lab-result" id="complex-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NUMBER THEORY ============ -->
+  <div id="number-theory" class="lab-tool">
+    <div class="tool-page">
+      <header class="tool-head">
+        <span class="tool-head__eyebrow">Quantix · Laboratory</span>
+        <div class="tool-head__row">
+          <div>
+            <h1>Number theory</h1>
+            <p class="tool-head__sub">GCD, LCM, factorization, totient, modular inverse, primes and divisors.</p>
+          </div>
+        </div>
+      </header>
+      <div class="tool-layout">
+        <form class="tool-form" id="nt-form">
+          <div class="tool-field">
+            <label for="nt-n" data-i18n="label.n">n</label>
+            <input id="nt-n" type="number" value="360" autocomplete="off">
+          </div>
+          <div class="tool-field">
+            <label for="nt-m" data-i18n="label.m_optional">m (optional)</label>
+            <input id="nt-m" type="number" value="120" autocomplete="off">
+          </div>
+          <div class="tool-field">
+            <label for="nt-op" data-i18n="label.operation">Operation</label>
+            <select id="nt-op">
+              <option value="gcd">gcd(n, m)</option>
+              <option value="lcm">lcm(n, m)</option>
+              <option value="factor">factor(n)</option>
+              <option value="phi">φ(n)</option>
+              <option value="modinv">n⁻¹ mod m</option>
+              <option value="isprime">is prime(n)</option>
+              <option value="divisors">divisors(n)</option>
+            </select>
+          </div>
+          <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+        </form>
+        <div class="tool-output">
+          <div class="result-card">
+            <div class="result-head"><span class="result-badge">Result</span></div>
+            <div class="lab-result" id="nt-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ POLYNOMIALS ============ -->
+  <div id="polynomial" class="lab-tool">
+    <div class="tool-page">
+      <header class="tool-head">
+        <span class="tool-head__eyebrow">Quantix · Laboratory</span>
+        <div class="tool-head__row">
+          <div>
+            <h1>Polynomials</h1>
+            <p class="tool-head__sub">Roots, factorization, expansion, derivatives, integrals and evaluation.</p>
+          </div>
+        </div>
+      </header>
+      <div class="tool-layout">
+        <form class="tool-form" id="poly-form">
+          <div class="tool-field">
+            <label for="poly-expr" data-i18n="label.polynomial">P(x)</label>
+            <input id="poly-expr" type="text" value="x**3 - 6*x**2 + 11*x - 6" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="tool-field">
+            <label for="poly-op" data-i18n="label.operation">Operation</label>
+            <select id="poly-op">
+              <option value="roots">Roots</option>
+              <option value="factor">Factor</option>
+              <option value="expand">Expand</option>
+              <option value="derivative">Derivative</option>
+              <option value="integral">Integral</option>
+              <option value="degree">Degree</option>
+              <option value="value">Evaluate at x</option>
+            </select>
+          </div>
+          <div class="tool-field" id="poly-x-field">
+            <label for="poly-xval" data-i18n="label.x_value">x</label>
+            <input id="poly-xval" type="text" value="2" autocomplete="off">
+          </div>
+          <div class="tool-actions"><button type="submit" class="lab-primary" data-i18n="common.calculate">Calculate</button></div>
+        </form>
+        <div class="tool-output">
+          <div class="result-card">
+            <div class="result-head"><span class="result-badge">Result</span></div>
+            <div class="lab-result" id="poly-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </section>
+</div>
+
+<!-- Help modal -->
+<div class="help-modal" id="help-modal" hidden role="dialog" aria-modal="true" aria-label="About section">
+  <div class="help-modal__overlay"></div>
+  <div class="help-modal__card">
+    <button class="help-modal__close" aria-label="Close">&times;</button>
+    <div class="help-modal__body">
+      <h3 class="help-modal__title" id="help-title"></h3>
+      <p class="help-modal__text" id="help-text"></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/matrix.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=5"></script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "library/_macros.html" import inline %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/library.css') }}?v=6">
+{% endblock %}
+{% block content %}
+<div class="library-page">
+  <div class="lab library-lab">
+    <aside class="sidebar library-sidebar">
+      <div class="librail__head">
+        <span class="librail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>
+        </span>
+        <div>
+          <h1 data-i18n="nav.library">Библиотека</h1>
+          <p class="librail__sub">теория · формулы · примеры</p>
+        </div>
+      </div>
+      <div class="librail__stats">
+        <div><strong>{{ sections|length }}</strong><span>разделов</span></div>
+        <div><strong>{{ sections|map(attribute='formulas')|map('length')|sum }}</strong><span>формул</span></div>
+        <div><strong>{{ sections|map(attribute='examples')|map('length')|sum }}</strong><span>примеров</span></div>
+      </div>
+      <div class="sidebar-quicknav">
+        <div class="sidebar-quicknav__title" data-i18n="lib.quicknav">Быстрый переход</div>
+        <a href="{{ url_for('library.index') }}#library-start" data-lib-link="home" data-lib-anchor="library-start" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">↗</span> <span data-i18n="lib.how_to_start">Как начать</span></a>
+        <a href="{{ url_for('library.index') }}" data-lib-link="home" data-lib-primary class="sidebar-quicknav__item {{ 'is-active' if active_view == 'home' else '' }}"><span class="sidebar-quicknav__icon">▦</span> <span data-i18n="lib.sections">Разделы</span></a>
+        <a href="{{ url_for('library.formulas') }}" data-lib-link="formulas" data-lib-primary class="sidebar-quicknav__item {{ 'is-active' if active_view == 'formulas' else '' }}"><span class="sidebar-quicknav__icon">∑</span> <span data-i18n="lib.formulas">Формулы</span></a>
+        <a href="{{ url_for('library.reference') }}" data-lib-link="reference" data-lib-primary class="sidebar-quicknav__item {{ 'is-active' if active_view == 'reference' else '' }}"><span class="sidebar-quicknav__icon">λ</span> <span data-i18n="lib.reference">Справочник</span></a>
+        <a href="{{ url_for('laboratory.index') }}" class="sidebar-quicknav__item"><span class="sidebar-quicknav__icon">◇</span> <span data-i18n="nav.laboratory">Лаборатория</span></a>
+      </div>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active" data-toggle="lib-sections">Разделы</button>
+          <ul class="nav-sub open" id="lib-sections">
+            {% for item in sections %}
+            <li><a href="{{ url_for('library.section', slug=item.slug) }}" data-lib-link="{{ item.slug }}" class="nav-link {{ 'active' if active_view == item.slug else '' }}">{{ item.symbol }} {{ inline(item.title) }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-materials">Материалы</button>
+          <ul class="nav-sub open" id="lib-materials">
+            <li><a href="{{ url_for('library.formulas') }}" data-lib-link="formulas" class="nav-link {{ 'active' if active_view == 'formulas' else '' }}" data-i18n="library.formulas_title">Формулы</a></li>
+            <li><a href="{{ url_for('library.reference') }}" data-lib-link="reference" class="nav-link {{ 'active' if active_view == 'reference' else '' }}" data-i18n="library.reference_title">Обозначения и справка</a></li>
+            <li><a href="{{ url_for('laboratory.index') }}" class="nav-link" data-i18n="library.open_lab">Лаборатория</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-chapter" data-toggle="lib-page">На странице</button>
+          <ul class="nav-sub open" id="lib-page">
+            <li><a href="{{ url_for('library.index') }}#library-start" data-lib-link="home" data-lib-anchor="library-start" class="nav-link" data-i18n="lib.how_to_use">Как пользоваться</a></li>
+            <li><a href="{{ url_for('library.index') }}#library-sections" data-lib-link="home" data-lib-anchor="library-sections" class="nav-link" data-i18n="lib.all_sections">Все разделы</a></li>
+            <li><a href="{{ url_for('library.formulas') }}" data-lib-link="formulas" class="nav-link" data-i18n="lib.formulas_ref">Формулы и справочник</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="librail__foot">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('laboratory.index') }}">Открыть лабораторию</a>
+        <a class="librail__pdf" href="{{ url_for('main.pdf_report') }}" download>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="lib-view-host" id="library-view">
+        {% include view_template %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/library.js') }}?v=5"></script>
+{% endblock %}

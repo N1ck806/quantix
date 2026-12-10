@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Вероятность">
+  
+  <rect width="300" height="300" fill="transparent"/>
+  
+  <path d="M30 250 C 60 248, 90 200, 120 120 S 180 40, 210 120 S 240 248, 270 250" fill="none" stroke="#5ef0a0" stroke-width="2.5"/>
+  <line x1="150" y1="60" x2="150" y2="250" stroke="rgba(94,240,160,0.4)" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="150" y="285" font-family="monospace" font-size="11" fill="#b4bdd6" text-anchor="middle">Нормальное распределение</text>
+</svg>

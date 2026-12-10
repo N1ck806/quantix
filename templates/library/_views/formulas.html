@@ -1,0 +1,59 @@
+{% from "library/_macros.html" import inline, formula_card %}
+<div class="lib-view" data-lib-view="formulas" data-lib-title="Формулы — Библиотека Quantix">
+  <section class="library-hero library-hero--compact">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="{{ url_for('library.index') }}" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current" data-i18n="library.formulas">Формулы</span>
+      </nav>
+      <span class="hero-eyebrow" data-i18n="library.formulas_eyebrow">Quantix · Справочник</span>
+      <h1 data-i18n="library.formulas_title">Формульный справочник</h1>
+      <p class="library-hero__lead" data-i18n="library.formulas_lead">
+        Тождества, производные, интегралы, ряды и формулы разделов — в одном месте.
+      </p>
+      <div class="formula-search">
+        <label class="formula-search__label" for="formula-search" data-i18n="library.search">Поиск по формулам</label>
+        <input id="formula-search" type="search" autocomplete="off" data-i18n-placeholder="library.search_placeholder" placeholder="Например: интеграл, R², матрица…">
+        <span class="formula-search__hint" id="formula-search-hint" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container formula-sheet">
+    {% for group in formula_groups %}
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2>{{ inline(group.title) }}</h2>
+        <span class="formula-group__count">{{ group['items']|length }}</span>
+      </div>
+      <div class="formula-grid">
+        {% for item in group['items'] %}
+        {{ formula_card(item) }}
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="formula-group" data-formula-group>
+      <div class="formula-group__head">
+        <h2 data-i18n="library.section_formulas">Формулы разделов</h2>
+        <span class="formula-group__count">{{ sections|map(attribute='formulas')|map('length')|sum }}</span>
+      </div>
+      {% for section in sections %}
+      <div class="formula-subgroup">
+        <h3><a href="{{ url_for('library.section', slug=section.slug) }}" data-lib-link="{{ section.slug }}">{{ inline(section.title) }} <span aria-hidden="true">→</span></a></h3>
+        <div class="formula-grid">
+          {% for item in section.formulas %}
+          {{ formula_card(item) }}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <p class="formula-empty" id="formula-empty" hidden data-i18n="library.no_results">Ничего не найдено. Попробуйте другой запрос.</p>
+  </div>
+</div>

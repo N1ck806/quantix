@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Сертификат — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('certificate') }}
+    <section class="workspace">
+      <header class="lpath__hero" style="margin-bottom:16px;">
+        <div class="lpath__hero-text">
+          <span class="lp-eyebrow">Quantix · Обучение</span>
+          <h1>Сертификация</h1>
+          <p>Сертификат подтверждает прохождение обучения. Готовность считается по вашим реальным
+             результатам: освоению тем учебного пути и сданным тестам.</p>
+        </div>
+        <div class="lpath__ring" style="--p:{{ path_overall }}">
+          <div class="lpath__ring-inner">
+            <strong>{{ path_overall }}%</strong>
+            <span>готовность</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="lpanel {{ 'lpanel--accent' if certified and certified.certified_at else '' }}" style="margin-bottom:16px;">
+        {% if certified and certified.certified_at %}
+        <div class="flash flash-success" style="margin-bottom:10px;">Вы сертифицированы: {{ certified.certified_at }}</div>
+        <p class="lpanel__note">Ваш публичный профиль отмечен как сертифицированный. Персональный PDF-отчёт
+          доступен для скачивания в любой момент.</p>
+        {% else %}
+        <h2>Статус: не сертифицирован</h2>
+        <p class="lpanel__note">Сертификат выдаёт администратор после проверки прогресса. Ниже — что уже сделано
+          и что осталось: держите освоение тем выше 70% и сдавайте тесты.</p>
+        {% endif %}
+        <div class="lstat" style="margin-top:14px;">
+          <div><b>{{ topics_strong }}/{{ topics_total }}</b><span>тем освоено</span></div>
+          <div><b>{{ tests_passed }}</b><span>тестов сдано</span></div>
+          <div><b>{{ path_overall }}%</b><span>общий прогресс</span></div>
+        </div>
+      </div>
+
+      <div class="lpanel">
+        <h2>Освоение тем</h2>
+        {% for t in topics %}
+        <div class="lbar-row">
+          <span class="lbar-row__label">{{ t.title }}</span>
+          <span class="lbar-row__level">{{ t.level }}</span>
+          <div class="lbar"><i style="width:{{ t.mastery }}%"></i></div>
+          <span class="lbar-row__value">{{ t.mastery }}%</span>
+        </div>
+        {% endfor %}
+        <p class="lpanel__note">
+          Готовность к сертификации — это средний уровень освоения по всем темам. Задания берите
+          в <a href="{{ url_for('learning.path') }}" style="color:var(--accent);">учебном пути</a>,
+          а ежедневную норму — в <a href="{{ url_for('learning.daily') }}" style="color:var(--accent);">плане на день</a>.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}"></script>
+{% endblock %}

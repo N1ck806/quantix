@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Закладки — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>Закладки</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('bookmarks.index') }}" class="nav-link">Мои закладки</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="bm.title">Мои закладки</h1>
+        {% if bookmarks %}
+        <ul>
+        {% for b in bookmarks %}
+          <li>
+            <a href="{{ b.url }}">{{ b.title }}</a>
+            <form method="POST" action="{{ url_for('bookmarks.remove', bid=b.id) }}" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-sm btn-ghost" data-i18n="common.delete">Удалить</button>
+            </form>
+          </li>
+        {% endfor %}
+        </ul>
+        {% else %}
+        <p>Закладок пока нет.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

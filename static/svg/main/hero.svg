@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none"
+     role="img" aria-label="Quantix — математическая лаборатория"
+     preserveAspectRatio="xMidYMid meet"
+     font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+
+  <defs>
+    <!-- ===== ЯДРО 1: бирюза (матрицы) ===== -->
+    <radialGradient id="q-neon-1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.18" stop-color="#CCFBF1" stop-opacity="0.95"/>
+      <stop offset="0.42" stop-color="#2DD4BF" stop-opacity="0.85"/>
+      <stop offset="0.72" stop-color="#0D9488" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#134E4A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="q-glass-1" cx="0.4" cy="0.32" r="0.72">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.35" stop-color="#CCFBF1" stop-opacity="0.18"/>
+      <stop offset="0.7"  stop-color="#2DD4BF" stop-opacity="0.22"/>
+      <stop offset="1"    stop-color="#134E4A" stop-opacity="0.38"/>
+    </radialGradient>
+    <radialGradient id="q-fresnel-1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="0.92" stop-color="#CCFBF1" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </radialGradient>
+
+    <!-- ===== ЯДРО 2: индиго (анализ) ===== -->
+    <radialGradient id="q-neon-2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.18" stop-color="#E0E7FF" stop-opacity="0.95"/>
+      <stop offset="0.42" stop-color="#818CF8" stop-opacity="0.85"/>
+      <stop offset="0.72" stop-color="#4F46E5" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#312E81" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="q-glass-2" cx="0.4" cy="0.32" r="0.72">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.35" stop-color="#E0E7FF" stop-opacity="0.18"/>
+      <stop offset="0.7"  stop-color="#818CF8" stop-opacity="0.22"/>
+      <stop offset="1"    stop-color="#312E81" stop-opacity="0.38"/>
+    </radialGradient>
+    <radialGradient id="q-fresnel-2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="0.92" stop-color="#E0E7FF" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </radialGradient>
+
+    <!-- ===== ЯДРО 3: роза (регрессия) ===== -->
+    <radialGradient id="q-neon-3" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.18" stop-color="#FCE7F3" stop-opacity="0.95"/>
+      <stop offset="0.42" stop-color="#F472B6" stop-opacity="0.85"/>
+      <stop offset="0.72" stop-color="#DB2777" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#831843" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="q-glass-3" cx="0.4" cy="0.32" r="0.72">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.35" stop-color="#FCE7F3" stop-opacity="0.18"/>
+      <stop offset="0.7"  stop-color="#F472B6" stop-opacity="0.22"/>
+      <stop offset="1"    stop-color="#831843" stop-opacity="0.38"/>
+    </radialGradient>
+    <radialGradient id="q-fresnel-3" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="0.92" stop-color="#FCE7F3" stop-opacity="0.55"/>
+      <stop offset="1"    stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </radialGradient>
+
+    <!-- ===== ОРБИТЫ ===== -->
+    <linearGradient id="q-orbit-1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"   stop-color="#5EEAD4" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#2DD4BF" stop-opacity="0.85"/>
+      <stop offset="1"   stop-color="#0D9488" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="q-orbit-2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0"   stop-color="#A5B4FC" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#818CF8" stop-opacity="0.85"/>
+      <stop offset="1"   stop-color="#4F46E5" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="q-orbit-3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#F9A8D4" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#F472B6" stop-opacity="0.7"/>
+      <stop offset="1"   stop-color="#DB2777" stop-opacity="0.75"/>
+    </linearGradient>
+
+    <!-- ===== ПАНЕЛИ ===== -->
+    <linearGradient id="q-panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="q-panel-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="0.5" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#F472B6"/>
+    </linearGradient>
+
+    <!-- ===== ЧИПЫ ===== -->
+    <linearGradient id="q-chip-1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="q-chip-2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A5B4FC"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="q-chip-3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F9A8D4"/>
+      <stop offset="1" stop-color="#DB2777"/>
+    </linearGradient>
+
+    <!-- ===== ЧАСТИЦЫ ===== -->
+    <radialGradient id="q-spark-1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"   stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#CCFBF1"/>
+      <stop offset="1"   stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="q-spark-2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"   stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#E0E7FF"/>
+      <stop offset="1"   stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="q-spark-3" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"   stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#FCE7F3"/>
+      <stop offset="1"   stop-color="#F472B6" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ===== ФИЛЬТРЫ ===== -->
+    <filter id="q-bloom-sm" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="q-bloom-md" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+    <filter id="q-bloom-lg" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="q-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dx="0" dy="6"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.4"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="q-chip-shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.4"/>
+      <feOffset dx="0" dy="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="q-text-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+
+  <!-- ===== ФОНОВЫЙ ОРЕОЛ ===== -->
+  <circle cx="320" cy="400" r="260" fill="url(#q-neon-1)" opacity="0.12">
+    <animate attributeName="r" values="260;275;260" dur="9s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="880" cy="260" r="200" fill="url(#q-neon-2)" opacity="0.1">
+    <animate attributeName="r" values="200;212;200" dur="9s" begin="1.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="920" cy="620" r="180" fill="url(#q-neon-3)" opacity="0.1">
+    <animate attributeName="r" values="180;192;180" dur="9s" begin="3s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- ===== ТЕНИ НА ПОЛ ===== -->
+  <ellipse cx="320" cy="620" rx="160" ry="18" fill="#134E4A" opacity="0.3"
+           filter="url(#q-shadow)">
+    <animate attributeName="rx" values="160;172;160" dur="7s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="880" cy="460" rx="120" ry="14" fill="#312E81" opacity="0.28"
+           filter="url(#q-shadow)">
+    <animate attributeName="rx" values="120;128;120" dur="7s" begin="1s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="920" cy="760" rx="120" ry="14" fill="#831843" opacity="0.28"
+           filter="url(#q-shadow)">
+    <animate attributeName="rx" values="120;128;120" dur="7s" begin="2s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- ===== ЗАГОЛОВОК-ПАНЕЛЬ ===== -->
+  <g filter="url(#q-chip-shadow)" transform="translate(600 80)">
+    <rect x="-260" y="-30" width="520" height="60" rx="16" fill="url(#q-panel)"/>
+    <rect x="-260" y="-30" width="520" height="60" rx="16" fill="none" stroke="url(#q-panel-edge)" stroke-width="1.3"/>
+    <text x="-180" y="8" font-size="20" font-weight="800" font-style="italic" fill="#CCFBF1" text-anchor="middle">A</text>
+    <text x="-140" y="7" font-size="14" font-weight="600" fill="#FFFFFF" opacity="0.7" text-anchor="middle">=</text>
+    <text x="-100" y="8" font-size="20" font-weight="800" fill="#E0E7FF" text-anchor="middle">L</text>
+    <text x="-68" y="7" font-size="13" font-weight="600" fill="#FFFFFF" opacity="0.7" text-anchor="middle">·</text>
+    <text x="-32" y="8" font-size="20" font-weight="800" fill="#FCE7F3" text-anchor="middle">U</text>
+    <text x="40" y="7" font-size="13" font-weight="500" fill="#FFFFFF" opacity="0.5" text-anchor="middle">линейная алгебра</text>
+    <text x="180" y="7" font-size="13" font-weight="500" fill="#FFFFFF" opacity="0.5" text-anchor="middle">анализ · регрессия</text>
+  </g>
+
+  <!-- ===== СФЕРА 1: МАТРИЦЫ (лево) ===== -->
+  <g transform="translate(320 400)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="32s" repeatCount="indefinite"/>
+      <ellipse cx="0" cy="0" rx="150" ry="34" fill="none" stroke="url(#q-orbit-1)" stroke-width="2" opacity="0.85" transform="rotate(-26)"/>
+      <ellipse cx="0" cy="0" rx="150" ry="34" fill="none" stroke="#2DD4BF" stroke-width="5" opacity="0.12" filter="url(#q-bloom-md)" transform="rotate(-26)"/>
+      <g transform="rotate(-26)">
+        <circle cx="150" cy="0" r="4" fill="url(#q-spark-1)" filter="url(#q-bloom-sm)">
+          <animate attributeName="r" values="4;5.2;4" dur="2.6s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="150" cy="0" r="1.6" fill="#FFFFFF"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(320 400)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="42s" repeatCount="indefinite"/>
+      <ellipse cx="0" cy="0" rx="118" ry="26" fill="none" stroke="url(#q-orbit-2)" stroke-width="1.4" opacity="0.7" transform="rotate(42)"/>
+      <g transform="rotate(42)">
+        <circle cx="-118" cy="0" r="3" fill="url(#q-spark-2)" filter="url(#q-bloom-sm)">
+          <animate attributeName="r" values="3;4;3" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="-118" cy="0" r="1.3" fill="#FFFFFF"/>
+      </g>
+    </g>
+  </g>
+
+  <g filter="url(#q-shadow)">
+    <circle cx="320" cy="400" r="96" fill="url(#q-neon-1)" opacity="0.4" filter="url(#q-bloom-lg)">
+      <animate attributeName="r" values="96;104;96" dur="5.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.4;0.25;0.4" dur="5.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="320" cy="400" r="72" fill="url(#q-glass-1)"/>
+    <circle cx="320" cy="400" r="72" fill="url(#q-neon-1)" opacity="0.85">
+      <animate attributeName="opacity" values="0.85;0.7;0.85" dur="4.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="320" cy="400" r="72" fill="url(#q-fresnel-1)"/>
+
+    <!-- Матрица 2x2 -->
+    <g transform="translate(320 400)">
+      <path d="M-50 -36 L-56 -36 L-56 36 L-50 36" fill="none" stroke="#CCFBF1" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 -36 L56 -36 L56 36 L50 36" fill="none" stroke="#CCFBF1" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- плитки -->
+      <g transform="translate(-30 -30)">
+        <path d="M0 6 L6 0 L32 0 L26 6 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <path d="M26 6 L32 0 L32 26 L26 32 Z" fill="#0D9488" fill-opacity="0.9"/>
+        <rect x="0" y="6" width="26" height="26" rx="4" fill="#CCFBF1" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.9"/>
+        <text x="13" y="25" font-size="15" font-weight="800" fill="#0D9488" text-anchor="middle">2</text>
+      </g>
+      <g transform="translate(4 -30)">
+        <path d="M0 6 L6 0 L32 0 L26 6 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <path d="M26 6 L32 0 L32 26 L26 32 Z" fill="#0D9488" fill-opacity="0.9"/>
+        <rect x="0" y="6" width="26" height="26" rx="4" fill="#CCFBF1" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.9"/>
+        <text x="13" y="25" font-size="15" font-weight="800" fill="#0D9488" text-anchor="middle">1</text>
+      </g>
+      <g transform="translate(-30 4)">
+        <path d="M0 6 L6 0 L32 0 L26 6 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <path d="M26 6 L32 0 L32 26 L26 32 Z" fill="#0D9488" fill-opacity="0.9"/>
+        <rect x="0" y="6" width="26" height="26" rx="4" fill="#CCFBF1" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.9"/>
+        <text x="13" y="25" font-size="15" font-weight="800" fill="#0D9488" text-anchor="middle">3</text>
+      </g>
+      <g transform="translate(4 4)">
+        <path d="M0 6 L6 0 L32 0 L26 6 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <path d="M26 6 L32 0 L32 26 L26 32 Z" fill="#0D9488" fill-opacity="0.9"/>
+        <rect x="0" y="6" width="26" height="26" rx="4" fill="#CCFBF1" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.9"/>
+        <text x="13" y="25" font-size="15" font-weight="800" fill="#0D9488" text-anchor="middle">4</text>
+      </g>
+    </g>
+
+    <ellipse cx="298" cy="374" rx="26" ry="16" fill="url(#q-neon-1)" opacity="0.9" transform="rotate(-24 298 374)"/>
+    <ellipse cx="294" cy="370" rx="7" ry="4.5" fill="#FFFFFF" opacity="0.95" transform="rotate(-28 294 370)"/>
+    <ellipse cx="320" cy="482" rx="46" ry="14" fill="url(#q-neon-1)" opacity="0.35"/>
+    <circle cx="320" cy="400" r="72" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.9"/>
+  </g>
+
+  <!-- ===== СФЕРА 2: АНАЛИЗ (верх-право) ===== -->
+  <g transform="translate(880 260)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="28s" repeatCount="indefinite"/>
+      <ellipse cx="0" cy="0" rx="110" ry="26" fill="none" stroke="url(#q-orbit-2)" stroke-width="1.8" opacity="0.8" transform="rotate(20)"/>
+      <ellipse cx="0" cy="0" rx="110" ry="26" fill="none" stroke="#818CF8" stroke-width="4" opacity="0.12" filter="url(#q-bloom-md)" transform="rotate(20)"/>
+      <g transform="rotate(20)">
+        <circle cx="110" cy="0" r="3.4" fill="url(#q-spark-2)" filter="url(#q-bloom-sm)">
+          <animate attributeName="r" values="3.4;4.4;3.4" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="110" cy="0" r="1.4" fill="#FFFFFF"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#q-shadow)">
+    <circle cx="880" cy="260" r="78" fill="url(#q-neon-2)" opacity="0.38" filter="url(#q-bloom-lg)">
+      <animate attributeName="r" values="78;84;78" dur="5.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="880" cy="260" r="60" fill="url(#q-glass-2)"/>
+    <circle cx="880" cy="260" r="60" fill="url(#q-neon-2)" opacity="0.85">
+      <animate attributeName="opacity" values="0.85;0.7;0.85" dur="4.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="880" cy="260" r="60" fill="url(#q-fresnel-2)"/>
+    <!-- Интеграл -->
+    <g transform="translate(880 260)">
+      <text x="-14" y="18" font-size="52" font-weight="400" font-family="serif" fill="#E0E7FF" text-anchor="middle">∫</text>
+      <text x="10" y="-18" font-size="12" font-weight="600" fill="#A5B4FC" text-anchor="middle">2</text>
+      <text x="10" y="30" font-size="12" font-weight="600" fill="#A5B4FC" text-anchor="middle">0</text>
+      <text x="30" y="6" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">x² dx</text>
+    </g>
+    <ellipse cx="862" cy="236" rx="20" ry="13" fill="url(#q-neon-2)" opacity="0.9" transform="rotate(-24 862 236)"/>
+    <ellipse cx="858" cy="232" rx="6" ry="4" fill="#FFFFFF" opacity="0.95" transform="rotate(-28 858 232)"/>
+    <ellipse cx="880" cy="332" rx="40" ry="12" fill="url(#q-neon-2)" opacity="0.35"/>
+    <circle cx="880" cy="260" r="60" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.9"/>
+  </g>
+
+  <!-- ===== СФЕРА 3: РЕГРЕССИЯ (низ-право) ===== -->
+  <g transform="translate(920 620)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="26s" repeatCount="indefinite"/>
+      <ellipse cx="0" cy="0" rx="100" ry="24" fill="none" stroke="url(#q-orbit-3)" stroke-width="1.6" opacity="0.75" transform="rotate(30)"/>
+      <ellipse cx="0" cy="0" rx="100" ry="24" fill="none" stroke="#F472B6" stroke-width="4" opacity="0.12" filter="url(#q-bloom-md)" transform="rotate(30)"/>
+      <g transform="rotate(30)">
+        <circle cx="-100" cy="0" r="3.2" fill="url(#q-spark-3)" filter="url(#q-bloom-sm)">
+          <animate attributeName="r" values="3.2;4.2;3.2" dur="2.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="-100" cy="0" r="1.3" fill="#FFFFFF"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#q-shadow)">
+    <circle cx="920" cy="620" r="74" fill="url(#q-neon-3)" opacity="0.38" filter="url(#q-bloom-lg)">
+      <animate attributeName="r" values="74;80;74" dur="5.6s" begin="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="920" cy="620" r="56" fill="url(#q-glass-3)"/>
+    <circle cx="920" cy="620" r="56" fill="url(#q-neon-3)" opacity="0.85">
+      <animate attributeName="opacity" values="0.85;0.7;0.85" dur="4.8s" begin="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="920" cy="620" r="56" fill="url(#q-fresnel-3)"/>
+    <!-- График регрессии -->
+    <g transform="translate(920 620)">
+      <line x1="-44" y1="34" x2="44" y2="34" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+      <line x1="-44" y1="-34" x2="-44" y2="34" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+      <line x1="-40" y1="26" x2="40" y2="-26" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="-34" cy="24" r="3.2" fill="#F9A8D4"/>
+      <circle cx="-16" cy="14" r="3.2" fill="#F9A8D4"/>
+      <circle cx="0" cy="4" r="3.2" fill="#F9A8D4"/>
+      <circle cx="16" cy="-6" r="3.2" fill="#F9A8D4"/>
+      <circle cx="32" cy="-18" r="3.2" fill="#F9A8D4"/>
+    </g>
+    <text x="920" y="700" font-size="13" font-weight="700" fill="#5EEAD4" text-anchor="middle" font-family="monospace">R² = 0.94</text>
+    <ellipse cx="902" cy="596" rx="20" ry="13" fill="url(#q-neon-3)" opacity="0.9" transform="rotate(-24 902 596)"/>
+    <ellipse cx="898" cy="592" rx="6" ry="4" fill="#FFFFFF" opacity="0.95" transform="rotate(-28 898 592)"/>
+    <ellipse cx="920" cy="706" rx="42" ry="12" fill="url(#q-neon-3)" opacity="0.35"/>
+    <circle cx="920" cy="620" r="56" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.9"/>
+  </g>
+
+  <!-- ===== СТРЕЛКИ-СВЯЗИ ===== -->
+  <g opacity="0.7">
+    <path d="M400 360 Q 540 280 800 260" fill="none" stroke="url(#q-panel-edge)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+    <path d="M400 440 Q 600 560 840 620" fill="none" stroke="url(#q-panel-edge)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+  </g>
+
+  <!-- ===== ЧИПЫ ===== -->
+  <g filter="url(#q-chip-shadow)" transform="translate(160 120)">
+    <rect x="-78" y="-24" width="156" height="48" rx="14" fill="url(#q-panel)"/>
+    <rect x="-78" y="-24" width="156" height="48" rx="14" fill="none" stroke="url(#q-chip-1)" stroke-width="1.3"/>
+    <circle cx="-64" cy="0" r="2.4" fill="#0D9488">
+      <animate attributeName="r" values="2.4;3.2;2.4" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="4" y="6" font-size="14" font-weight="800" fill="#CCFBF1" text-anchor="middle">Матрицы</text>
+    <animateTransform attributeName="transform" type="translate" values="160 120; 160 112; 160 120" dur="5s" repeatCount="indefinite"/>
+  </g>
+
+  <g filter="url(#q-chip-shadow)" transform="translate(1040 120)">
+    <rect x="-78" y="-24" width="156" height="48" rx="14" fill="url(#q-panel)"/>
+    <rect x="-78" y="-24" width="156" height="48" rx="14" fill="none" stroke="url(#q-chip-2)" stroke-width="1.3"/>
+    <circle cx="-64" cy="0" r="2.4" fill="#4F46E5">
+      <animate attributeName="r" values="2.4;3.2;2.4" dur="2.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="4" y="6" font-size="14" font-weight="800" fill="#E0E7FF" text-anchor="middle">Анализ</text>
+    <animateTransform attributeName="transform" type="translate" values="1040 120; 1040 112; 1040 120" dur="5.6s" repeatCount="indefinite"/>
+  </g>
+
+  <g filter="url(#q-chip-shadow)" transform="translate(1040 700)">
+    <rect x="-86" y="-24" width="172" height="48" rx="14" fill="url(#q-panel)"/>
+    <rect x="-86" y="-24" width="172" height="48" rx="14" fill="none" stroke="url(#q-chip-3)" stroke-width="1.3"/>
+    <circle cx="-72" cy="0" r="2.4" fill="#DB2777">
+      <animate attributeName="r" values="2.4;3.2;2.4" dur="2.8s" begin="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="4" y="6" font-size="14" font-weight="800" fill="#FCE7F3" text-anchor="middle">Регрессия</text>
+    <animateTransform attributeName="transform" type="translate" values="1040 700; 1040 692; 1040 700" dur="6s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- ===== ЧАСТИЦЫ ===== -->
+  <g opacity="0.6">
+    <circle cx="80" cy="60" r="1.6" fill="url(#q-spark-1)"><animate attributeName="opacity" values="0.8;0.3;0.8" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="1120" cy="40" r="1.4" fill="url(#q-spark-2)"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="7s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle cx="60" cy="740" r="1.5" fill="url(#q-spark-3)"><animate attributeName="opacity" values="0.65;0.2;0.65" dur="6.2s" begin="2s" repeatCount="indefinite"/></circle>
+    <circle cx="1140" cy="760" r="1.3" fill="url(#q-spark-1)"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="5.8s" begin="0.5s" repeatCount="indefinite"/></circle>
+    <circle cx="600" cy="30" r="1.8" fill="url(#q-spark-2)"><animate attributeName="opacity" values="1;0.4;1" dur="4.8s" repeatCount="indefinite"/></circle>
+    <circle cx="600" cy="770" r="1.8" fill="url(#q-spark-3)"><animate attributeName="opacity" values="0.9;0.3;0.9" dur="5.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- Крупные блики -->
+  <circle cx="100" cy="50" r="10" fill="url(#q-spark-1)" opacity="0.3" filter="url(#q-bloom-md)">
+    <animate attributeName="opacity" values="0.3;0.12;0.3" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="100" cy="50" r="2.6" fill="#FFFFFF"/>
+  <circle cx="1100" cy="750" r="11" fill="url(#q-spark-2)" opacity="0.35" filter="url(#q-bloom-md)">
+    <animate attributeName="opacity" values="0.35;0.15;0.35" dur="6.4s" begin="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1100" cy="750" r="2.8" fill="#FFFFFF"/>
+
+  <!-- ===== ДОП. ЭЛЕМЕНТЫ ДЛЯ НАСЫЩЕННОСТИ ===== -->
+  <g opacity="0.55" font-family="monospace" font-size="11" fill="#FFFFFF">
+    <text x="600" y="160" text-anchor="middle" opacity="0.6">det(A) = ad − bc</text>
+    <text x="600" y="640" text-anchor="middle" opacity="0.6">∇f · x = λx</text>
+    <text x="180" y="700" text-anchor="middle" opacity="0.5">∫₀² x² dx = 8/3</text>
+    <text x="1020" y="700" text-anchor="middle" opacity="0.5">R² = 1 − SS_res/SS_tot</text>
+  </g>
+
+  <!-- доп. частицы -->
+  <g opacity="0.7">
+    <circle cx="500" cy="180" r="1.6" fill="#5EEAD4"><animate attributeName="opacity" values="0.8;0.3;0.8" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="200" r="1.4" fill="#A5B4FC"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="6s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle cx="520" cy="620" r="1.5" fill="#F9A8D4"><animate attributeName="opacity" values="0.65;0.2;0.65" dur="5.5s" begin="2s" repeatCount="indefinite"/></circle>
+    <circle cx="680" cy="600" r="1.3" fill="#5EEAD4"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="6s" begin="0.5s" repeatCount="indefinite"/></circle>
+    <circle cx="600" cy="400" r="2" fill="#FFFFFF" opacity="0.6"><animate attributeName="opacity" values="1;0.4;1" dur="4.8s" repeatCount="indefinite"/></circle>
+  </g>
+
+</svg>

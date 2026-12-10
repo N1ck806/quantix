@@ -1,0 +1,1021 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cabinet.css') }}?v=5">
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/account.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/cabinet.js') }}?v=6"></script>
+{% endblock %}
+{% block content %}
+<div class="account-page cab-page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span class="flash-icon">{{ '✓' if category == 'success' else '⚠' if category == 'error' else 'ℹ' }}</span>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if is_own %}
+    {% set s = cabinet.summary %}
+    {% set act = cabinet.activity %}
+
+    <section class="cab-hero" data-cab-hero>
+      <div class="cab-hero__art" aria-hidden="true">
+        <span class="cab-hero__grid"></span>
+        <span class="cab-hero__orb cab-hero__orb--a"></span>
+        <span class="cab-hero__orb cab-hero__orb--b"></span>
+        <span class="cab-hero__orb cab-hero__orb--c"></span>
+        <span class="cab-hero__glyph">∑</span>
+        <span class="cab-hero__scan"></span>
+      </div>
+
+      <div class="cab-hero__identity">
+        <div class="account-avatar-wrap cab-avatar-wrap">
+          {% if user.avatar %}
+            <img class="account-avatar cab-avatar" src="{{ user.avatar }}" alt="Avatar" draggable="false">
+          {% else %}
+            <div class="account-avatar cab-avatar account-avatar--initials" style="--avatar-hue: {{ profile.avatar_hue }}">{{ profile.initials }}</div>
+          {% endif %}
+          <span class="cab-avatar__status" title="Аккаунт активен"></span>
+          <button class="avatar-edit-btn" type="button" aria-label="Edit avatar" title="Edit avatar" data-i18n-aria-label="profile.edit_avatar" data-i18n-title="profile.edit_avatar">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span class="avatar-edit-label" data-i18n="profile.edit_avatar">Редактировать аватар</span>
+          </button>
+          <form class="avatar-upload-form" id="avatarUploadForm" method="POST" enctype="multipart/form-data" style="display:none;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="file" name="avatar" id="avatarFileInput" accept="image/png,image/jpeg,image/jpg,image/webp">
+          </form>
+        </div>
+
+        <div class="cab-identity">
+          <span class="cab-kicker"><span class="cab-kicker__pulse"></span><span data-i18n="profile.cabinet">Личный кабинет</span><span class="cab-kicker__sep">/</span><span>{{ s.level_label }}</span></span>
+          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}</h1>
+          <div class="account-meta cab-meta">
+            <span><span class="account-meta__icon">📱</span>{{ user.phone }}</span>
+            <span><span class="account-meta__icon">🗓</span><span data-i18n="profile.member_since">Участник с</span> {{ profile.created_display }}</span>
+            {% if user.city %}<span><span class="account-meta__icon">📍</span>{{ user.city }}</span>{% endif %}
+            <span><span class="account-meta__icon">⚡</span>{{ s.xp }} XP</span>
+          </div>
+          <div class="account-badges cab-badges">
+            <span class="account-badge role-badge role-{{ user.role }}"><span class="account-badge__dot"></span>
+              {% if user.role == 'student' %}<span data-i18n="role.student">Студент</span>{% elif user.role == 'teacher' %}<span data-i18n="role.teacher">Преподаватель</span>{% elif user.role == 'admin' %}<span data-i18n="role.admin">Администратор</span>{% elif user.role == 'coder' %}<span data-i18n="role.coder">CODER</span>{% else %}<span>{{ user.role }}</span>{% endif %}
+            </span>
+            <span class="account-badge cab-badge--rep"><span class="account-badge__dot"></span>Репутация: {{ user.reputation or 0 }}</span>
+            {% if user.certified_at %}<span class="account-badge cab-badge--cert"><span class="account-badge__dot"></span>✓ Сертифицирован</span>{% endif %}
+            <span class="account-badge is-ok"><span class="account-badge__dot"></span><span data-i18n="profile.active">Аккаунт активен</span></span>
+            <span class="account-badge {{ 'is-ok' if profile.email_linked else 'is-warn' if profile.email_pending else 'is-muted' }}">
+              <span class="account-badge__dot"></span>
+              {% if profile.email_linked %}<span data-i18n="profile.email_linked">Email привязан</span>{% elif profile.email_pending %}<span data-i18n="profile.pending">Ожидает подтверждения</span>{% else %}<span data-i18n="profile.email_not_linked">Email не привязан</span>{% endif %}
+            </span>
+            <span class="account-badge {{ 'is-ok' if profile.telegram_linked else 'is-warn' if profile.telegram_pending else 'is-muted' }}">
+              <span class="account-badge__dot"></span>
+              {% if profile.telegram_linked %}<span data-i18n="profile.telegram_linked">Telegram привязан</span>{% elif profile.telegram_pending %}<span data-i18n="profile.pending">Ожидает подтверждения</span>{% else %}<span data-i18n="profile.telegram_not_linked">Telegram не привязан</span>{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cab-hero__level">
+        <div class="cab-level">
+          <div class="cab-level__ring-wrap">
+            <svg class="cab-level__ring" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="cabRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent)"/>
+                  <stop offset="55%" stop-color="var(--accent-2)"/>
+                  <stop offset="100%" stop-color="var(--accent-3)"/>
+                </linearGradient>
+              </defs>
+              <circle class="cab-level__track" cx="60" cy="60" r="52"/>
+              <circle class="cab-level__value" cx="60" cy="60" r="52" data-ring style="stroke-dashoffset: {{ s.ring_offset }}"/>
+            </svg>
+            <div class="cab-level__center">
+              <strong data-count="{{ s.overall_mastery }}" data-suffix="%">{{ s.overall_mastery }}</strong>
+              <span>освоено</span>
+            </div>
+          </div>
+          <div class="cab-level__caption">
+            <span class="cab-level__eyebrow">Уровень {{ s.level }}</span>
+            <span class="cab-level__label">{{ s.level_label }}</span>
+          </div>
+          <div class="cab-level__xpbar"><span style="width: {{ s.level_progress }}%"></span></div>
+          <small class="cab-level__hint">{{ s.xp }} XP · до следующего уровня {{ s.xp_to_next }}</small>
+        </div>
+      </div>
+
+      <div class="cab-hero__actions">
+        <a href="{{ cabinet.next_topic.url if cabinet.next_topic else url_for('learning.path') }}" class="btn btn-primary cab-btn-glow">
+          <span>Продолжить обучение</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <button class="btn btn-ghost avatar-change-btn" type="button" data-i18n="profile.avatar_change">Сменить аватар</button>
+        <a href="{{ url_for('main.settings') }}#account-profile" class="btn btn-ghost" data-i18n="profile.edit">Редактировать профиль</a>
+        {% if user.avatar %}
+          <button class="btn btn-ghost cab-btn-quiet avatar-remove-btn" type="button" data-i18n="profile.avatar_remove">Удалить аватар</button>
+        {% endif %}
+      </div>
+    </section>
+
+    <nav class="cab-tabs" role="tablist" aria-label="Разделы личного кабинета" data-cab-tabs>
+      <span class="cab-tabs__ink" data-cab-ink aria-hidden="true"></span>
+      <button class="cab-tab is-active" id="cab-tab-overview" role="tab" aria-selected="true" aria-controls="cab-panel-overview" tabindex="0" data-cab-tab="overview">
+        <span class="cab-tab__num">01</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span data-i18n="profile.tab_overview">Обзор</span>
+      </button>
+      <button class="cab-tab" id="cab-tab-performance" role="tab" aria-selected="false" aria-controls="cab-panel-performance" tabindex="-1" data-cab-tab="performance">
+        <span class="cab-tab__num">02</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-7"/></svg>
+        <span data-i18n="profile.tab_performance">Успеваемость</span>
+        <span class="cab-tab__count">{{ s.tests_total }}</span>
+      </button>
+      <button class="cab-tab" id="cab-tab-history" role="tab" aria-selected="false" aria-controls="cab-panel-history" tabindex="-1" data-cab-tab="history">
+        <span class="cab-tab__num">03</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="profile.tab_history">История</span>
+        <span class="cab-tab__count">{{ cabinet.timeline|length }}</span>
+      </button>
+      <button class="cab-tab" id="cab-tab-achievements" role="tab" aria-selected="false" aria-controls="cab-panel-achievements" tabindex="-1" data-cab-tab="achievements">
+        <span class="cab-tab__num">04</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5H5a2 2 0 0 0 2 2h1"/><path d="M16 5h3a2 2 0 0 1-2 2h-1"/><path d="M12 12v5"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-4 3-4s3 2 3 4"/></svg>
+        <span data-i18n="profile.tab_achievements">Достижения</span>
+        <span class="cab-tab__count">{{ cabinet.achievements.earned_count }}/{{ cabinet.achievements.total }}</span>
+      </button>
+      <button class="cab-tab" id="cab-tab-profile" role="tab" aria-selected="false" aria-controls="cab-panel-profile" tabindex="-1" data-cab-tab="profile">
+        <span class="cab-tab__num">05</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+        <span data-i18n="profile.tab_profile">Профиль</span>
+        <span class="cab-tab__count">{{ profile.completion.percent }}%</span>
+      </button>
+    </nav>
+
+    <section class="cab-panel is-active" id="cab-panel-overview" role="tabpanel" aria-labelledby="cab-tab-overview" data-cab-panel="overview">
+      <div class="cab-section-head">
+        <div>
+          <span class="cab-eyebrow">Сводка · {{ now.year }}</span>
+          <h2>С возвращением, {{ user.first_name }}</h2>
+          <p>Коротко о том, как идёт обучение и что стоит открыть дальше.</p>
+        </div>
+        <div class="cab-section-head__aside">
+          <span class="cab-chip {{ 'is-ok' if s.trend == 'up' else 'is-warn' if s.trend == 'down' else 'is-muted' }}">
+            {{ '+' if s.trend_delta > 0 else '' }}{{ s.trend_delta }}% к среднему
+          </span>
+        </div>
+      </div>
+
+      <div class="cab-stat-grid">
+        <article class="cab-stat cab-stat--teal cab-reveal" style="--i: 0">
+          <span class="cab-stat__index">01 / прогресс</span>
+          <span class="cab-stat__label">Освоение программы</span>
+          <span class="cab-stat__value" data-count="{{ s.overall_mastery }}" data-suffix="%">{{ s.overall_mastery }}</span>
+          <span class="cab-stat__hint">{{ s.topics_mastered }} из {{ s.topics_total }} тем освоено</span>
+          <span class="cab-stat__spark" aria-hidden="true">
+            {% for topic in cabinet.topics %}<span style="--h: {{ topic.mastery }}%"></span>{% endfor %}
+          </span>
+        </article>
+        <article class="cab-stat cab-stat--violet cab-reveal" style="--i: 1">
+          <span class="cab-stat__index">02 / результат</span>
+          <span class="cab-stat__label">Средний балл</span>
+          <span class="cab-stat__value" data-count="{{ s.average_score }}" data-suffix="%">{{ s.average_score }}</span>
+          <span class="cab-stat__hint">Лучший результат {{ s.best_percent }}% · {{ s.perfect_count }} идеальных</span>
+        </article>
+        <article class="cab-stat cab-stat--amber cab-reveal" style="--i: 2">
+          <span class="cab-stat__index">03 / практика</span>
+          <span class="cab-stat__label">Заданий решено</span>
+          <span class="cab-stat__value" data-count="{{ s.tasks_solved }}">{{ s.tasks_solved }}</span>
+          <span class="cab-stat__hint">Точность {{ s.accuracy }}% · {{ s.tasks_total }} попыток</span>
+        </article>
+        <article class="cab-stat cab-stat--pink cab-reveal" style="--i: 3">
+          <span class="cab-stat__index">04 / ритм</span>
+          <span class="cab-stat__label">Серия дней</span>
+          <span class="cab-stat__value" data-count="{{ s.streak }}">{{ s.streak }}</span>
+          <span class="cab-stat__hint">Лучшая серия {{ s.best_streak }} дн. · {{ s.active_days }} активных дней</span>
+        </article>
+      </div>
+
+      <div class="cab-overview-grid">
+        <article class="cab-card cab-card--activity cab-reveal" style="--i: 4">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Активность</span>
+              <h3>Ритм занятий</h3>
+              <p>Последние 14 дней: задания, тесты и ежедневные задачи.</p>
+            </div>
+            <span class="cab-chip is-muted">{{ s.active_days }} активных дней</span>
+          </div>
+          <div class="cab-bars" role="img" aria-label="Активность за последние 14 дней">
+            {% for bar in act.bars %}
+              <div class="cab-bar {{ 'is-today' if bar.is_today else '' }}" title="{{ bar.label }}" style="--i: {{ loop.index0 }}">
+                <span class="cab-bar__count">{{ bar.count }}</span>
+                <span class="cab-bar__track"><span class="cab-bar__fill" style="--h: {{ bar.height }}%"></span></span>
+                <span class="cab-bar__label">{{ bar.weekday }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="cab-card cab-card--goal cab-reveal" style="--i: 5">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Фокус недели</span>
+              <h3>Держим темп</h3>
+              <p>Пять активных дней — и неделя засчитана.</p>
+            </div>
+          </div>
+          <div class="cab-goal">
+            <div class="cab-goal__ring" style="background: conic-gradient(var(--accent) 0 {{ act.week_goal.percent }}%, var(--surface-3) {{ act.week_goal.percent }}% 100%);">
+              <span class="cab-goal__hole"></span>
+              <span class="cab-goal__center"><strong>{{ act.week_goal.completed }}</strong><small>из {{ act.week_goal.goal }}</small></span>
+            </div>
+            <div class="cab-goal__copy">
+              <strong>{{ act.week_goal.percent }}% недели</strong>
+              <span>Каждое задание приближает к цели. Начните с одного шага.</span>
+            </div>
+          </div>
+          <div class="cab-action-list">
+            {% for action in cabinet.actions %}
+              <a class="cab-action cab-action--{{ action.tone }}" href="{{ action.url }}">
+                <span class="cab-action__icon">{{ action.icon }}</span>
+                <span class="cab-action__body"><strong>{{ action.title }}</strong><small>{{ action.hint }}</small></span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </a>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+
+      <div class="cab-overview-grid cab-overview-grid--wide">
+        <article class="cab-card cab-card--continue cab-reveal" style="--i: 6">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Продолжить</span>
+              <h3>Следующие темы</h3>
+              <p>То, что вы уже начали — самое время вернуться.</p>
+            </div>
+            <a href="{{ url_for('learning.path') }}" class="cab-card__link">Весь путь →</a>
+          </div>
+          <div class="cab-continue-list">
+            {% for topic in cabinet.continue_topics %}
+              <a class="cab-continue cab-continue--tone-{{ topic.tone }}" href="{{ topic.url }}">
+                <span class="cab-continue__icon">{{ topic.icon }}</span>
+                <span class="cab-continue__body">
+                  <span class="cab-continue__top"><strong>{{ topic.title }}</strong><span>{{ topic.mastery }}%</span></span>
+                  <span class="cab-continue__bar"><span style="--bar: {{ topic.mastery }}%"></span></span>
+                  <span class="cab-continue__meta">{{ topic.level_label }} · {{ topic.solved }}/{{ topic.attempts }} верно</span>
+                </span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </a>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="cab-card cab-card--recent cab-reveal" style="--i: 7">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Пульс</span>
+              <h3>Последние события</h3>
+              <p>Свежие результаты и маленькие победы.</p>
+            </div>
+            <button class="cab-card__link cab-card__link--button" type="button" data-cab-goto="history">Вся история →</button>
+          </div>
+          {% if cabinet.recent_timeline %}
+            <ol class="cab-mini-timeline">
+              {% for event in cabinet.recent_timeline %}
+                <li class="cab-mini-event cab-mini-event--{{ event.tone }}">
+                  <span class="cab-mini-event__dot">{{ event.icon }}</span>
+                  <span class="cab-mini-event__body">
+                    <span class="cab-mini-event__title">{{ event.title }}</span>
+                    <span class="cab-mini-event__meta">{{ event.date_label }}{% if event.time_label %} · {{ event.time_label }}{% endif %} · {{ event.meta }}</span>
+                  </span>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <div class="cab-empty cab-empty--compact">
+              <span class="cab-empty__icon">✦</span>
+              <strong>Пока тихо</strong>
+              <p>Решите первое задание — и здесь появится ваша история.</p>
+            </div>
+          {% endif %}
+        </article>
+      </div>
+
+      <article class="cab-card cab-card--heatmap cab-reveal" style="--i: 8">
+        <div class="cab-card__head cab-card__head--cal">
+          <div>
+            <span class="cab-eyebrow">Карта активности</span>
+            <h3>12 недель обучения</h3>
+            <p>Каждый квадрат — день. Наведите курсор, чтобы увидеть детали.</p>
+          </div>
+          <span class="cab-cal__today{{ '' if act.today_count else ' is-idle' }}">
+            <i aria-hidden="true"></i>
+            {% if act.today_count %}Сегодня · {{ act.today_count }} {{ act.today_word }}{% else %}Сегодня пока тихо{% endif %}
+          </span>
+        </div>
+
+        <div class="cab-cal">
+          <div class="cab-cal__main">
+            <div class="cab-cal__months" aria-hidden="true">
+              {% for month in act.month_labels %}
+                <span class="cab-cal__month" style="--span: {{ month.span }}">{{ month.label }}</span>
+              {% endfor %}
+            </div>
+            <div class="cab-cal__body">
+              <div class="cab-cal__rail" aria-hidden="true">
+                {% for label in act.weekday_labels %}<span>{{ label }}</span>{% endfor %}
+              </div>
+              <div class="cab-cal__scroll">
+                <div class="cab-cal__grid" role="img" aria-label="{{ act.aria_label }}">
+                  {% for week in act.weeks %}
+                    <div class="cab-cal__col" style="--col: {{ loop.index0 }}" aria-hidden="true">
+                      {% for day in week %}
+                        <span class="cab-cal__cell{{ ' is-today' if day.is_today }}{{ ' is-best' if day.is_best }}{{ ' is-future' if day.is_future }}"
+                              data-level="{{ day.level }}"
+                              {% if not day.is_future %}data-tip-title="{{ day.tip_title }}" data-tip-sub="{{ day.tip_sub }}"{% endif %}>
+                          {%- if not day.is_future %}{{ day.day_number }}{% endif -%}
+                        </span>
+                      {% endfor %}
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="cab-cal__foot">
+              <div class="cab-heat-legend" aria-hidden="true">
+                <span>Меньше</span>
+                {% for level in [0, 1, 2, 3, 4] %}<i data-level="{{ level }}"></i>{% endfor %}
+                <span>Больше</span>
+                <span class="cab-cal__key"><i class="cab-cal__key-dot is-today"></i>сегодня</span>
+                <span class="cab-cal__key"><i class="cab-cal__key-dot is-best"></i>лучший</span>
+              </div>
+              <span class="cab-cal__range">{{ act.range_label }}</span>
+            </div>
+          </div>
+
+          <div class="cab-cal__stats">
+            <div class="cab-cal__stat cab-cal__stat--teal">
+              <span class="cab-cal__stat-label">Активных дней</span>
+              <strong>{{ act.window_active_days }}<small>/{{ act.window_days }}</small></strong>
+              <span class="cab-cal__stat-sub">{{ act.active_weeks }} из 12 недель</span>
+              <span class="cab-cal__stat-bar" aria-hidden="true">
+                <i style="--w: {{ (act.window_active_days / act.window_days * 100) | round }}%"></i>
+              </span>
+            </div>
+            <div class="cab-cal__stat cab-cal__stat--violet">
+              <span class="cab-cal__stat-label">Действий</span>
+              <strong>{{ act.window_total_actions }}</strong>
+              <span class="cab-cal__stat-sub">за 12 недель</span>
+              <span class="cab-cal__spark" aria-hidden="true">
+                {% for active in act.week_activity %}<i class="{{ 'is-on' if active }}"></i>{% endfor %}
+              </span>
+            </div>
+            <div class="cab-cal__stat cab-cal__stat--amber">
+              <span class="cab-cal__stat-label">Лучший день</span>
+              <strong class="is-text">{{ act.best_day.label if act.best_day else '—' }}</strong>
+              <span class="cab-cal__stat-sub">
+                {%- if act.best_day %}{{ act.best_day.count }} {{ act.best_day.word }} · {{ act.best_day.weekday }}{% else %}Пока нет данных{% endif -%}
+              </span>
+            </div>
+            <div class="cab-cal__stat cab-cal__stat--pink">
+              <span class="cab-cal__stat-label">Серия</span>
+              <strong>{{ act.streak }}<small> дн.</small></strong>
+              <span class="cab-cal__stat-sub">Рекорд · {{ act.best_streak }}</span>
+              <span class="cab-cal__spark cab-cal__spark--week" aria-hidden="true">
+                {% for day in act.weeks[-1] %}<i class="{{ 'is-on' if day.count > 0 }}{{ ' is-today' if day.is_today }}"></i>{% endfor %}
+              </span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="cab-panel" id="cab-panel-performance" role="tabpanel" aria-labelledby="cab-tab-performance" data-cab-panel="performance" hidden>
+      <div class="cab-section-head">
+        <div>
+          <span class="cab-eyebrow">Академическая сводка</span>
+          <h2>Успеваемость</h2>
+          <p>Результаты тестов, динамика и темы, которые требуют внимания.</p>
+        </div>
+        <div class="cab-section-head__score">
+          <span>Средний балл</span>
+          <strong>{{ s.average_score }}<small>%</small></strong>
+        </div>
+      </div>
+
+      <div class="cab-metric-row">
+        <div class="cab-metric cab-metric--teal">
+          <span class="cab-metric__label">Средний балл</span>
+          <strong>{{ s.average_score }}%</strong>
+          <small>{{ s.tests_total }} попыток</small>
+        </div>
+        <div class="cab-metric cab-metric--violet">
+          <span class="cab-metric__label">Лучший результат</span>
+          <strong>{{ s.best_percent }}%</strong>
+          <small>{{ s.perfect_count }} идеальных</small>
+        </div>
+        <div class="cab-metric cab-metric--amber">
+          <span class="cab-metric__label">Тестов сдано</span>
+          <strong>{{ s.tests_passed }}</strong>
+          <small>уникальных тестов</small>
+        </div>
+        <div class="cab-metric cab-metric--pink">
+          <span class="cab-metric__label">Точность практики</span>
+          <strong>{{ s.accuracy }}%</strong>
+          <small>{{ s.tasks_solved }}/{{ s.tasks_total }}</small>
+        </div>
+      </div>
+
+      <div class="cab-performance-grid">
+        <article class="cab-card cab-card--chart cab-reveal" style="--i: 0">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Динамика</span>
+              <h3>Результаты тестов</h3>
+              <p>Последние {{ cabinet.attempts|length }} попыток в процентах.</p>
+            </div>
+            <span class="cab-chip {{ 'is-ok' if s.trend == 'up' else 'is-warn' if s.trend == 'down' else 'is-muted' }}">
+              {% if s.trend == 'up' %}↑{% elif s.trend == 'down' %}↓{% else %}→{% endif %} {{ '+' if s.trend_delta > 0 else '' }}{{ s.trend_delta }}%
+            </span>
+          </div>
+          {% if cabinet.chart.has_data %}
+            <svg class="cab-chart" viewBox="0 0 {{ cabinet.chart.width }} {{ cabinet.chart.height }}" role="img" aria-label="График результатов тестов">
+              <defs>
+                <linearGradient id="cabChartFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              {% for line in cabinet.chart.grid %}
+                <line x1="{{ cabinet.chart.pad_left }}" x2="{{ cabinet.chart.width - cabinet.chart.pad_right }}" y1="{{ line.y }}" y2="{{ line.y }}" class="cab-chart__gridline"/>
+                <text x="6" y="{{ line.y + 3 }}" class="cab-chart__axis">{{ line.value }}</text>
+              {% endfor %}
+              <polygon points="{{ cabinet.chart.area }}" class="cab-chart__area"/>
+              <polyline points="{{ cabinet.chart.polyline }}" class="cab-chart__line" data-chart-line/>
+              {% for point in cabinet.chart.points %}
+                <circle cx="{{ point.x }}" cy="{{ point.y }}" r="4.5" class="cab-chart__dot {{ 'is-pass' if point.passed else 'is-fail' }}">
+                  <title>{{ point.title }} · {{ point.pct }}%</title>
+                </circle>
+              {% endfor %}
+              {% for label in cabinet.chart.labels %}
+                <text x="{{ label.x }}" y="{{ label.y }}" text-anchor="middle" class="cab-chart__label">{{ label.text }}</text>
+              {% endfor %}
+            </svg>
+          {% else %}
+            <div class="cab-empty">
+              <span class="cab-empty__icon">📈</span>
+              <strong>График пока пуст</strong>
+              <p>Пройдите первый тест, чтобы увидеть динамику результатов.</p>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('learning.tests') }}">К тестам</a>
+            </div>
+          {% endif %}
+        </article>
+
+        <article class="cab-card cab-card--donut cab-reveal" style="--i: 1">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Оценки</span>
+              <h3>Распределение</h3>
+              <p>Как выглядят ваши результаты по шкале.</p>
+            </div>
+          </div>
+          <div class="cab-donut-wrap">
+            <div class="cab-donut" style="background: {{ cabinet.donut.css }};" role="img" aria-label="Распределение оценок">
+              <span class="cab-donut__hole"></span>
+              <span class="cab-donut__center"><strong>{{ cabinet.donut.average }}%</strong><small>средний</small></span>
+            </div>
+            <div class="cab-legend">
+              {% for segment in cabinet.donut.segments %}
+                <span class="cab-legend__row">
+                  <i style="--dot: {{ segment.color }}"></i>
+                  <span>{{ segment.label }}</span>
+                  <strong>{{ segment.count }}</strong>
+                  <small>{{ segment.percent }}%</small>
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+          {% if not cabinet.donut.total %}
+            <p class="cab-muted-note">Пока нет ни одной попытки — распределение появится после первого теста.</p>
+          {% endif %}
+        </article>
+      </div>
+
+      {% if cabinet.strong_topic or cabinet.weak_topic %}
+        <div class="cab-insight-grid">
+          {% if cabinet.strong_topic %}
+            <a class="cab-insight cab-insight--up cab-reveal" style="--i: 2" href="{{ cabinet.strong_topic.url }}">
+              <span class="cab-insight__tag">Сильная сторона</span>
+              <strong>{{ cabinet.strong_topic.icon }} {{ cabinet.strong_topic.title }}</strong>
+              <span>{{ cabinet.strong_topic.mastery }}% освоения · {{ cabinet.strong_topic.solved }} верных</span>
+            </a>
+          {% endif %}
+          {% if cabinet.weak_topic %}
+            <a class="cab-insight cab-insight--down cab-reveal" style="--i: 3" href="{{ cabinet.weak_topic.url }}">
+              <span class="cab-insight__tag">Зона роста</span>
+              <strong>{{ cabinet.weak_topic.icon }} {{ cabinet.weak_topic.title }}</strong>
+              <span>{{ cabinet.weak_topic.mastery }}% освоения · стоит повторить</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="cab-performance-grid cab-performance-grid--bottom">
+        <article class="cab-card cab-card--topics cab-reveal" style="--i: 4">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Темы</span>
+              <h3>Освоение программы</h3>
+              <p>Прогресс по каждой теме учебного пути.</p>
+            </div>
+            <a href="{{ url_for('learning.progress') }}" class="cab-card__link">Подробнее →</a>
+          </div>
+          <div class="cab-topic-list">
+            {% for topic in cabinet.topics %}
+              <a class="cab-topic cab-topic--tone-{{ topic.tone }}" href="{{ topic.url }}">
+                <span class="cab-topic__icon">{{ topic.icon }}</span>
+                <span class="cab-topic__body">
+                  <span class="cab-topic__head"><strong>{{ topic.title }}</strong><span>{{ topic.mastery }}%</span></span>
+                  <span class="cab-topic__bar"><span style="--bar: {{ topic.mastery }}%"></span></span>
+                  <span class="cab-topic__meta"><span>{{ topic.group }}</span><span>{{ topic.solved }}/{{ topic.attempts }} верно</span><span>{{ topic.level_label }}</span></span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="cab-card cab-card--tests cab-reveal" style="--i: 5">
+          <div class="cab-card__head">
+            <div>
+              <span class="cab-eyebrow">Журнал</span>
+              <h3>Последние тесты</h3>
+              <p>Свежие результаты и оценки.</p>
+            </div>
+            <a href="{{ url_for('learning.history') }}" class="cab-card__link">История →</a>
+          </div>
+          {% if cabinet.attempts %}
+            <div class="cab-result-list">
+              {% for attempt in cabinet.attempts[:8] %}
+                <a class="cab-result cab-result--{{ attempt.grade }}" href="{{ attempt.url }}">
+                  <span class="cab-result__body">
+                    <span class="cab-result__title">{{ attempt.title }}</span>
+                    <span class="cab-result__meta">{{ attempt.date_label }}{% if attempt.time_label %} · {{ attempt.time_label }}{% endif %}</span>
+                    <span class="cab-result__bar"><span style="--bar: {{ attempt.pct }}%"></span></span>
+                  </span>
+                  <span class="cab-result__score">{{ attempt.score }}<small>/{{ attempt.max_score }}</small></span>
+                  <span class="cab-result__grade">{{ attempt.grade_short }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="cab-empty cab-empty--compact">
+              <span class="cab-empty__icon">✓</span>
+              <strong>Тестов ещё не было</strong>
+              <p>Первый результат появится здесь.</p>
+            </div>
+          {% endif %}
+        </article>
+      </div>
+
+      <article class="cab-card cab-card--groups cab-reveal" style="--i: 6">
+        <div class="cab-card__head">
+          <div>
+            <span class="cab-eyebrow">Разделы</span>
+            <h3>По направлениям</h3>
+            <p>Средний прогресс по блокам учебного пути.</p>
+          </div>
+        </div>
+        <div class="cab-group-grid">
+          {% for group in cabinet.groups %}
+            <div class="cab-group">
+              <span class="cab-group__icon">{{ group.icon }}</span>
+              <span class="cab-group__body"><strong>{{ group.name }}</strong><small>{{ group.topics }} тем · {{ group.solved }} верных</small></span>
+              <span class="cab-group__value">{{ group.mastery }}%</span>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="cab-panel" id="cab-panel-history" role="tabpanel" aria-labelledby="cab-tab-history" data-cab-panel="history" hidden>
+      <div class="cab-section-head">
+        <div>
+          <span class="cab-eyebrow">Хроника</span>
+          <h2>История успеваемости</h2>
+          <p>Все тесты, практика, ежедневные задачи и достижения в одной ленте.</p>
+        </div>
+        <div class="cab-section-head__aside">
+          <span class="cab-chip is-muted">{{ cabinet.timeline|length }} событий</span>
+        </div>
+      </div>
+
+      <div class="cab-history-toolbar">
+        <div class="cab-filter" role="group" aria-label="Фильтр истории">
+          <button class="cab-filter__btn is-active" type="button" data-history-filter="all" aria-pressed="true">Все <span>{{ cabinet.history_counts.get('all', 0) }}</span></button>
+          <button class="cab-filter__btn" type="button" data-history-filter="test" aria-pressed="false">Тесты <span>{{ cabinet.history_counts.get('test', 0) }}</span></button>
+          <button class="cab-filter__btn" type="button" data-history-filter="practice" aria-pressed="false">Практика <span>{{ cabinet.history_counts.get('practice', 0) }}</span></button>
+          <button class="cab-filter__btn" type="button" data-history-filter="daily" aria-pressed="false">Ежедневные <span>{{ cabinet.history_counts.get('daily', 0) }}</span></button>
+          <button class="cab-filter__btn" type="button" data-history-filter="achievement" aria-pressed="false">Достижения <span>{{ cabinet.history_counts.get('achievement', 0) }}</span></button>
+          <button class="cab-filter__btn" type="button" data-history-filter="assignment" aria-pressed="false">Работы <span>{{ cabinet.history_counts.get('assignment', 0) }}</span></button>
+        </div>
+        <label class="cab-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" placeholder="Поиск по истории…" data-history-search autocomplete="off">
+        </label>
+      </div>
+
+      {% if cabinet.timeline %}
+        <ol class="cab-timeline" data-history-list data-limit="10">
+          {% for event in cabinet.timeline %}
+            <li class="cab-event cab-reveal" data-kind="{{ event.kind }}" data-search="{{ event.search }}" style="--i: {{ loop.index0 % 12 }}">
+              <span class="cab-event__rail">
+                <span class="cab-event__dot cab-event__dot--{{ event.tone }}">{{ event.icon }}</span>
+              </span>
+              <div class="cab-event__card">
+                <div class="cab-event__top">
+                  <span class="cab-event__kind">{{ event.kind_label }}</span>
+                  <time>{{ event.date_label }}{% if event.time_label %} · {{ event.time_label }}{% endif %}</time>
+                </div>
+                <div class="cab-event__title">{{ event.title }}</div>
+                <p class="cab-event__desc">{{ event.subtitle }}</p>
+                <div class="cab-event__bottom">
+                  <span class="cab-event__meta cab-event__meta--{{ event.tone }}">{{ event.meta }}</span>
+                  {% if event.url %}<a href="{{ event.url }}" class="cab-event__link">Открыть <span aria-hidden="true">→</span></a>{% endif %}
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        <div class="cab-empty" data-history-empty hidden>
+          <span class="cab-empty__icon">⌕</span>
+          <strong>Ничего не найдено</strong>
+          <p>Попробуйте другой фильтр или измените запрос.</p>
+        </div>
+        <button class="cab-loadmore" type="button" data-history-more>Показать ещё</button>
+      {% else %}
+        <div class="cab-empty">
+          <span class="cab-empty__icon">◷</span>
+          <strong>История пока пуста</strong>
+          <p>Начните с задания тренажёра или первого теста — события появятся здесь автоматически.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('learning.path') }}">Открыть учебный путь</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="cab-panel" id="cab-panel-achievements" role="tabpanel" aria-labelledby="cab-tab-achievements" data-cab-panel="achievements" hidden>
+      <div class="cab-section-head">
+        <div>
+          <span class="cab-eyebrow">Коллекция</span>
+          <h2>Достижения</h2>
+          <p>Маленькие и большие победы, которые уже в вашем профиле.</p>
+        </div>
+        <div class="cab-section-head__score cab-section-head__score--small">
+          <span>Открыто</span>
+          <strong>{{ cabinet.achievements.earned_count }}<small>/{{ cabinet.achievements.total }}</small></strong>
+        </div>
+      </div>
+
+      <div class="cab-achievement-progress cab-reveal" style="--i: 0">
+        <div class="cab-achievement-progress__head">
+          <span>Прогресс коллекции</span>
+          <strong>{{ cabinet.achievements.percent }}%</strong>
+        </div>
+        <div class="cab-achievement-progress__bar"><span style="--bar: {{ cabinet.achievements.percent }}%"></span></div>
+      </div>
+
+      <div class="cab-history-toolbar cab-history-toolbar--ach">
+        <div class="cab-filter" role="group" aria-label="Фильтр достижений">
+          <button class="cab-filter__btn is-active" type="button" data-ach-filter="all" aria-pressed="true">Все <span>{{ cabinet.achievements.total }}</span></button>
+          <button class="cab-filter__btn" type="button" data-ach-filter="earned" aria-pressed="false">Полученные <span>{{ cabinet.achievements.earned_count }}</span></button>
+          <button class="cab-filter__btn" type="button" data-ach-filter="locked" aria-pressed="false">В процессе <span>{{ cabinet.achievements.locked|length }}</span></button>
+        </div>
+      </div>
+
+      {% if cabinet.achievements['items'] %}
+        <div class="cab-ach-grid" data-ach-grid>
+          {% for achievement in cabinet.achievements['items'] %}
+            <article class="cab-ach {{ 'is-earned' if achievement.earned else 'is-locked' }} cab-reveal" data-ach-state="{{ 'earned' if achievement.earned else 'locked' }}" style="--i: {{ loop.index0 % 12 }}">
+              <span class="cab-ach__medal">{{ achievement.icon }}</span>
+              <span class="cab-ach__body">
+                <span class="cab-ach__state">{{ 'Получено' if achievement.earned else 'Не открыто' }}</span>
+                <h3>{{ achievement.title }}</h3>
+                <p>{{ achievement.description }}</p>
+                {% if achievement.earned %}
+                  <time>{{ achievement.earned_display }}</time>
+                {% else %}
+                  <span class="cab-ach__hint">Продолжайте обучение, чтобы открыть</span>
+                {% endif %}
+              </span>
+              <span class="cab-ach__shine" aria-hidden="true"></span>
+            </article>
+          {% endfor %}
+        </div>
+        <div class="cab-empty" data-ach-empty hidden>
+          <span class="cab-empty__icon">✦</span>
+          <strong>Здесь пока пусто</strong>
+          <p>В этой категории достижений ещё нет.</p>
+        </div>
+      {% else %}
+        <div class="cab-empty">
+          <span class="cab-empty__icon">🏅</span>
+          <strong>Коллекция начнётся с первого шага</strong>
+          <p>Сдайте тест или решите задание — достижения появятся автоматически.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="cab-panel" id="cab-panel-profile" role="tabpanel" aria-labelledby="cab-tab-profile" data-cab-panel="profile" hidden>
+      <div class="cab-section-head">
+        <div>
+          <span class="cab-eyebrow">Аккаунт</span>
+          <h2>Профиль и настройки</h2>
+          <p>Личные данные, привязки и безопасность — всё в одном месте.</p>
+        </div>
+        <div class="cab-section-head__aside">
+          <a href="{{ url_for('main.settings') }}#account-profile" class="cab-card__link">Настройки →</a>
+        </div>
+      </div>
+
+      <div class="cab-profile-stats">
+        <div class="cab-profile-stat">
+          <span class="account-stat__value" data-member-days="{{ profile.member_days }}">{{ profile.member_days }}</span>
+          <span class="account-stat__label" data-member-days-label>Дней с Quantix</span>
+        </div>
+        <div class="cab-profile-stat">
+          <span class="account-stat__value">{{ profile.login_count }}</span>
+          <span class="account-stat__label">Входов в аккаунт</span>
+        </div>
+        <div class="cab-profile-stat">
+          <span class="account-stat__value">{{ s.materials_read }}</span>
+          <span class="account-stat__label">Материалов открыто</span>
+        </div>
+        <div class="cab-profile-stat">
+          <span class="account-stat__value">{{ s.bookmarks }}</span>
+          <span class="account-stat__label">Закладок</span>
+        </div>
+        <div class="cab-profile-stat">
+          <span class="account-stat__value">{{ s.comments }}</span>
+          <span class="account-stat__label">Комментариев</span>
+        </div>
+        <div class="cab-profile-stat">
+          <span class="account-stat__value">{{ s.forum_posts }}</span>
+          <span class="account-stat__label">Сообщений на форуме</span>
+        </div>
+      </div>
+
+      <div class="account-grid cab-profile-grid">
+        <section class="account-card account-card--wide">
+          <div class="account-card__head">
+            <div>
+              <h2 data-i18n="profile.personal_data">Персональные данные</h2>
+              <p data-i18n="profile.personal_hint">Основная информация, которая отображается в вашем профиле.</p>
+            </div>
+            <a href="{{ url_for('main.settings') }}#account-profile" class="account-card__edit" data-i18n="profile.edit_short">Изменить</a>
+          </div>
+          <dl class="account-details">
+            <div><dt data-i18n="profile.first_name">Имя</dt><dd>{{ user.first_name }}</dd></div>
+            <div><dt data-i18n="profile.last_name">Фамилия</dt><dd>{{ user.last_name }}</dd></div>
+            <div><dt data-i18n="profile.patronymic">Отчество</dt><dd>{{ user.patronymic or '—' }}</dd></div>
+            <div><dt data-i18n="profile.phone">Телефон</dt><dd>{{ user.phone }}</dd></div>
+            <div><dt data-i18n="profile.city">Город</dt><dd>{{ user.city or '—' }}</dd></div>
+            <div><dt data-i18n="profile.birth_date">Дата рождения</dt><dd>{{ user.birth_date or '—' }}</dd></div>
+            <div><dt data-i18n="profile.account_id">ID аккаунта</dt><dd>#{{ user.id }}</dd></div>
+            <div><dt data-i18n="profile.created">Аккаунт создан</dt><dd>{{ profile.created_display }}</dd></div>
+          </dl>
+          <div class="account-bio">
+            <h3 data-i18n="profile.bio">О себе</h3>
+            {% if profile.has_bio %}
+              <p>{{ user.bio }}</p>
+            {% else %}
+              <p class="account-muted" data-i18n="profile.no_bio">Пока ничего не рассказано. Добавьте пару слов о себе в настройках.</p>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="account-card">
+          <div class="account-card__head">
+            <div>
+              <h2 data-i18n="profile.completion_title">Заполненность профиля</h2>
+              <p data-i18n="profile.completion_hint">Чем больше данных, тем полезнее личный кабинет.</p>
+            </div>
+            <span class="account-card__percent">{{ profile.completion.percent }}%</span>
+          </div>
+          <div class="account-progress"><span style="width: {{ profile.completion.percent }}%"></span></div>
+          <ul class="account-checklist">
+            {% for item in profile.completion['items'] %}
+              <li class="{{ 'is-done' if item.done else '' }}">
+                <span class="account-checklist__mark">{{ '✓' if item.done else '○' }}</span>
+                <span data-i18n-key="{{ item.key }}">{{ item.fallback }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="account-card">
+          <div class="account-card__head">
+            <div>
+              <h2 data-i18n="profile.linked_accounts">Привязанные аккаунты</h2>
+              <p data-i18n="profile.linked_hint">Каналы, через которые можно получать уведомления.</p>
+            </div>
+            <a href="{{ url_for('main.settings') }}#account-contacts" class="account-card__edit" data-i18n="profile.manage">Управлять</a>
+          </div>
+          <ul class="account-links">
+            <li class="account-link">
+              <span class="account-link__icon">📱</span>
+              <span class="account-link__body">
+                <span class="account-link__label" data-i18n="profile.phone">Телефон</span>
+                <span class="account-link__value">{{ user.phone }}</span>
+              </span>
+              <span class="account-link__badge is-ok" data-i18n="profile.primary">Основной</span>
+            </li>
+            <li class="account-link">
+              <span class="account-link__icon">✉️</span>
+              <span class="account-link__body">
+                <span class="account-link__label" data-i18n="profile.email">Email</span>
+                {% if profile.email_linked %}
+                  <span class="account-link__value">{{ user.email }}</span>
+                {% elif profile.email_pending %}
+                  <span class="account-link__value">{{ user.pending_email }}</span>
+                {% else %}
+                  <span class="account-link__value account-muted" data-i18n="profile.not_linked">Не привязан</span>
+                {% endif %}
+              </span>
+              {% if profile.email_linked %}
+                <span class="account-link__badge is-ok" data-i18n="profile.email_linked">Email привязан</span>
+              {% elif profile.email_pending %}
+                <span class="account-link__badge is-warn" data-i18n="profile.pending">Ожидает</span>
+              {% endif %}
+              <a href="{{ url_for('main.settings') }}#account-contacts" class="account-link__action" data-i18n="profile.manage">Управлять</a>
+            </li>
+            <li class="account-link">
+              <span class="account-link__icon">✈️</span>
+              <span class="account-link__body">
+                <span class="account-link__label" data-i18n="profile.telegram">Telegram</span>
+                {% if profile.telegram_linked %}
+                  <span class="account-link__value">{% if user.telegram_username %}@{{ user.telegram_username }}{% else %}{{ user.telegram_chat_id }}{% endif %}</span>
+                {% elif profile.telegram_pending %}
+                  <span class="account-link__value account-muted" data-i18n="profile.pending">Ожидает подтверждения</span>
+                {% else %}
+                  <span class="account-link__value account-muted" data-i18n="profile.not_linked">Не привязан</span>
+                {% endif %}
+              </span>
+              {% if profile.telegram_linked %}
+                <span class="account-link__badge is-ok" data-i18n="profile.telegram_linked">Telegram привязан</span>
+              {% elif profile.telegram_pending %}
+                <span class="account-link__badge is-warn" data-i18n="profile.pending">Ожидает</span>
+              {% endif %}
+              <a href="{{ url_for('main.settings') }}#account-contacts" class="account-link__action" data-i18n="profile.manage">Управлять</a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="account-card">
+          <div class="account-card__head">
+            <div>
+              <h2 data-i18n="profile.security">Безопасность</h2>
+              <p data-i18n="profile.security_hint">Данные о входе и защите аккаунта.</p>
+            </div>
+          </div>
+          <ul class="account-security">
+            <li>
+              <span data-i18n="profile.password">Пароль</span>
+              <span class="account-security__value">••••••••</span>
+              <a href="{{ url_for('main.settings') }}#account-security" class="account-link-inline" data-i18n="profile.change">Изменить</a>
+            </li>
+            <li>
+              <span data-i18n="profile.last_login">Последний вход</span>
+              <span class="account-security__value">{{ profile.last_login_display }}</span>
+            </li>
+            <li>
+              <span data-i18n="profile.login_count">Количество входов</span>
+              <span class="account-security__value">{{ profile.login_count }}</span>
+            </li>
+            <li>
+              <span data-i18n="profile.session">Текущая сессия</span>
+              <span class="account-security__value account-security__ok" data-i18n="profile.session_active">Активна</span>
+            </li>
+          </ul>
+          <div class="cab-security-actions">
+            <a href="{{ url_for('auth.two_factor_setup') }}" class="btn btn-ghost btn-sm">Двухфакторная защита</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm" data-i18n="auth.logout">Выйти</a>
+          </div>
+        </section>
+
+        <section class="account-card account-card--wide">
+          <div class="account-card__head">
+            <div>
+              <h2 data-i18n="profile.quick_actions">Быстрые действия</h2>
+              <p data-i18n="profile.quick_hint">Продолжите работу с платформой.</p>
+            </div>
+          </div>
+          <div class="account-quick">
+            <a href="{{ url_for('laboratory.index') }}">
+              <span class="account-quick__icon">∑</span>
+              <span><strong data-i18n="profile.open_lab">Лаборатория</strong><small data-i18n="profile.open_lab_desc">25 инструментов для расчётов</small></span>
+            </a>
+            <a href="{{ url_for('library.index') }}">
+              <span class="account-quick__icon">📚</span>
+              <span><strong data-i18n="profile.open_library">Библиотека</strong><small data-i18n="profile.open_library_desc">Теория, формулы и справочники</small></span>
+            </a>
+            <a href="{{ url_for('main.settings') }}#account-contacts">
+              <span class="account-quick__icon">🔗</span>
+              <span><strong data-i18n="profile.open_contacts">Привязки</strong><small data-i18n="profile.open_contacts_desc">Email и Telegram</small></span>
+            </a>
+            <a href="{{ url_for('main.achievements') }}">
+              <span class="account-quick__icon">🏅</span>
+              <span><strong>Достижения</strong><small>Коллекция наград Quantix</small></span>
+            </a>
+            <a href="{{ url_for('bookmarks.index') }}">
+              <span class="account-quick__icon">🔖</span>
+              <span><strong>Закладки</strong><small>Сохранённые материалы</small></span>
+            </a>
+            <a href="{{ url_for('main.view_history') }}">
+              <span class="account-quick__icon">◷</span>
+              <span><strong>История просмотров</strong><small>Куда вы заходили</small></span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  {% else %}
+    <section class="cab-hero cab-hero--public">
+      <div class="cab-hero__art" aria-hidden="true">
+        <span class="cab-hero__grid"></span>
+        <span class="cab-hero__orb cab-hero__orb--a"></span>
+        <span class="cab-hero__orb cab-hero__orb--b"></span>
+        <span class="cab-hero__glyph">∑</span>
+      </div>
+      <div class="cab-hero__identity">
+        <div class="account-avatar-wrap cab-avatar-wrap">
+          {% if user.avatar %}
+            <img class="account-avatar cab-avatar" src="{{ user.avatar }}" alt="Avatar" draggable="false">
+          {% else %}
+            <div class="account-avatar cab-avatar account-avatar--initials" style="--avatar-hue: {{ profile.avatar_hue }}">{{ profile.initials }}</div>
+          {% endif %}
+        </div>
+        <div class="cab-identity">
+          <span class="cab-kicker"><span class="cab-kicker__pulse"></span><span data-i18n="profile.public_profile">Профиль пользователя</span></span>
+          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}</h1>
+          <div class="account-meta cab-meta">
+            <span><span class="account-meta__icon">🗓</span><span data-i18n="profile.member_since">Участник с</span> {{ profile.created_display }}</span>
+            {% if user.city %}<span><span class="account-meta__icon">📍</span>{{ user.city }}</span>{% endif %}
+          </div>
+          <div class="account-badges cab-badges">
+            <span class="account-badge role-badge role-{{ user.role }}"><span class="account-badge__dot"></span>
+              {% if user.role == 'student' %}<span data-i18n="role.student">Студент</span>{% elif user.role == 'teacher' %}<span data-i18n="role.teacher">Преподаватель</span>{% elif user.role == 'admin' %}<span data-i18n="role.admin">Администратор</span>{% elif user.role == 'coder' %}<span data-i18n="role.coder">CODER</span>{% else %}<span>{{ user.role }}</span>{% endif %}
+            </span>
+            <span class="account-badge is-ok"><span class="account-badge__dot"></span><span data-i18n="profile.active">Аккаунт активен</span></span>
+            <span class="account-badge is-muted"><span class="account-badge__dot"></span><span data-i18n="profile.public_note">Публичный профиль</span></span>
+            {% if user.certified_at %}<span class="account-badge cab-badge--cert"><span class="account-badge__dot"></span>✓ Сертифицирован</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="cab-hero__actions">
+        <a href="{{ url_for('auth.users_list') }}" class="btn btn-ghost" data-i18n="profile.all_users">Все пользователи</a>
+        {% if g.user %}<a href="{{ url_for('auth.profile') }}" class="btn btn-primary" data-i18n="profile.my_profile">Мой профиль</a>{% endif %}
+      </div>
+    </section>
+
+    <div class="cab-public-grid">
+      <section class="cab-card">
+        <div class="cab-card__head">
+          <div>
+            <span class="cab-eyebrow">Публичная карточка</span>
+            <h2 data-i18n="profile.about_user">О пользователе</h2>
+            <p data-i18n="profile.public_hint">Публичная информация профиля Quantix.</p>
+          </div>
+        </div>
+        <dl class="account-details">
+          <div><dt data-i18n="profile.first_name">Имя</dt><dd>{{ user.first_name }}</dd></div>
+          <div><dt data-i18n="profile.last_name">Фамилия</dt><dd>{{ user.last_name }}</dd></div>
+          <div><dt data-i18n="profile.city">Город</dt><dd>{{ user.city or '—' }}</dd></div>
+          <div><dt data-i18n="profile.member_since">Участник с</dt><dd>{{ profile.created_display }}</dd></div>
+        </dl>
+        <div class="account-bio">
+          <h3 data-i18n="profile.bio">О себе</h3>
+          {% if profile.has_bio %}
+            <p>{{ user.bio }}</p>
+          {% else %}
+            <p class="account-muted" data-i18n="profile.no_public_bio">Пользователь пока не добавил информацию о себе.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div class="profile-back">
+      <a href="{{ url_for('auth.users_list') }}" class="btn btn-ghost" data-i18n="profile.all_users">Все пользователи</a>
+      {% if g.user %}
+        <a href="{{ url_for('auth.profile') }}" class="btn btn-primary" data-i18n="profile.my_profile">Мой профиль</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

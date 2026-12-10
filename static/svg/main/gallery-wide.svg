@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="Визуализация функций">
+  
+  <rect width="800" height="300" fill="transparent"/>
+  
+  <g stroke="rgba(255,255,255,0.15)" stroke-width="1">
+    <line x1="40" y1="150" x2="760" y2="150"/>
+    <line x1="400" y1="20" x2="400" y2="280"/>
+  </g>
+  <path d="M40 150 C 100 60, 160 240, 220 150 S 340 60, 400 150 S 520 240, 580 150 S 700 60, 760 150" fill="none" stroke="#3de0c8" stroke-width="2.5"/>
+  <path d="M40 90 C 100 150, 160 210, 220 150 S 340 90, 400 90 S 520 150, 580 210 S 700 150, 760 90" fill="none" stroke="#8b7cff" stroke-width="2" stroke-dasharray="6 4" opacity="0.8"/>
+  <text x="400" y="290" font-family="monospace" font-size="12" fill="#b4bdd6" text-anchor="middle">sin(x) и cos(x) на интервале [-2π, 2π]</text>
+</svg>

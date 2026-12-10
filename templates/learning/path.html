@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Учебный путь — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('path') }}
+    <section class="workspace lpath">
+
+      <header class="lpath__hero">
+        <div class="lpath__hero-text">
+          <span class="lp-eyebrow">Quantix · Учебный путь</span>
+          <h1>Персональная траектория</h1>
+          <p>Семь тем от матриц до статистики. Уровень заданий растёт сам: три верных ответа подряд
+             повышают сложность, два промаха — возвращают на шаг назад.</p>
+          <div class="lpath__actions">
+            <a class="btn btn-primary" href="{{ url_for('learning.daily') }}">Задания на сегодня</a>
+            {% if daily.next %}
+            <a class="btn" href="{{ url_for('learning.train', slug=daily.next.topic) }}">Продолжить: {{ daily.next.topic_title }}</a>
+            {% endif %}
+            {% if due_cards %}
+            <a class="btn btn-ghost" href="{{ url_for('main.srs') }}">Повторить карточки · {{ due_cards }}</a>
+            {% endif %}
+          </div>
+          <div class="lpath__stats">
+            <span><b>{{ streak }}</b> дней подряд</span>
+            <span><b>{{ daily.done }}/{{ daily.total }}</b> сегодня</span>
+            <span><b>{{ overall }}%</b> освоение</span>
+            <a href="{{ url_for('main.achievements') }}">Достижения</a>
+            {% if certified and certified.certified_at %}
+            <span class="lpill lpill--ok">Сертифицирован</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="lpath__ring" style="--p:{{ overall }}">
+          <div class="lpath__ring-inner">
+            <strong>{{ overall }}%</strong>
+            <span>освоено</span>
+          </div>
+        </div>
+      </header>
+
+      {% if daily %}
+      <a class="lpath__daily" href="{{ url_for('learning.daily') }}">
+        <span class="lpath__daily-slot">План на {{ daily.day }}</span>
+        <span class="lpath__daily-title">
+          {% if daily.next %}{{ daily.next.topic_title }} · {{ daily.next.slot }}{% else %}Все задания дня выполнены{% endif %}
+        </span>
+        <span class="lpath__daily-progress">
+          <i style="width:{{ (daily.done / daily.total * 100) if daily.total else 0 }}%"></i>
+        </span>
+        <span class="lpath__daily-count">{{ daily.done }}/{{ daily.total }}</span>
+      </a>
+      {% endif %}
+
+      <div class="lpath__grid">
+        {% for t in topics %}
+        {% set p = t.progress %}
+        <article class="ltopic-card">
+          <div class="ltopic-card__head">
+            <span class="ltopic-card__icon">{{ t.icon }}</span>
+            <div class="ltopic-card__titles">
+              <span class="ltopic-card__group">{{ t.group }}</span>
+              <h2>{{ t.title }}</h2>
+            </div>
+            <span class="llevel llevel--{{ p.level }}">{{ p.level_label }}</span>
+          </div>
+          <p class="ltopic-card__summary">{{ t.summary }}</p>
+          <div class="ltopic-card__metric">
+            <span>Освоение</span><b>{{ p.mastery }}%</b>
+          </div>
+          <div class="lbar"><i style="width:{{ p.mastery }}%"></i></div>
+          <div class="ltopic-card__meta">
+            <span>{{ p.solved }} из {{ p.attempts }} верно</span>
+            <span>серия {{ p.streak }} дн.</span>
+            <span>{{ t.minutes }} мин</span>
+          </div>
+          <div class="ltopic-card__actions">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('learning.train', slug=t.slug) }}">Тренировка</a>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.topic', slug=t.slug) }}">Теория и пример</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if recent %}
+      <section class="lpanel" style="margin-top:18px;">
+        <h2>Последние задания</h2>
+        <table class="lhistory">
+          <thead><tr><th>Задание</th><th>Тема</th><th>Сложность</th><th>Результат</th><th>Дата</th></tr></thead>
+          <tbody>
+            {% for row in recent %}
+            <tr>
+              <td class="lhistory__prompt">{{ row.prompt|truncate(90, true) }}</td>
+              <td>{{ row.topic_icon }} {{ row.topic_title }}</td>
+              <td>{{ ['', 'База', 'Средний', 'Продвинутый'][row.difficulty] if row.difficulty and row.difficulty < 4 else row.difficulty }}</td>
+              <td><span class="lpill {{ 'lpill--ok' if row.is_correct else 'lpill--bad' }}">{{ 'Верно' if row.is_correct else 'Ошибка' }}</span></td>
+              <td class="lhistory__date">{{ (row.created_at or '')[:10] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      {% endif %}
+
+      <section class="lpath__how">
+        <h2>Как работает адаптация</h2>
+        <div class="lpath__how-grid">
+          <div class="lhow">
+            <span class="lhow__num">1</span>
+            <h3>Тема и пример</h3>
+            <p>Сначала теория и разобранный пример с визуальным оформлением ответа.</p>
+          </div>
+          <div class="lhow">
+            <span class="lhow__num">2</span>
+            <h3>Тренировка</h3>
+            <p>Задание приходит в вашем текущем уровне сложности: матрицы, таблицы и графики.</p>
+          </div>
+          <div class="lhow">
+            <span class="lhow__num">3</span>
+            <h3>Усложнение</h3>
+            <p>Серия из трёх верных ответов поднимает уровень темы, два промаха — снижают.</p>
+          </div>
+          <div class="lhow">
+            <span class="lhow__num">4</span>
+            <h3>План на день</h3>
+            <p>Каждый день собирается из слабых тем, повторения и одного задания-вызова.</p>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}"></script>
+{% endblock %}

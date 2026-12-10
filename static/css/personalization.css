@@ -1,0 +1,96 @@
+/* ===== Extended personalization (settings → Интерфейс) ===== */
+h1, h2, h3, h4, h5, h6 { font-weight: var(--font-weight-heading, 700); }
+
+html[data-heading-case="upper"] h1,
+html[data-heading-case="upper"] h2,
+html[data-heading-case="upper"] h3,
+html[data-heading-case="upper"] .st-panel__titles h2,
+html[data-heading-case="upper"] .admin-hero__title {
+  text-transform: uppercase;
+  letter-spacing: .015em;
+}
+
+/* Background texture: a quiet layer inside the fixed backdrop. */
+.qx-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-med) var(--ease);
+}
+html[data-texture="grid"] .qx-bg::after {
+  opacity: .45;
+  background-image:
+    linear-gradient(var(--bg-grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid-color) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
+}
+html[data-texture="dots"] .qx-bg::after {
+  opacity: .5;
+  background-image: radial-gradient(var(--bg-grid-color) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 25%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 25%, transparent 80%);
+}
+html[data-reduced-motion="1"] .qx-bg::after,
+html[data-reduce-effects="1"] .qx-bg::after { display: none; }
+
+/* Scrollbar thickness preference. */
+html[data-scrollbar="thin"] { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-1) 20%, transparent) transparent; }
+html[data-scrollbar="thin"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+html[data-scrollbar="thin"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-1) 18%, transparent); border-radius: 999px; }
+html[data-scrollbar="thin"] ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+html[data-scrollbar="thin"] ::-webkit-scrollbar-track { background: transparent; }
+html[data-scrollbar="hidden"] { scrollbar-width: none; }
+html[data-scrollbar="hidden"] ::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Compact side navigation. */
+html[data-nav-density="compact"] .admin-nav__link { padding-top: 8px; padding-bottom: 8px; }
+html[data-nav-density="compact"] .learning-rail__quick { padding-top: 7px; padding-bottom: 7px; }
+html[data-nav-density="compact"] .st-nav__link { padding-top: 7px; padding-bottom: 7px; }
+html[data-nav-density="compact"] .lab-sidebar .nav-link { padding-top: 6px; padding-bottom: 6px; }
+
+/* ===== Mobile header polish ===== */
+@media (max-width: 900px) {
+  .site-header .header-inner { gap: 10px; min-width: 0; justify-content: flex-start; }
+  .site-header .header-right { gap: 2px; min-width: 0; margin-left: auto; }
+  /* The dropdown is anchored to the header, not to the small avatar, so it
+     never opens past the left/right edge of the screen on narrow phones. */
+  .site-header .profile-dropdown { position: static; }
+  .site-header .profile-menu {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 88px);
+  }
+  .site-header .header-right .nav-link--admin { padding: 6px; border-radius: 10px; }
+  .site-header .header-right .nav-link--admin > span:last-child { display: none; }
+  .site-header .profile-pill { padding: 3px; gap: 4px; }
+  .site-header .profile-pill__text,
+  .site-header .profile-pill__chev { display: none; }
+  .site-header .profile-pill__avatar { width: 34px; height: 34px; font-size: 13px; }
+  .site-header nav {
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-header .lang-switch__btn { padding: 7px 11px; }
+  .profile-menu { width: min(320px, calc(100vw - 24px)); }
+  .site-header .profile-menu { width: auto; }
+}
+
+@media (max-width: 480px) {
+  .site-header .brand { gap: 8px; }
+  .site-header .brand-logo { width: 36px !important; height: 36px !important; }
+  .site-header .brand-name { font-size: 17px; }
+  .site-header .container { padding: 0 14px; }
+  .site-header .lang-switch__menu { right: -4px; min-width: 165px; }
+  .nav-toggle { width: 36px; height: 36px; }
+  .footer-nav { gap: 12px; }
+  .footer-nav a { font-size: 13px; }
+  .container { padding-left: 14px; padding-right: 14px; }
+}

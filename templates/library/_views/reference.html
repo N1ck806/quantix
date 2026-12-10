@@ -1,0 +1,103 @@
+{% from "library/_macros.html" import inline %}
+<div class="lib-view" data-lib-view="reference" data-lib-title="Обозначения и справка — Библиотека Quantix">
+  <section class="library-hero library-hero--compact">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="{{ url_for('library.index') }}" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current" data-i18n="library.reference_title">Обозначения и справка</span>
+      </nav>
+      <span class="hero-eyebrow" data-i18n="library.reference_eyebrow">Quantix · Справочные материалы</span>
+      <h1 data-i18n="library.reference_title">Обозначения и справка</h1>
+      <p class="library-hero__lead" data-i18n="library.reference_lead">
+        Символы, константы, синтаксис ввода и типичные ошибки — чтобы быстрее читать формулы и работать в лаборатории.
+      </p>
+      <nav class="reference-nav" aria-label="Reference sections">
+        <a href="#notation" data-i18n="library.notation">Обозначения</a>
+        <a href="#constants" data-i18n="library.constants">Константы</a>
+        <a href="#syntax" data-i18n="library.syntax">Синтаксис ввода</a>
+        <a href="#glossary" data-i18n="library.glossary">Глоссарий</a>
+        <a href="#pitfalls" data-i18n="library.pitfalls">Типичные ошибки</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="container reference-layout">
+    <section class="reference-card" id="notation">
+      <div class="reference-card__head">
+        <span class="reference-card__icon">λ</span>
+        <div><h2 data-i18n="library.notation">Обозначения</h2><p data-i18n="library.notation_sub">Символы, которые встречаются в формулах и результатах.</p></div>
+      </div>
+      <div class="reference-table">
+        {% for item in reference.notation %}
+        <div class="reference-row">
+          <span class="reference-symbol">{{ item.symbol }}</span>
+          <span class="reference-meaning">{{ inline(item.meaning) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="reference-card" id="constants">
+      <div class="reference-card__head">
+        <span class="reference-card__icon">π</span>
+        <div><h2 data-i18n="library.constants">Константы</h2><p data-i18n="library.constants_sub">Числа, которые часто нужны при вычислениях.</p></div>
+      </div>
+      <div class="reference-table">
+        {% for item in reference.constants %}
+        <div class="reference-row">
+          <span class="reference-symbol reference-symbol--wide">{{ item.symbol }}</span>
+          <span class="reference-meaning">{{ inline(item.meaning) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="reference-card" id="syntax">
+      <div class="reference-card__head">
+        <span class="reference-card__icon">⌨</span>
+        <div><h2 data-i18n="library.syntax">Синтаксис ввода</h2><p data-i18n="library.syntax_sub">Примеры выражений для полей лаборатории.</p></div>
+      </div>
+      <div class="reference-table">
+        {% for item in reference.syntax %}
+        <div class="reference-row">
+          <code class="reference-code">{{ item.input }}</code>
+          <span class="reference-meaning">{{ inline(item.meaning) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="reference-card" id="glossary">
+      <div class="reference-card__head">
+        <span class="reference-card__icon">≡</span>
+        <div><h2 data-i18n="library.glossary">Глоссарий</h2><p data-i18n="library.glossary_sub">Короткие определения ключевых терминов.</p></div>
+      </div>
+      <div class="glossary-grid">
+        {% for item in reference.glossary %}
+        <article class="glossary-item">
+          <h3>{{ inline(item.term) }}</h3>
+          <p>{{ inline(item.meaning) }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="reference-card" id="pitfalls">
+      <div class="reference-card__head">
+        <span class="reference-card__icon">!</span>
+        <div><h2 data-i18n="library.pitfalls">Типичные ошибки</h2><p data-i18n="library.pitfalls_sub">Что проверить, если результат выглядит странно.</p></div>
+      </div>
+      <div class="pitfall-list">
+        {% for item in reference.pitfalls %}
+        <article class="pitfall-item">
+          <h3>{{ inline(item.problem) }}</h3>
+          <p>{{ inline(item.fix) }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>

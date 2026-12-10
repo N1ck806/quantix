@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}{{ test.title }} — Обучение
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('tests') }}
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>{{ test.title }}</h1>
+        {% if test.time_limit and test.time_limit > 0 %}<div id="timer" style="font-family:var(--mono);font-size:20px;color:var(--accent);margin-bottom:12px;">{{ test.time_limit }}:00</div>{% endif %}
+        <p>{{ test.description }}</p>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% for q in questions %}
+          <div class="lab-panel" style="margin-bottom:16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);">
+            <p><strong>{{ loop.index }}. {{ q.text if is_gen else q.text }}</strong></p>
+            {% if is_gen %}
+              {% for opt in q.options %}
+              <label style="display:block;margin:4px 0;"><input type="radio" name="q_{{ q.idx }}" value="{{ opt }}"> {{ opt }}</label>
+              {% endfor %}
+            {% elif not is_gen and q.options_json %}
+              {% for opt in q.options_json.split(',') %}
+              <label style="display:block;margin:4px 0;"><input type="radio" name="q_{{ q.id }}" value="{{ opt.strip() }}"> {{ opt.strip() }}</label>
+              {% endfor %}
+            {% else %}
+              <input type="text" name="q_{{ q.idx if is_gen else q.id }}" class="account-input" style="width:100%;">
+            {% endif %}
+            {% if not is_gen and q.hints_json %}
+              <div class="hints" data-qid="{{ q.id }}" style="margin-top:8px;">
+                <input type="hidden" name="hints_{{ q.id }}" value="0" class="hint-count">
+                <button type="button" class="btn btn-ghost btn-sm hint-btn">Подсказка</button>
+                <div class="hint-list" style="margin-top:6px;color:var(--text-2);font-size:13px;"></div>
+              </div>
+              <script type="application/json" class="hint-data" data-qid="{{ q.id }}">{{ q.hints_json|json_for_script }}</script>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <script>
+          (function(){
+            document.querySelectorAll('.hint-btn').forEach(function(btn){
+              btn.addEventListener('click', function(){
+                const wrap = btn.closest('.hints');
+                const qid = wrap.dataset.qid;
+                const dataEl = document.querySelector('.hint-data[data-qid="'+qid+'"]');
+                const hints = JSON.parse(dataEl.textContent);
+                const list = wrap.querySelector('.hint-list');
+                const countInput = wrap.querySelector('.hint-count');
+                let used = parseInt(countInput.value,10) || 0;
+                if (used < hints.length) {
+                  const p = document.createElement('p');
+                  p.textContent = 'Подсказка ' + (used+1) + ': ' + hints[used];
+                  list.appendChild(p);
+                  used += 1;
+                  countInput.value = used;
+                } else {
+                  btn.disabled = true;
+                  btn.textContent = 'Подсказок больше нет';
+                }
+              });
+            });
+          })();
+          </script>
+          {% if test.time_limit and test.time_limit > 0 %}
+          <script>
+          (function(){
+            const timerEl = document.getElementById('timer');
+            let remaining = {{ test.time_limit }} * 60;
+            const form = document.querySelector('form');
+            const tick = function(){
+              if (remaining <= 0) { form.submit(); return; }
+              remaining -= 1;
+              const m = Math.floor(remaining/60);
+              const sec = remaining % 60;
+              timerEl.textContent = m + ':' + (sec<10?'0':'') + sec;
+            };
+            setInterval(tick, 1000);
+          })();
+          </script>
+          {% endif %}
+          <button type="submit" class="btn btn-primary" data-i18n="common.submit">Отправить</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

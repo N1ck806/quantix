@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Поиск — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1 data-i18n="search.title">Поиск</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('main.index') }}" class="nav-link">Главная</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="search.title">Поиск</h1>
+        <form method="GET" action="{{ url_for('main.search') }}">
+          <input type="text" name="q" value="{{ q }}" placeholder="Введите запрос" style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Искать</button>
+        </form>
+        {% if q %}
+        <h2>Результаты: {{ results|length }}</h2>
+        {% if results %}
+        <ul>
+        {% for r in results %}
+          <li><a href="{{ r.url }}">{{ r.title }}</a> <small>({{ r.kind }})</small><br><span style="color:var(--text-3);font-size:12px;">{{ r.snippet }}</span></li>
+        {% endfor %}
+        </ul>
+        {% else %}
+        <p>Ничего не найдено.</p>
+        {% endif %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

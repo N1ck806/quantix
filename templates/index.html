@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% block title %}Quantix — математическая платформа{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=2">
+{% endblock %}
+{% block content %}
+<div class="qx-home">
+
+  <!-- ================= Hero ================= -->
+  <section class="qx-hero">
+    <div class="qx-hero__mesh" aria-hidden="true"></div>
+    <div class="qx-hero__glow" aria-hidden="true"></div>
+    <div class="container qx-hero__inner">
+      <div class="qx-hero__copy">
+        <span class="qx-eyebrow"><span class="qx-eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Quantix · математическая платформа</span></span>
+        <h1 class="qx-hero__title">
+          <span>Математика,</span>
+          <span>которую можно</span>
+          <span class="qx-gradient">посчитать</span>
+        </h1>
+        <p class="qx-hero__lead" data-i18n="hero.subtitle">Изучайте идеи, считайте с помощью Python, визуализируйте интерактивные графики. Библиотека теории и лаборатория вычислений — в одном месте.</p>
+        <div class="qx-hero__actions">
+          <a class="btn btn-primary qx-btn-lg" href="{{ url_for('laboratory.index') }}">
+            <span data-i18n="hero.cta.lab">Открыть лабораторию</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn qx-btn-lg" href="{{ url_for('library.index') }}" data-i18n="hero.cta.library">Перейти в библиотеку</a>
+          <a class="btn btn-ghost qx-btn-lg qx-btn-pdf" href="{{ url_for('main.pdf_report') }}" download>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Скачать PDF</span>
+          </a>
+        </div>
+        <dl class="qx-hero__stats">
+          <div><dt>6</dt><dd data-i18n="hero.stat.directions">направлений</dd></div>
+          <div><dt>29</dt><dd data-i18n="hero.stat.tools">инструментов</dd></div>
+          <div><dt>12</dt><dd>пресетов темы</dd></div>
+          <div><dt>3</dt><dd>языка</dd></div>
+        </dl>
+      </div>
+
+      <aside class="qx-console" aria-label="Пример вычисления в лаборатории Quantix">
+        <div class="qx-console__bar">
+          <span class="qx-console__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="qx-console__path">quantix://core/linear-algebra</span>
+          <span class="qx-console__live"><i aria-hidden="true"></i>exact</span>
+        </div>
+        <div class="qx-console__body">
+          <div class="qx-console__line qx-console__line--in">
+            <span class="qx-console__tag">A</span>
+            <code>[[ 2, 1 ],<br>&nbsp;[ 1, 3 ]]</code>
+          </div>
+          <div class="qx-console__divider" aria-hidden="true"></div>
+          <div class="qx-console__line qx-console__line--out">
+            <span class="qx-console__tag">det</span><code>5</code>
+          </div>
+          <div class="qx-console__line qx-console__line--out">
+            <span class="qx-console__tag">A⁻¹</span><code>[[ 3/5, −1/5 ], [ −1/5, 2/5 ]]</code>
+          </div>
+          <div class="qx-console__line qx-console__line--accent">
+            <span class="qx-console__tag">λ</span><code>3.618 · 1.382</code>
+          </div>
+          <svg class="qx-console__spark" viewBox="0 0 320 70" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="qxSpark" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="60%" stop-color="var(--accent-2)"/>
+                <stop offset="100%" stop-color="var(--accent-3)"/>
+              </linearGradient>
+              <linearGradient id="qxSparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path class="qx-spark__area" d="M0 58 L0 46 L36 40 L72 47 L108 30 L144 34 L180 20 L216 26 L252 12 L288 18 L320 8 L320 70 L0 70 Z" fill="url(#qxSparkFill)"/>
+            <path class="qx-spark__line" d="M0 46 L36 40 L72 47 L108 30 L144 34 L180 20 L216 26 L252 12 L288 18 L320 8" fill="none" stroke="url(#qxSpark)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="qx-console__foot">
+          <span>точные дроби</span>
+          <span>шаги решения</span>
+          <span>графики</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="container">
+      <div class="qx-marquee" aria-hidden="true">
+        <span>Линейная алгебра</span><i>✦</i>
+        <span>Анализ</span><i>✦</i>
+        <span>Геометрия</span><i>✦</i>
+        <span>Вероятность</span><i>✦</i>
+        <span>Численные методы</span><i>✦</i>
+        <span>Визуализации</span><i>✦</i>
+        <span>Библиотека</span><i>✦</i>
+        <span>Обучение</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Modules ================= -->
+  <section id="features" class="qx-section qx-modules reveal-on-scroll">
+    <div class="container">
+      <header class="qx-head">
+        <span class="qx-head__index">01</span>
+        <div class="qx-head__text">
+          <h2 data-i18n="home.features_title">Всё, что нужно для математики</h2>
+          <p data-i18n="home.features_sub">Выжимка возможностей платформы — от теории до вычислений и визуализаций.</p>
+        </div>
+        <a class="qx-head__link" href="{{ url_for('laboratory.index') }}">Открыть лабораторию →</a>
+      </header>
+
+      <div class="qx-bento">
+        <article class="qx-mod qx-mod--wide qx-reveal-item">
+          <span class="qx-mod__no">01</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <h3 data-i18n="home.p_lab_title">Лаборатория</h3>
+          <p data-i18n="home.p_lab_desc">40+ инструментов: матрицы, анализ, регрессия, геометрия, вероятность, численные методы</p>
+          <a class="qx-mod__cta" href="{{ url_for('laboratory.index') }}">Считать →</a>
+        </article>
+
+        <article class="qx-mod qx-mod--wide qx-reveal-item">
+          <span class="qx-mod__no">02</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <h3 data-i18n="home.p_lib_title">Библиотека</h3>
+          <p data-i18n="home.p_lib_desc">Теория, формулы, справочник обозначений, примеры с решениями</p>
+          <a class="qx-mod__cta" href="{{ url_for('library.index') }}">Читать →</a>
+        </article>
+
+        <article class="qx-mod qx-reveal-item">
+          <span class="qx-mod__no">03</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <h3 data-i18n="home.p_learn_title">Обучение</h3>
+          <p data-i18n="home.p_learn_desc">Тесты, материалы, группы, сертификация, история</p>
+          <a class="qx-mod__cta" href="{{ url_for('learning.index') }}">Учиться →</a>
+        </article>
+
+        <article class="qx-mod qx-reveal-item">
+          <span class="qx-mod__no">04</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <h3 data-i18n="home.p_3d_title">3D-визуализации</h3>
+          <p data-i18n="home.p_3d_desc">Преобразования, поверхности, Монте-Карло</p>
+          <a class="qx-mod__cta" href="{{ url_for('main.lab3d') }}">Смотреть →</a>
+        </article>
+
+        <article class="qx-mod qx-reveal-item">
+          <span class="qx-mod__no">05</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <h3 data-i18n="home.p_daily_title">Ежедневная практика</h3>
+          <p data-i18n="home.p_daily_desc">Streak, достижения, лидерборд, SRS-карточки</p>
+          <a class="qx-mod__cta" href="{{ url_for('main.daily') }}">Продолжить →</a>
+        </article>
+
+        <article class="qx-mod qx-reveal-item">
+          <span class="qx-mod__no">06</span>
+          <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="13.5" cy="6.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 10.5c1.5 0 2.5 1 2.5 2.5v6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 19l4-4 3 3 4-6 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3 data-i18n="home.p_cust_title">Кастомизация</h3>
+          <p data-i18n="home.p_cust_desc">Темы, цвета, фон, радиус, шрифт, анимации</p>
+          <a class="qx-mod__cta" href="{{ url_for('main.settings') }}">Настроить →</a>
+        </article>
+
+        <article class="qx-mod qx-mod--slim qx-reveal-item">
+          <span class="qx-mod__icon" aria-hidden="true">★</span>
+          <h3 data-i18n="home.p_bm_title">Закладки и поиск</h3>
+          <p data-i18n="home.p_bm_desc">Сохраняйте страницы, ищите по всему контенту</p>
+        </article>
+
+        <article class="qx-mod qx-mod--slim qx-reveal-item">
+          <span class="qx-mod__icon" aria-hidden="true">◍</span>
+          <h3 data-i18n="home.p_comm_title">Сообщество</h3>
+          <p data-i18n="home.p_comm_desc">Комментарии, профили, форум, сертификация</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Workflow ================= -->
+  <section id="workflow" class="qx-section qx-flow reveal-on-scroll">
+    <div class="container">
+      <header class="qx-head">
+        <span class="qx-head__index">02</span>
+        <div class="qx-head__text">
+          <h2 data-i18n="home.workflow_title">Как это работает</h2>
+          <p data-i18n="home.workflow_sub">Четыре шага от идеи до результата.</p>
+        </div>
+      </header>
+      <ol class="qx-track">
+        <li class="qx-step qx-reveal-item">
+          <span class="qx-step__num">01</span>
+          <div class="qx-step__body">
+            <h3 data-i18n="home.w1_title">Изучите теорию</h3>
+            <p data-i18n="home.w1_desc">Откройте библиотеку: объяснения, понятия и формулы по выбранной теме.</p>
+          </div>
+        </li>
+        <li class="qx-step qx-reveal-item">
+          <span class="qx-step__num">02</span>
+          <div class="qx-step__body">
+            <h3 data-i18n="home.w2_title">Посчитайте</h3>
+            <p data-i18n="home.w2_desc">Перейдите в лабораторию и введите данные — получите точный результат.</p>
+          </div>
+        </li>
+        <li class="qx-step qx-reveal-item">
+          <span class="qx-step__num">03</span>
+          <div class="qx-step__body">
+            <h3 data-i18n="home.w3_title">Визуализируйте</h3>
+            <p data-i18n="home.w3_desc">Графики, поверхности и 3D-сцены покажут, что стоит за числами.</p>
+          </div>
+        </li>
+        <li class="qx-step qx-reveal-item">
+          <span class="qx-step__num">04</span>
+          <div class="qx-step__body">
+            <h3 data-i18n="home.w4_title">Закрепите</h3>
+            <p data-i18n="home.w4_desc">Тесты, SRS-карточки и ежедневные задачи помогут запомнить.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= Tools ================= -->
+  <section id="tools" class="qx-section qx-tools reveal-on-scroll">
+    <div class="container">
+      <header class="qx-head">
+        <span class="qx-head__index">03</span>
+        <div class="qx-head__text">
+          <h2 data-i18n="home.tools_title">Инструменты лаборатории</h2>
+          <p data-i18n="home.tools_sub">Более 40 инструментов по 9 разделам — выберите категорию.</p>
+        </div>
+        <span class="qx-head__meta">29 модулей · 9 разделов</span>
+      </header>
+
+      <div class="qx-tools__frame">
+        <div class="tools-tabs" role="tablist" aria-label="Категории инструментов">
+          <button class="tools-tab is-active" data-tab="linear" role="tab" aria-selected="true">Линейная алгебра</button>
+          <button class="tools-tab" data-tab="calc" role="tab" aria-selected="false">Анализ</button>
+          <button class="tools-tab" data-tab="geom" role="tab" aria-selected="false">Геометрия</button>
+          <button class="tools-tab" data-tab="prob" role="tab" aria-selected="false">Вероятность</button>
+          <button class="tools-tab" data-tab="num" role="tab" aria-selected="false">Численные методы</button>
+        </div>
+        <div class="tools-panel is-active" data-panel="linear" role="tabpanel">
+          <span class="tool-chip">Матрицы</span><span class="tool-chip">Определитель</span><span class="tool-chip">Обратная</span><span class="tool-chip">Ранг</span><span class="tool-chip">СЛАУ</span><span class="tool-chip">Собственные значения</span><span class="tool-chip">LU-разложение</span>
+        </div>
+        <div class="tools-panel" data-panel="calc" role="tabpanel">
+          <span class="tool-chip">Производная</span><span class="tool-chip">Интеграл</span><span class="tool-chip">Предел</span><span class="tool-chip">Графики функций</span><span class="tool-chip">Символьные матрицы</span>
+        </div>
+        <div class="tools-panel" data-panel="geom" role="tabpanel">
+          <span class="tool-chip">Векторы</span><span class="tool-chip">Расстояния</span><span class="tool-chip">Площади</span><span class="tool-chip">Объёмы</span><span class="tool-chip">Аналитическая геометрия</span>
+        </div>
+        <div class="tools-panel" data-panel="prob" role="tabpanel">
+          <span class="tool-chip">Комбинаторика</span><span class="tool-chip">Биномиальное распределение</span><span class="tool-chip">Нормальное распределение</span><span class="tool-chip">Статистика</span><span class="tool-chip">Байес</span><span class="tool-chip">Симуляция</span>
+        </div>
+        <div class="tools-panel" data-panel="num" role="tabpanel">
+          <span class="tool-chip">Бисекция</span><span class="tool-chip">Ньютон</span><span class="tool-chip">Интегрирование</span><span class="tool-chip">Интерполяция</span><span class="tool-chip">ОДУ</span><span class="tool-chip">Корни полиномов</span>
+        </div>
+        <div class="qx-tools__foot">
+          <span class="qx-tools__hint">Каждый инструмент показывает результат, шаги и график</span>
+          <a class="btn btn-primary" href="{{ url_for('laboratory.index') }}" data-i18n="hero.cta.lab">Открыть лабораторию</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Directions ================= -->
+  <section id="directions" class="qx-section qx-directions reveal-on-scroll">
+    <div class="container">
+      <header class="qx-head">
+        <span class="qx-head__index">04</span>
+        <div class="qx-head__text">
+          <h2 data-i18n="directions.title">Направления</h2>
+          <p data-i18n="directions.sub">Выберите раздел: теория и формулы — в библиотеке, вычисления — в лаборатории.</p>
+        </div>
+      </header>
+      <div class="dir-grid dir-grid--six qx-dirs">
+        {% set dirs = [
+          ('linear-algebra', 'matrix.png', '01', 'Матрицы', 'dir.matrix', 'Преобразования, определители, системы уравнений, собственные значения.', 'dir.matrix.desc'),
+          ('calculus', 'calculus.png', '02', 'Математический анализ', 'dir.calc', 'Производные, интегралы, пределы, исследование функций.', 'dir.calc.desc'),
+          ('regression', 'regression.png', '03', 'Регрессия', 'dir.reg', 'Метод наименьших квадратов, остатки, коэффициент детерминации R².', 'dir.reg.desc'),
+          ('geometry', 'geometry.png', '04', 'Геометрия', 'dir.geometry', 'Векторы, расстояния, площади, объёмы и аналитическая геометрия.', 'dir.geometry.desc'),
+          ('probability', 'probability.png', '05', 'Вероятность', 'dir.probability', 'Комбинаторика, распределения, описательная статистика и Байес.', 'dir.probability.desc'),
+          ('numerical-methods', 'numerical.png', '06', 'Численные методы', 'dir.numerical', 'Корни, интегралы, производные, интерполяция и дифференциальные уравнения.', 'dir.numerical.desc')
+        ] %}
+        {% for slug, image, index, title, key, desc, desc_key in dirs %}
+        <a class="dir-card qx-dir qx-reveal-item" href="{{ url_for('library.section', slug=slug) }}">
+          <div class="dir-card__media">
+            <img src="{{ url_for('static', filename='img/cards/' ~ image) }}" alt="" loading="lazy" width="768" height="512">
+            <span class="dir-card__media-scrim" aria-hidden="true"></span>
+            <span class="dir-card__index" aria-hidden="true">{{ index }}</span>
+          </div>
+          <div class="qx-dir__body">
+            <h3 data-i18n="{{ key }}">{{ title }}</h3>
+            <p data-i18n="{{ desc_key }}">{{ desc }}</p>
+            <span class="dir-link"><span data-i18n="dir.open">Открыть</span> <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Metrics ================= -->
+  <section id="metrics" class="qx-band reveal-on-scroll">
+    <div class="container">
+      <div class="qx-band__inner">
+        <div class="qx-metric"><span class="metric__num" data-target="6">0</span><span class="metric__label" data-i18n="hero.stat.directions">направлений</span></div>
+        <div class="qx-metric"><span class="metric__num" data-target="29">0</span><span class="metric__label" data-i18n="hero.stat.tools">инструментов</span></div>
+        <div class="qx-metric"><span class="metric__num" data-target="8">0</span><span class="metric__label">разделов</span></div>
+        <div class="qx-metric"><span class="metric__num" data-target="3">0</span><span class="metric__label">языка</span></div>
+        <div class="qx-band__note">
+          <span class="qx-band__dot" aria-hidden="true"></span>
+          Работает офлайн · точная арифметика · открытые данные
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Audience ================= -->
+  <section id="audience" class="qx-section qx-audience reveal-on-scroll">
+    <div class="container">
+      <header class="qx-head">
+        <span class="qx-head__index">05</span>
+        <div class="qx-head__text">
+          <h2 data-i18n="home.audience_title">Для кого Quantix</h2>
+          <p data-i18n="home.audience_sub">Ученики, студенты, преподаватели и все, кто считает.</p>
+        </div>
+      </header>
+      <div class="qx-aud">
+        <article class="qx-aud__card qx-reveal-item">
+          <span class="qx-aud__icon" aria-hidden="true">🎓</span>
+          <h3 data-i18n="home.aud_students">Ученики и студенты</h3>
+          <p data-i18n="home.aud_students_desc">Проверяйте решения, визуализируйте графики, готовьтесь к экзаменам.</p>
+        </article>
+        <article class="qx-aud__card qx-reveal-item">
+          <span class="qx-aud__icon" aria-hidden="true">👩‍🏫</span>
+          <h3 data-i18n="home.aud_teachers">Преподаватели</h3>
+          <p data-i18n="home.aud_teachers_desc">Создавайте тесты, группы, материалы и отслеживайте прогресс.</p>
+        </article>
+        <article class="qx-aud__card qx-reveal-item">
+          <span class="qx-aud__icon" aria-hidden="true">🔬</span>
+          <h3 data-i18n="home.aud_research">Исследователи</h3>
+          <p data-i18n="home.aud_research_desc">Численные методы, регрессия, статистика и точные вычисления.</p>
+        </article>
+        <article class="qx-aud__card qx-reveal-item">
+          <span class="qx-aud__icon" aria-hidden="true">🧠</span>
+          <h3 data-i18n="home.aud_self">Самоучки</h3>
+          <p data-i18n="home.aud_self_desc">Теория, примеры, ежедневные задачи и SRS-карточки для запоминания.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Quick start ================= -->
+  <section id="quickstart" class="qx-section qx-quick reveal-on-scroll">
+    <div class="container">
+      <div class="qx-quick__card">
+        <div class="qx-quick__text">
+          <span class="qx-eyebrow"><span class="qx-eyebrow__dot" aria-hidden="true"></span><span data-i18n="home.qs_eyebrow">Быстрый старт</span></span>
+          <h2 data-i18n="home.qs_title">Начните за 30 секунд</h2>
+          <p data-i18n="home.qs_text">Откройте лабораторию, выберите инструмент, введите данные — получите результат и график.</p>
+          <div class="qx-quick__actions">
+            <a class="btn btn-primary" href="{{ url_for('laboratory.index') }}" data-i18n="hero.cta.lab">Открыть лабораторию</a>
+            <a class="btn btn-ghost" href="{{ url_for('library.index') }}" data-i18n="hero.cta.library">Изучить теорию</a>
+          </div>
+        </div>
+        <div class="qx-quick__preview" aria-hidden="true">
+          <div class="qs-window">
+            <div class="qs-window__bar"><span></span><span></span><span></span><em>quantix · shell</em></div>
+            <div class="qs-window__body">
+              <div class="qs-line qs-line--in">A = [[2, 1],[1, 3]]</div>
+              <div class="qs-line qs-line--out">det(A) = 5</div>
+              <div class="qs-line qs-line--out">A⁻¹ = [[0.6, −0.2],[−0.2, 0.4]]</div>
+              <div class="qs-line qs-line--accent">λ₁ = 3.618, λ₂ = 1.382</div>
+            </div>
+          </div>
+          <div class="qx-quick__badge"><span>фракции</span> · <span>шаги</span> · <span>график</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Library strip ================= -->
+  <section class="qx-section qx-libstrip reveal-on-scroll">
+    <div class="container">
+      <div class="qx-libstrip__card">
+        <div>
+          <span class="qx-eyebrow"><span class="qx-eyebrow__dot" aria-hidden="true"></span><span data-i18n="home.library_eyebrow">Библиотека Quantix</span></span>
+          <h2 data-i18n="home.library_title">Сначала теория, потом вычисления</h2>
+          <p data-i18n="home.library_text">В каждом разделе — краткое объяснение, ключевые понятия, формулы и кнопка перехода к нужному инструменту.</p>
+        </div>
+        <div class="qx-libstrip__links">
+          <a class="btn btn-primary" href="{{ url_for('library.formulas') }}" data-i18n="library.formulas_title">Формулы</a>
+          <a class="btn" href="{{ url_for('library.reference') }}" data-i18n="library.reference_title">Обозначения и справка</a>
+          <a class="btn btn-ghost" href="{{ url_for('library.index') }}" data-i18n="home.library_all">Все разделы</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Finale ================= -->
+  <section class="qx-finale reveal-on-scroll">
+    <div class="container">
+      <div class="qx-finale__card">
+        <div class="qx-finale__mark" aria-hidden="true"></div>
+        <span class="qx-eyebrow"><span class="qx-eyebrow__dot" aria-hidden="true"></span>Quantix · документы</span>
+        <h2 data-i18n="home.cta_title">Готовы начать?</h2>
+        <p data-i18n="home.cta_text">Откройте лабораторию и посчитайте первый пример — или создайте аккаунт, чтобы сохранить прогресс.</p>
+        <div class="qx-finale__actions">
+          {% if g.user %}
+          <a class="btn btn-primary" href="{{ url_for('laboratory.index') }}" data-i18n="hero.cta.lab">Открыть лабораторию</a>
+          <a class="btn" href="{{ url_for('auth.profile') }}" data-i18n="nav.profile">Профиль</a>
+          {% else %}
+          <a class="btn btn-primary" href="{{ url_for('auth.register') }}" data-i18n="auth.register">Регистрация</a>
+          <a class="btn" href="{{ url_for('auth.login') }}" data-i18n="auth.login">Войти</a>
+          {% endif %}
+          <a class="btn btn-ghost" href="{{ url_for('main.pdf_report') }}" download>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Скачать обзор в PDF
+          </a>
+        </div>
+        <p class="qx-finale__note">PDF с эмблемой, вашим профилем и нумерацией страниц — для отчёта или портфолио.</p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const tabs = document.querySelectorAll('.tools-tab');
+  const panels = document.querySelectorAll('.tools-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ t.classList.remove('is-active'); t.setAttribute('aria-selected','false'); });
+      panels.forEach(function(p){ p.classList.remove('is-active'); });
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected','true');
+      const panel = document.querySelector('.tools-panel[data-panel="'+tab.dataset.tab+'"]');
+      if (panel) panel.classList.add('is-active');
+    });
+  });
+})();
+</script>
+<script src="{{ url_for('static', filename='js/HexGrid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=3"></script>
+{% endblock %}

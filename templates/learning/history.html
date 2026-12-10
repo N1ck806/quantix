@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}История — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('history') }}
+    <section class="workspace">
+      <section class="hero reveal-on-scroll" style="padding-top:24px;">
+        <div class="container hero-grid" style="grid-template-columns:1fr;">
+          <div class="hero-text">
+            <span class="hero-eyebrow">Quantix · Обучение</span>
+            <h1>История попыток</h1>
+            <p>Все ваши прохождения тестов и результаты.</p>
+          </div>
+        </div>
+      </section>
+      <div class="container" style="padding-top:24px; padding-bottom:8px;">
+        <div class="lpanel" style="margin-bottom:16px;">
+          <h2>Задания тренажёра</h2>
+          {% if tasks %}
+          <table class="lhistory">
+            <thead><tr><th>Задание</th><th>Тема</th><th>Сложность</th><th>Результат</th><th>Дата</th></tr></thead>
+            <tbody>
+              {% for row in tasks %}
+              <tr>
+                <td class="lhistory__prompt">{{ row.prompt|truncate(90, true) }}</td>
+                <td>{{ row.topic_icon }} {{ row.topic_title }}</td>
+                <td>{{ ['', 'База', 'Средний', 'Продвинутый'][row.difficulty] if row.difficulty and row.difficulty < 4 else row.difficulty }}</td>
+                <td><span class="lpill {{ 'lpill--ok' if row.is_correct else 'lpill--bad' }}">{{ 'Верно' if row.is_correct else 'Ошибка' }}</span></td>
+                <td class="lhistory__date">{{ (row.created_at or '')[:10] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="lpanel__note">Заданий ещё не было — начните с
+            <a href="{{ url_for('learning.path') }}" style="color:var(--accent);">учебного пути</a>.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="container" style="padding-top:24px;">
+        {% if attempts %}
+        <div class="feature-grid" style="grid-template-columns: 1fr;">
+          {% for a in attempts %}
+          <div class="feature-card" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+            <div>
+              <h3 style="margin:0 0 4px;">{{ a.title }}</h3>
+              <p style="margin:0; color:var(--text-3); font-size:12px;">{{ a.started_at }}</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; color:var(--text-1);">{{ a.score }}/{{ a.max_score }}</div>
+              <div style="font-size:12px; color:{% if a.passed %}var(--success){% else %}var(--danger){% endif %};">{{ 'Сдан' if a.passed else 'Не сдан' }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-3);">Попыток ещё не было.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+{% endblock %}

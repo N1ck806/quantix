@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Журнал действий — Админ{% endblock %}
+{% block admin_kicker %}Система{% endblock %}
+{% block admin_title %}Журнал действий{% endblock %}
+{% block admin_subtitle %}Каждое административное изменение фиксируется: кто, что и когда сделал.{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('admin.system') }}" class="btn btn-ghost btn-sm">Состояние системы</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <div class="admin-toolbar">
+      <div>
+        <h2 class="admin-card__title">События</h2>
+        <p class="admin-card__subtitle">Показано {{ pager.from }}–{{ pager.to }} из {{ pager.total }}</p>
+      </div>
+      <form method="get" class="admin-search">
+        <div class="admin-search__field">
+          {{ icon('search', 16) }}
+          <input type="text" name="q" value="{{ q }}" placeholder="Действие, объект или администратор">
+        </div>
+        <div class="admin-role-filter admin-role-filter--plain">
+          <select name="action" class="admin-role-filter__select">
+            <option value="">Все действия</option>
+            {% for item in actions %}
+            <option value="{{ item }}" {% if action == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+          <svg class="admin-role-filter__chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm admin-filter-btn">Найти</button>
+        {% if q or action %}
+        <a href="{{ url_for('admin.audit_log') }}" class="btn btn-ghost btn-sm">Сбросить</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">#</th>
+            <th>Время</th>
+            <th>Администратор</th>
+            <th>Действие</th>
+            <th>Объект</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in logs %}
+          <tr>
+            <td class="admin-muted">{{ entry.id }}</td>
+            <td><span class="admin-cell-stack"><span>{{ entry.created_at }}</span><small>{{ (entry.created_at or '')[:10] }}</small></span></td>
+            <td>
+              <div class="admin-user-cell admin-user-cell--sm">
+                <div class="admin-user-avatar admin-user-avatar--sm">{{ (entry.first_name or 'С')[0] }}{{ (entry.last_name or '')[:1] }}</div>
+                <div class="admin-user-meta">
+                  <span class="admin-user-name">{{ entry.first_name or 'Система' }} {{ entry.last_name or '' }}</span>
+                  {% if entry.role %}<span class="admin-user-sub">{{ entry.role }}</span>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td><span class="admin-badge admin-badge--soft admin-badge--mono">{{ entry.action }}</span></td>
+            <td class="admin-muted">{{ entry.target or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5"><div class="admin-empty"><div class="admin-empty__icon">{{ icon('activity', 40) }}</div><h3 class="admin-empty__title">Событий не найдено</h3><p class="admin-empty__desc">Попробуйте изменить фильтр</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pager.pages > 1 %}
+    <nav class="admin-pagination" aria-label="Страницы">
+      <a class="admin-page-btn{{ ' is-disabled' if not pager.has_prev }}" href="{{ url_for('admin.audit_log', q=q, action=action, page=pager.page - 1) if pager.has_prev else '#' }}">←</a>
+      {% for p in range(1, pager.pages + 1) %}
+        {% if p == 1 or p == pager.pages or (p >= pager.page - 2 and p <= pager.page + 2) %}
+        <a class="admin-page-btn{{ ' is-active' if p == pager.page }}" href="{{ url_for('admin.audit_log', q=q, action=action, page=p) }}">{{ p }}</a>
+        {% elif p == pager.page - 3 or p == pager.page + 3 %}
+        <span class="admin-page-gap">…</span>
+        {% endif %}
+      {% endfor %}
+      <a class="admin-page-btn{{ ' is-disabled' if not pager.has_next }}" href="{{ url_for('admin.audit_log', q=q, action=action, page=pager.page + 1) if pager.has_next else '#' }}">→</a>
+    </nav>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

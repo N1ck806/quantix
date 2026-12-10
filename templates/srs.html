@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Повторение — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>Повторение</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('main.srs') }}" class="nav-link">Карточки</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="srs.title">Повторение (SRS)</h1>
+        {% if cards %}
+        {% set c = cards[0] %}
+        <div class="lab-panel" style="padding:24px;border:1px solid var(--border);border-radius:var(--radius-lg);max-width:480px;">
+          <p style="font-size:18px;font-weight:700;">{{ c.front }}</p>
+          <details style="margin-top:12px;">
+            <summary>Показать ответ</summary>
+            <p style="margin-top:8px;font-family:var(--mono);">{{ c.back }}</p>
+          </details>
+          <div style="display:flex;gap:8px;margin-top:16px;">
+            <form method="POST" action="{{ url_for('main.srs_review', card_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="result" value="wrong">
+              <button type="submit" class="btn btn-ghost">Не помню</button>
+            </form>
+            <form method="POST" action="{{ url_for('main.srs_review', card_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="result" value="correct">
+              <button type="submit" class="btn btn-primary">Помню</button>
+            </form>
+          </div>
+          <p style="margin-top:12px;color:var(--text-3);font-size:12px;">Осталось карточек: {{ cards|length }}</p>
+        </div>
+        {% else %}
+        <p>На сегодня карточек нет. Отличная работа!</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

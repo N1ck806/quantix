@@ -1,0 +1,99 @@
+{% from "library/_macros.html" import inline %}
+<div class="lib-view" data-lib-view="home" data-lib-title="Библиотека — Quantix">
+  <section class="library-hero">
+    <div class="container library-hero__inner">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current" data-i18n="nav.library">Библиотека</span>
+      </nav>
+      <span class="hero-eyebrow" data-i18n="library.eyebrow">Quantix · Библиотека</span>
+      <h1 data-i18n="library.title">Математическая библиотека</h1>
+      <p class="library-hero__lead" data-i18n="library.subtitle">
+        Теория, ключевые формулы и справочные материалы — рядом с инструментами, которые сразу считают.
+      </p>
+      <div class="library-stats">
+        <div class="library-stat"><strong>{{ sections|length }}</strong><span data-i18n="library.stat_sections">разделов</span></div>
+        <div class="library-stat"><strong>{{ sections|map(attribute='examples')|map('length')|sum }}</strong><span data-i18n="library.stat_examples">примеров</span></div>
+        <div class="library-stat"><strong>{{ sections|map(attribute='formulas')|map('length')|sum }}</strong><span data-i18n="library.stat_formulas">формул</span></div>
+        <div class="library-stat"><strong>{{ sections|map(attribute='concepts')|map('length')|sum }}</strong><span data-i18n="library.stat_concepts">понятий</span></div>
+        <div class="library-stat"><strong>{{ sections|map(attribute='tools')|map('length')|sum }}</strong><span data-i18n="library.stat_tools">инструментов</span></div>
+      </div>
+      <div class="library-hero__actions">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('library.formulas') }}" data-lib-link="formulas" data-i18n="library.formulas_title">Формулы</a>
+        <a class="btn btn-sm" href="{{ url_for('library.reference') }}" data-lib-link="reference" data-i18n="library.reference_title">Обозначения и справка</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('main.pdf_report') }}" download>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          PDF-обзор
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="library-start" id="library-start">
+    <div class="container">
+      <div class="section-head section-head--left">
+        <h2 data-i18n="lib.how_to_use_lib">Как пользоваться библиотекой</h2>
+        <p class="section-sub" data-i18n="lib.three_steps">Три шага от идеи до результата. Начните с «С нуля», затем разберите пример и повторите расчёт на своих числах.</p>
+      </div>
+      <ol class="library-steps">
+        <li><span>1</span><div><h3 data-i18n="lib.step1_title">Прочитайте «С нуля»</h3><p data-i18n="lib.step1_desc">Короткое объяснение главной идеи без формул — начните отсюда.</p></div></li>
+        <li><span>2</span><div><h3 data-i18n="lib.step2_title">Разберите пример</h3><p data-i18n="lib.step2_desc">Пошаговое решение: что делаем на каждом шаге и почему это работает.</p></div></li>
+        <li><span>3</span><div><h3 data-i18n="lib.step3_title">Посчитайте в лаборатории</h3><p data-i18n="lib.step3_desc">Откройте инструмент раздела и повторите расчёт на своих данных.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="library-index" id="library-sections">
+    <div class="container">
+      <div class="section-head section-head--left">
+        <h2 data-i18n="library.sections_title">Разделы</h2>
+        <p class="section-sub" data-i18n="library.sections_sub">Выберите тему: объяснение с нуля, разобранные примеры, формулы и переход к вычислениям.</p>
+      </div>
+      <div class="library-beginner">
+        <span class="library-beginner__icon" aria-hidden="true">✦</span>
+        <div>
+          <h3 data-i18n="library.beginner_title">Впервые здесь?</h3>
+          <p data-i18n="library.beginner_text">В каждом разделе сначала идёт блок «С нуля» — короткое объяснение без формул. Затем разобранные примеры: задача, каждый шаг, ответ и причина, почему способ работает.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('library.section', slug=sections[0].slug) }}" data-lib-link="{{ sections[0].slug }}" data-lib-anchor="basics" data-i18n="library.beginner_cta">Начать с основ</a>
+      </div>
+      <div class="library-grid">
+        {% for item in sections %}
+        <a class="library-card library-card--{{ item.accent }}" href="{{ url_for('library.section', slug=item.slug) }}" data-lib-link="{{ item.slug }}">
+          <div class="library-card__top">
+            <span class="library-card__symbol" aria-hidden="true">{{ item.symbol }}</span>
+            <span class="library-card__count">{{ item.examples|length }} <span data-i18n="library.examples_short">примеров</span> · {{ item.formulas|length }} <span data-i18n="library.formulas_short">формул</span></span>
+          </div>
+          <h3>{{ inline(item.title) }}</h3>
+          <p>{{ inline(item.summary) }}</p>
+          <span class="library-card__link" data-i18n="library.read_section">Читать раздел →</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="library-extras" id="library-extras">
+    <div class="container">
+      <div class="library-extras__grid">
+        <a class="library-extra" href="{{ url_for('library.formulas') }}" data-lib-link="formulas">
+          <span class="library-extra__icon" aria-hidden="true">∑</span>
+          <div>
+            <h3 data-i18n="library.formulas_title">Формулы</h3>
+            <p data-i18n="library.formulas_desc">Единый справочник: тождества, производные, интегралы и ряды.</p>
+          </div>
+          <span class="library-extra__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="library-extra" href="{{ url_for('library.reference') }}" data-lib-link="reference">
+          <span class="library-extra__icon" aria-hidden="true">λ</span>
+          <div>
+            <h3 data-i18n="library.reference_title">Обозначения и справка</h3>
+            <p data-i18n="library.reference_desc">Символы, константы, синтаксис ввода и типичные ошибки.</p>
+          </div>
+          <span class="library-extra__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

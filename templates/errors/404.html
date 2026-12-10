@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/library.css') }}">
+{% endblock %}
+{% block content %}
+<section class="error-page">
+  <div class="container error-page__inner">
+    <span class="error-code">404</span>
+    <h1 data-i18n="error.404_title">Страница не найдена</h1>
+    <p data-i18n="error.404_text">Возможно, ссылка устарела или в адресе есть опечатка. Вернитесь на главную или откройте библиотеку.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+      <a class="btn" href="{{ url_for('library.index') }}" data-i18n="nav.library">Библиотека</a>
+      <a class="btn btn-ghost" href="{{ url_for('laboratory.index') }}" data-i18n="nav.laboratory">Лаборатория</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "name": "Quantix",
+  "short_name": "Quantix",
+  "description": "Math platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e17",
+  "theme_color": "#3de0c8",
+  "icons": [
+    {
+      "src": "/static/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

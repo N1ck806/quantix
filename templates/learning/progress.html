@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Успеваемость — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('progress') }}
+    <section class="workspace">
+      <section class="hero reveal-on-scroll" style="padding-top:24px;">
+        <div class="container hero-grid" style="grid-template-columns:1fr;">
+          <div class="hero-text">
+            <span class="hero-eyebrow">Quantix · Обучение</span>
+            <h1>Успеваемость</h1>
+            <p>Ваш прогресс по тестам и результаты.</p>
+          </div>
+        </div>
+      </section>
+      <div class="container" style="padding-top:24px;">
+        <div class="lpanel" style="margin-bottom:16px;">
+          <h2>Учебный путь: освоение тем</h2>
+          <div class="lstat" style="margin-bottom:12px;">
+            <div><b>{{ overall }}%</b><span>общий прогресс</span></div>
+            <div><b>{{ solved_tasks }}</b><span>заданий решено</span></div>
+            <div><b>{{ topics|length }}</b><span>тем в программе</span></div>
+          </div>
+          {% for t in topics %}
+          <div class="lbar-row">
+            <span class="lbar-row__label">{{ t.title }}</span>
+            <span class="lbar-row__level">{{ t.level }} · {{ t.solved }}/{{ t.attempts }}</span>
+            <div class="lbar"><i style="width:{{ t.mastery }}%"></i></div>
+            <span class="lbar-row__value">{{ t.mastery }}%</span>
+          </div>
+          {% endfor %}
+          <p class="lpanel__note">Подробная практика и сложность по каждой теме — в
+            <a href="{{ url_for('learning.path') }}" style="color:var(--accent);">учебном пути</a>.</p>
+        </div>
+
+        {% if certified and certified.certified_at %}
+        <div class="flash flash-success" style="margin-bottom:16px;">Сертифицирован: {{ certified.certified_at }}</div>
+        {% endif %}
+        {% if stats %}
+        <div class="feature-grid" style="grid-template-columns: 1fr;">
+          {% for s in stats %}
+          <div class="feature-card" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+            <div>
+              <h3 style="margin:0 0 4px;">{{ s.title }}</h3>
+              <p style="margin:0; color:var(--text-3); font-size:12px;">Попыток: {{ s.attempts or 0 }}</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; color:var(--text-1);">{{ s.best_score or 0 }}/{{ s.max_score or 0 }}</div>
+              <div style="font-size:12px; color:var(--text-3);">Сдано: {{ s.passed_count or 0 }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-3);">Данных пока нет.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+{% endblock %}

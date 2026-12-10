@@ -1,0 +1,185 @@
+{% from "library/_macros.html" import inline, formula_card %}
+<div class="lib-view" data-lib-view="{{ section.slug }}" data-lib-title="{{ section.title.ru }} — Библиотека Quantix">
+  <section class="library-hero library-hero--section">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <a href="{{ url_for('library.index') }}" data-lib-link="home" data-i18n="nav.library">Библиотека</a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span class="crumbs__current">{{ inline(section.title) }}</span>
+      </nav>
+      <div class="section-hero">
+        <div class="section-hero__text">
+          <span class="hero-eyebrow" data-i18n="library.section_eyebrow">Раздел библиотеки</span>
+          <div class="section-hero__title">
+            <span class="section-hero__symbol" aria-hidden="true">{{ section.symbol }}</span>
+            <h1>{{ inline(section.title) }}</h1>
+          </div>
+          <p class="library-hero__lead">{{ inline(section.summary) }}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="{{ url_for('laboratory.index') }}#{{ section.tools[0].id }}">
+              <span data-i18n="library.open_tool">Открыть инструмент</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="#basics" data-i18n="library.jump_basics">С нуля</a>
+            <a class="btn" href="#examples" data-i18n="library.jump_examples">Примеры</a>
+            <a class="btn btn-ghost" href="#formulas" data-i18n="library.jump_formulas">К формулам</a>
+            <a class="btn btn-ghost" href="{{ url_for('library.index') }}" data-lib-link="home" data-i18n="library.all_sections">Все разделы</a>
+          </div>
+        </div>
+        <div class="section-hero__card">
+          <div class="section-hero__metric"><strong>{{ section.basics|length }}</strong><span data-i18n="library.basics_short">с нуля</span></div>
+          <div class="section-hero__metric"><strong>{{ section.examples|length }}</strong><span data-i18n="library.examples_short">примеров</span></div>
+          <div class="section-hero__metric"><strong>{{ section.formulas|length }}</strong><span data-i18n="library.formulas_short">формул</span></div>
+          <div class="section-hero__metric"><strong>{{ section.concepts|length }}</strong><span data-i18n="library.concepts_short">понятий</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container library-layout">
+    <main class="library-main">
+      <section class="library-panel" id="basics">
+        <div class="library-panel__head">
+          <span class="library-panel__num">01</span>
+          <div><h2 data-i18n="library.from_zero">С нуля</h2><p data-i18n="library.from_zero_sub">Самое важное простыми словами — начните отсюда.</p></div>
+        </div>
+        <div class="basics-list">
+          {% for item in section.basics %}
+          <article class="basic-card">
+            <h3>{{ inline(item.title) }}</h3>
+            <p>{{ inline(item.body) }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="library-panel" id="theory">
+        <div class="library-panel__head">
+          <span class="library-panel__num">02</span>
+          <div><h2 data-i18n="library.theory">Теория</h2><p data-i18n="library.theory_sub">Коротко о главном — без лишних формул.</p></div>
+        </div>
+        {% for item in section.theory %}
+        <article class="theory-block">
+          <h3>{{ inline(item.title) }}</h3>
+          <p>{{ inline(item.body) }}</p>
+        </article>
+        {% endfor %}
+      </section>
+
+      <section class="library-panel" id="concepts">
+        <div class="library-panel__head">
+          <span class="library-panel__num">03</span>
+          <div><h2 data-i18n="library.concepts">Ключевые понятия</h2><p data-i18n="library.concepts_sub">Слова, которые понадобятся в лаборатории.</p></div>
+        </div>
+        <div class="concept-grid">
+          {% for item in section.concepts %}
+          <article class="concept-card">
+            <h3>{{ inline(item.term) }}</h3>
+            <p>{{ inline(item.desc) }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="library-panel" id="examples">
+        <div class="library-panel__head">
+          <span class="library-panel__num">04</span>
+          <div><h2 data-i18n="library.examples">Разобранные примеры</h2><p data-i18n="library.examples_sub">Пошаговые решения с ответом и объяснением.</p></div>
+        </div>
+        <div class="example-list">
+          {% for item in section.examples %}
+          <article class="example-card">
+            <header class="example-card__head">
+              <span class="example-card__index">{{ '%02d'|format(loop.index) }}</span>
+              <h3>{{ inline(item.title) }}</h3>
+            </header>
+            <div class="example-block">
+              <span class="example-label" data-i18n="library.example_problem">Задача</span>
+              <p>{{ inline(item.problem) }}</p>
+            </div>
+            <ol class="example-steps">
+              {% for step in item.steps %}
+              <li>
+                <span class="example-step__num">{{ loop.index }}</span>
+                <p>{{ inline(step) }}</p>
+              </li>
+              {% endfor %}
+            </ol>
+            <div class="example-answer">
+              <span class="example-label" data-i18n="library.example_answer">Ответ</span>
+              <p>{{ inline(item.answer) }}</p>
+            </div>
+            <div class="example-why">
+              <span class="example-label" data-i18n="library.example_why">Почему это работает</span>
+              <p>{{ inline(item.why) }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="library-panel" id="formulas">
+        <div class="library-panel__head">
+          <span class="library-panel__num">05</span>
+          <div><h2 data-i18n="library.formulas">Формулы</h2><p data-i18n="library.formulas_sub">Нажмите ⧉, чтобы скопировать выражение.</p></div>
+        </div>
+        <div class="formula-grid">
+          {% for item in section.formulas %}
+          {{ formula_card(item) }}
+          {% endfor %}
+        </div>
+        <div class="library-panel__footer">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('library.formulas') }}" data-lib-link="formulas" data-i18n="library.all_formulas">Все формулы платформы</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="library-aside">
+      <div class="aside-card">
+        <h2 data-i18n="library.jump_title">На этой странице</h2>
+        <div class="section-anchors">
+          <a href="#basics" data-i18n="library.from_zero">С нуля</a>
+          <a href="#theory" data-i18n="library.theory">Теория</a>
+          <a href="#concepts" data-i18n="library.concepts">Ключевые понятия</a>
+          <a href="#examples" data-i18n="library.examples">Разобранные примеры</a>
+          <a href="#formulas" data-i18n="library.formulas">Формулы</a>
+        </div>
+      </div>
+
+      <div class="aside-card aside-card--tools">
+        <h2 data-i18n="library.tools">Инструменты раздела</h2>
+        <div class="tool-link-list">
+          {% for tool in section.tools %}
+          <a class="tool-link" href="{{ url_for('laboratory.index') }}#{{ tool.id }}">
+            <span class="tool-link__arrow" aria-hidden="true">↗</span>
+            <span><strong>{{ inline(tool.label) }}</strong><small>{{ inline(tool.desc) }}</small></span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.tips">Полезные замечания</h2>
+        <ul class="tip-list">
+          {% for tip in section.tips %}
+          <li>{{ inline(tip) }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2 data-i18n="library.other_sections">Другие разделы</h2>
+        <div class="mini-section-list">
+          {% for item in sections if item.slug != section.slug %}
+          <a href="{{ url_for('library.section', slug=item.slug) }}" data-lib-link="{{ item.slug }}">
+            <span class="mini-section-list__symbol">{{ item.symbol }}</span>
+            <span>{{ inline(item.title) }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Векторы в пространстве">
+  
+  <rect width="300" height="450" fill="transparent"/>
+  
+  <g transform="translate(150,260)" stroke="#8b7cff" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <line x1="0" y1="0" x2="80" y2="-120"/>
+    <line x1="0" y1="0" x2="-70" y2="-80"/>
+    <line x1="0" y1="0" x2="40" y2="60"/>
+  </g>
+  <g fill="#8b7cff">
+    <circle cx="230" cy="140" r="4"/>
+    <circle cx="80" cy="180" r="4"/>
+    <circle cx="190" cy="320" r="4"/>
+  </g>
+  <text x="150" y="430" font-family="monospace" font-size="12" fill="#b4bdd6" text-anchor="middle">Векторы и преобразования</text>
+</svg>

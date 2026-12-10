@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Управление материалами{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+<div class="admin-page admin-reveal">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar__header">
+      <div class="admin-sidebar__logo">Q</div>
+      <div>
+        <h2 class="admin-sidebar__title">Обучение</h2>
+        <p class="admin-sidebar__subtitle">Материалы</p>
+      </div>
+    </div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link">Панель</a>
+      <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link">Группы</a>
+      <a href="{{ url_for('learning.admin_materials') }}" class="admin-nav__link is-active">Материалы</a>
+      <a href="{{ url_for('learning.admin_index') }}#tests" class="admin-nav__link">Тесты</a>
+      <a href="{{ url_for('learning.admin_index') }}#users" class="admin-nav__link">Пользователи</a>
+      <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
+      <a href="{{ url_for('admin.content') }}" class="admin-nav__link">Контент и модерация</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-hero admin-reveal">
+      <div>
+        <span class="admin-hero__kicker">Материалы</span>
+        <h1 class="admin-hero__title">Управление материалами</h1>
+        <p class="admin-hero__text">Создание, редактирование и доступ к материалам.</p>
+      </div>
+      <div class="admin-hero__actions">
+        <a href="#create" class="btn btn-primary">Создать материал</a>
+        <a href="{{ url_for('learning.admin_index') }}" class="btn btn-ghost">К панели</a>
+      </div>
+    </header>
+
+    <section class="admin-grid admin-reveal" id="create">
+      <article class="admin-card">
+        <header class="admin-card__header admin-card__header--row">
+          <div>
+            <h2 class="admin-card__title">Создать материал</h2>
+            <p class="admin-card__subtitle">Новый учебный материал</p>
+          </div>
+        </header>
+        <div style="padding:20px 28px 28px;">
+          <form method="POST" action="{{ url_for('learning.admin_create_material') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="admin-field">
+              <label class="admin-field__label">Заголовок</label>
+              <input name="title" placeholder="Заголовок" required>
+            </div>
+            <div class="admin-field">
+              <label class="admin-field__label">Содержание</label>
+              <textarea name="content" placeholder="Содержание" rows="6" required></textarea>
+            </div>
+            <div class="admin-field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" name="is_public" value="1" style="width:auto;"> Публичный
+              </label>
+            </div>
+            <div class="admin-field">
+              <label class="admin-field__label">Ссылка</label>
+              <input name="link_url" placeholder="https://...">
+            </div>
+            <div class="admin-field">
+              <label class="admin-field__label">Файлы</label>
+              <input type="file" name="files" multiple>
+              <p style="font-size:12px;color:var(--text-3);margin:4px 0 0;">Можно выбрать несколько файлов (до 2 МБ каждый).</p>
+            </div>
+            <div class="admin-field">
+              <label class="admin-field__label">Обложка карточки</label>
+              <input type="file" name="cover" accept="image/png,image/jpeg,image/gif,image/webp">
+              <p style="font-size:12px;color:var(--text-3);margin:4px 0 0;">Необязательно. PNG, JPG, GIF или WebP до 4 МБ.</p>
+            </div>
+            <div class="admin-field">
+              <label class="admin-field__label">Группа</label>
+              <select name="group_id">
+                <option value="">— без группы —</option>
+                {% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="admin-form__actions">
+              <button type="submit" class="btn btn-primary">Опубликовать</button>
+            </div>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-grid admin-reveal">
+      <article class="admin-card">
+        <header class="admin-card__header admin-card__header--row">
+          <div>
+            <h2 class="admin-card__title">Материалы</h2>
+            <p class="admin-card__subtitle">Список и выдача доступа</p>
+          </div>
+        </header>
+        <div style="padding:0 28px 28px;">
+          {% if materials %}
+          <table class="admin-table" style="margin-top:16px;">
+            <thead><tr><th>Название</th><th>Доступ</th><th>Вложение</th><th>Выдать доступ</th><th></th></tr></thead>
+            <tbody>
+            {% for m in materials %}
+            <tr>
+              <td><a href="{{ url_for('learning.admin_edit_material', mid=m.id) }}" style="color:inherit;">{{ m.title }}</a></td>
+              <td>{% if m.is_public %}публичный{% else %}{{ m.group_name or 'ограничен' }}{% endif %}</td>
+              <td>{% if m.link_url %}<a href="{{ m.link_url }}" target="_blank">ссылка</a>{% endif %}{% if m.file_path %} <a href="{{ url_for('static', filename=m.file_path) }}" target="_blank">файл</a>{% endif %}{% if not m.link_url and not m.file_path %}—{% endif %}</td>
+              <td>
+                <form method="POST" action="{{ url_for('learning.admin_grant_material', mid=m.id) }}" style="display:flex;gap:8px;align-items:center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <select name="user_id" style="max-width:180px;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:rgba(0,0,0,.2);color:var(--text-1);">
+                    {% for u in users %}<option value="{{ u.id }}">{{ u.last_name }} {{ u.first_name }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-ghost btn-sm">Выдать</button>
+                </form>
+              </td>
+              <td style="display:flex;gap:6px;">
+                <a href="{{ url_for('learning.admin_edit_material', mid=m.id) }}" class="btn btn-ghost btn-sm">Ред.</a>
+                <form method="POST" action="{{ url_for('learning.admin_delete_material', mid=m.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить материал?')">Удал.</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<p style="padding:16px 0;color:var(--text-3);">Материалов нет.</p>{% endif %}
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+{% endblock %}

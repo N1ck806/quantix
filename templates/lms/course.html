@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — LMS{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1>LMS</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Разделы</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link">Расписание</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.description }}</p>
+        {% if not enrolled %}
+        <form method="POST" action="{{ url_for('lms.enroll', cid=course.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-primary">Записаться на курс</button>
+        </form>
+        {% endif %}
+        {% if certified %}<p class="flash flash-success">Сертификат выдан</p>{% endif %}
+
+        {% if g.user and g.user.role in ['admin','coder','teacher'] %}
+        <h2>Добавить модуль</h2>
+        <form method="POST" action="{{ url_for('lms.create_module', cid=course.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="title" placeholder="Название модуля" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Добавить</button>
+        </form>
+        <h2>Добавить задание</h2>
+        <form method="POST" action="{{ url_for('lms.create_assignment', cid=course.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="title" placeholder="Название задания" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <textarea name="description" placeholder="Описание" rows="2" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
+          <input name="due_date" placeholder="Дедлайн (YYYY-MM-DD)" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <input name="max_score" type="number" value="100" placeholder="Макс. балл" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать задание</button>
+        </form>
+        {% endif %}
+
+        <h2>Модули</h2>
+        {% if modules %}
+        {% for m in modules %}
+        <div style="padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:12px;">
+          <h3>{{ m.title }}</h3>
+          {% if g.user and g.user.role in ['admin','coder','teacher'] %}
+          <form method="POST" action="{{ url_for('lms.create_lesson', mid=m.id) }}" style="margin-bottom:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input name="title" placeholder="Название урока" required style="width:70%;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+            <textarea name="content" placeholder="Содержание" rows="2" style="width:100%;margin-top:4px;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
+            <button type="submit" class="btn btn-sm btn-primary" style="margin-top:4px;">Добавить урок</button>
+          </form>
+          {% endif %}
+          <ul>
+          {% for l in lessons_map[m.id] %}
+            <li><strong>{{ l.title }}</strong><p style="margin:4px 0 0;color:var(--text-2);white-space:pre-wrap;">{{ l.content }}</p></li>
+          {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+        {% else %}<p>Модулей пока нет.</p>{% endif %}
+
+        <h2>Задания</h2>
+        {% if assignments %}
+        <ul>{% for a in assignments %}<li><a href="{{ url_for('lms.assignment', aid=a.id) }}">{{ a.title }}</a> — дедлайн: {{ a.due_date or 'без дедлайна' }} (макс. {{ a.max_score }})</li>{% endfor %}</ul>
+        {% else %}<p>Заданий пока нет.</p>{% endif %}
+
+        {% if g.user and g.user.role in ['admin','coder','teacher'] and enrolled %}
+        <h2>Выдать сертификат</h2>
+        <form method="POST" action="{{ url_for('lms.issue_certificate', cid=course.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <select name="user_id">
+            {% for e in enrolled_users %}<option value="{{ e.id }}">{{ e.last_name }} {{ e.first_name }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary">Выдать</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

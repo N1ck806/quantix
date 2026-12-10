@@ -1,0 +1,213 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}{{ user.first_name }} {{ user.last_name }} — Админ{% endblock %}
+{% block admin_kicker %}Профиль пользователя{% endblock %}
+{% block admin_title %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block admin_subtitle %}ID #{{ user.id }} · <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>{% if user.certified_at %} · <span class="admin-badge admin-badge--on">сертифицирован</span>{% endif %}{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('admin.users') }}" class="btn btn-ghost">← К списку</a>
+<a href="{{ url_for('admin.edit_user', user_id=user.id) }}#profile" class="btn btn-primary">Редактировать</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-stats admin-reveal">
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('activity', 20) }}</span><span class="admin-stat__hint">{{ stats.failed }} провалено</span></span>
+    <span class="admin-stat__value">{{ stats.attempts }}</span>
+    <span class="admin-stat__label">Попыток тестов</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('check', 20) }}</span><span class="admin-stat__hint">{{ stats.passed }} сдано</span></span>
+    <span class="admin-stat__value">{{ stats.pass_rate }}%</span>
+    <span class="admin-stat__label">Успеваемость</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('chart', 20) }}</span><span class="admin-stat__hint">лучший {{ stats.best_score if stats.best_score is not none else '—' }}%</span></span>
+    <span class="admin-stat__value">{{ stats.avg_score if stats.avg_score is not none else '—' }}{% if stats.avg_score is not none %}%{% endif %}</span>
+    <span class="admin-stat__label">Средний балл</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('layers', 20) }}</span><span class="admin-stat__hint">{{ stats.materials }} материалов</span></span>
+    <span class="admin-stat__value">{{ stats.groups }}</span>
+    <span class="admin-stat__label">Групп</span>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Учётные данные</h2>
+        <p class="admin-card__subtitle">Контакты, безопасность и связи аккаунта</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <dl class="admin-kv">
+        <div><dt>Телефон</dt><dd>{{ user.phone }}</dd></div>
+        <div><dt>Email</dt><dd>{{ meta.email or '—' }}{% if meta.email %}<span class="admin-badge {{ 'admin-badge--on' if meta.email_verified_at else 'admin-badge--off' }}">{{ 'подтверждён' if meta.email_verified_at else 'не подтверждён' }}</span>{% endif %}</dd></div>
+        <div><dt>Telegram</dt><dd>{% if meta.telegram_chat_id %}{{ '@' ~ meta.telegram_username if meta.telegram_username else 'привязан' }}{% else %}не привязан{% endif %}</dd></div>
+        <div><dt>Двухфакторная защита</dt><dd>{% if meta.totp_enabled %}<span class="admin-badge admin-badge--on">включена</span>{% else %}<span class="admin-badge admin-badge--off">выключена</span>{% endif %}</dd></div>
+        <div><dt>Пароль</dt><dd>{{ 'задан' if meta.password_set else 'не задан' }}</dd></div>
+        <div><dt>Последний вход</dt><dd>{{ (meta.last_login_at or 'не входил')[:16] }} · {{ meta.login_count or 0 }} раз</dd></div>
+        <div><dt>Регистрация</dt><dd>{{ (meta.created_at or '')[:16] }}</dd></div>
+        <div><dt>Город / ДР</dt><dd>{{ user.city or '—' }} · {{ user.birth_date or '—' }}</dd></div>
+      </dl>
+      <div class="admin-form__actions">
+        <form method="post" action="{{ url_for('admin.set_certified', user_id=user.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="{{ 'revoke' if user.certified_at else 'certify' }}">
+          <button type="submit" class="btn btn-ghost btn-sm">{{ 'Отозвать сертификат' if user.certified_at else 'Выдать сертификат' }}</button>
+        </form>
+        {% if meta.telegram_chat_id %}
+        <form method="post" action="{{ url_for('admin.unlink_telegram', user_id=user.id) }}" data-confirm="Отвязать Telegram от аккаунта?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Отвязать Telegram</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Последние попытки</h2>
+        <p class="admin-card__subtitle">Результаты прохождения тестов</p>
+      </div>
+    </header>
+    <div class="admin-card__body admin-card__body--flush">
+      <div class="admin-table-wrapper admin-table-wrapper--flush">
+        <table class="admin-table admin-table--compact">
+          <thead><tr><th>Тест</th><th>Результат</th><th>Статус</th><th>Дата</th></tr></thead>
+          <tbody>
+            {% for attempt in recent_attempts %}
+            <tr>
+              <td>{{ attempt.title or 'Тест удалён' }}</td>
+              <td>{{ attempt.score }} / {{ attempt.max_score }}</td>
+              <td><span class="admin-badge {{ 'admin-badge--on' if attempt.passed else 'admin-badge--off' }}">{{ 'сдано' if attempt.passed else 'провал' }}</span></td>
+              <td><small>{{ (attempt.started_at or '')[:16] }}</small></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="admin-empty">Попыток пока нет</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-note-row admin-note-row--padded">
+        <span>Комментариев: {{ stats.comments }}</span>
+        <span>Сообщений на форуме: {{ stats.forum_posts }}</span>
+        <span>Материалов: {{ stats.materials }}</span>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal" id="profile">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Данные профиля</h2>
+        <p class="admin-card__subtitle">Основная информация, контакты и роль</p>
+      </div>
+    </header>
+    <form method="post" class="admin-form admin-form--tight">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="admin-form__grid">
+        <label class="admin-field">
+          <span class="admin-field__label">Имя *</span>
+          <input type="text" name="first_name" value="{{ user.first_name }}" required>
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Фамилия *</span>
+          <input type="text" name="last_name" value="{{ user.last_name }}" required>
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Отчество</span>
+          <input type="text" name="patronymic" value="{{ user.patronymic or '' }}">
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Телефон *</span>
+          <input type="text" name="phone" value="{{ user.phone }}" required data-phone-mask placeholder="+998 90 123 45 67">
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Email</span>
+          <input type="email" name="email" value="{{ meta.email or '' }}" placeholder="user@example.com">
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Город</span>
+          <input type="text" name="city" value="{{ user.city or '' }}">
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Дата рождения</span>
+          <input type="text" name="birth_date" value="{{ user.birth_date or '' }}" placeholder="YYYY-MM-DD">
+        </label>
+        <label class="admin-field">
+          <span class="admin-field__label">Роль</span>
+          <select name="role">
+            {% for r in roles %}
+            <option value="{{ r }}" {% if user.role == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="admin-field">
+        <span class="admin-field__label">О себе</span>
+        <textarea name="bio" rows="4">{{ user.bio or '' }}</textarea>
+      </label>
+      <div class="admin-form__actions">
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-ghost">Отмена</a>
+      </div>
+    </form>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--danger">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Доступ и безопасность</h2>
+        <p class="admin-card__subtitle">Действия, которые затрагивают вход в аккаунт</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <div class="admin-danger-row">
+        <div>
+          <strong>Сбросить пароль</strong>
+          <small>Сгенерирует временный пароль и покажет его один раз.</small>
+        </div>
+        <form method="post" action="{{ url_for('admin.reset_password', user_id=user.id) }}" data-confirm="Сбросить пароль пользователя {{ user.first_name }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Сбросить пароль</button>
+        </form>
+      </div>
+      {% if meta.totp_enabled %}
+      <div class="admin-danger-row">
+        <div>
+          <strong>Отключить 2FA</strong>
+          <small>Секрет и резервные коды будут удалены.</small>
+        </div>
+        <form method="post" action="{{ url_for('admin.reset_two_factor', user_id=user.id) }}" data-confirm="Отключить двухфакторную защиту?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Отключить 2FA</button>
+        </form>
+      </div>
+      {% endif %}
+      {% if g.user.id != user.id %}
+      <div class="admin-danger-row admin-danger-row--severe">
+        <div>
+          <strong>Удалить аккаунт</strong>
+          <small>Пользователь и его сессии будут удалены без возможности восстановления.</small>
+        </div>
+        <form method="post" action="{{ url_for('admin.delete_user', user_id=user.id) }}" data-confirm="Удалить аккаунт {{ user.first_name }} {{ user.last_name }}? Это действие необратимо.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-danger btn-sm">Удалить аккаунт</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="admin-note">Это ваш аккаунт: удалить или понизить его нельзя.</p>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}

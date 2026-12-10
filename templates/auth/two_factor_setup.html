@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Настройка 2FA — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Двухфакторная аутентификация</h1>
+    {% if enabled %}
+    <p>2FA включена.</p>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="disable">
+      <button type="submit" class="btn btn-ghost">Отключить</button>
+    </form>
+    {% else %}
+    <p>Секрет (добавьте в приложение-аутентификатор):</p>
+    <code style="display:block;padding:8px;background:var(--surface-2);border-radius:var(--radius-sm);word-break:break-all;">{{ secret }}</code>
+    <div style="margin:12px 0;text-align:center;">
+      <img src="https://chart.googleapis.com/chart?chs=200x200&chld=M|0&cht=qr&chl=otpauth://totp/Quantix:{{ user }}?secret={{ secret }}&issuer=Quantix" alt="QR" style="border-radius:var(--radius-md);">
+    </div>
+    {% if backup_codes %}
+    <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2);">
+      <strong>Резервные коды (сохраните!):</strong>
+      <ul style="margin:8px 0 0;padding-left:18px;">
+      {% for c in backup_codes %}<li style="font-family:var(--mono);">{{ c }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <form method="POST" style="margin-top:12px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="enable">
+      <input type="hidden" name="secret" value="{{ secret }}">
+      <input type="text" name="code" placeholder="Код из приложения" required style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+      <button type="submit" class="btn btn-primary" style="margin-top:8px;">Включить</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

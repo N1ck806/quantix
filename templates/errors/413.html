@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Файл слишком большой — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/library.css') }}">
+{% endblock %}
+{% block content %}
+<section class="error-page">
+  <div class="container error-page__inner">
+    <span class="error-code">413</span>
+    <h1 data-i18n="error.413_title">Файл слишком большой</h1>
+    <p data-i18n="error.413_text">Загруженный файл превышает допустимый размер. Уменьшите его и попробуйте снова — аватары принимаются до 2 МБ.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('auth.profile') }}" data-i18n="profile.cabinet">Личный кабинет</a>
+      <a class="btn" href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

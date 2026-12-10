@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Ежедневная задача — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    <aside class="sidebar glass">
+      <h1 data-i18n="daily.title">Ежедневная задача</h1>
+      <ul class="nav-tree">
+        <li class="nav-group">
+          <button class="nav-chapter active">Навигация</button>
+          <ul class="nav-sub open">
+            <li><a href="{{ url_for('main.daily') }}" class="nav-link">Сегодня</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1 data-i18n="daily.title">Ежедневная задача</h1>
+        <p>Серия правильных ответов: <strong>{{ streak }}</strong> дней</p>
+        <div class="lab-panel" style="padding:24px;border:1px solid var(--border);border-radius:var(--radius-lg);max-width:420px;">
+          <p style="font-size:24px;font-family:var(--mono);">{{ challenge.expression }} = ?</p>
+          {% if attempt %}
+            <p>Ваш ответ: {{ attempt.answer }} — {{ 'верно' if attempt.is_correct else 'неверно' }}</p>
+            <p>Правильный ответ: {{ challenge.answer }}</p>
+          {% else %}
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="text" name="answer" placeholder="Ответ" style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
+            <button type="submit" class="btn btn-primary" style="margin-top:8px;" data-i18n="common.submit">Отправить</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

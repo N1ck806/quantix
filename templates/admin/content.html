@@ -1,0 +1,219 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Контент и модерация — Админ{% endblock %}
+{% block admin_kicker %}Обучение{% endblock %}
+{% block admin_title %}Контент и модерация{% endblock %}
+{% block admin_subtitle %}Материалы, тесты, группы, форум и комментарии в одном месте.{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('learning.admin_materials') }}" class="btn btn-ghost btn-sm">Материалы</a>
+<a href="{{ url_for('learning.admin_index') }}" class="btn btn-ghost btn-sm">Тесты и группы</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-grid admin-reveal" id="materials">
+  <article class="admin-card">
+    <header class="admin-card__header admin-card__header--row">
+      <div>
+        <h2 class="admin-card__title">Материалы</h2>
+        <p class="admin-card__subtitle">Последние 30 публикаций · {{ materials|length }}</p>
+      </div>
+      <a href="{{ url_for('learning.studio') }}" class="btn btn-ghost btn-sm">{{ icon('plus', 14) }} Новая публикация</a>
+    </header>
+    <div class="admin-table-wrapper">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Материал</th><th>Автор</th><th>Группа</th><th>Файлы</th><th>Доступ</th><th class="admin-cell-actions"></th></tr></thead>
+        <tbody>
+          {% for material in materials %}
+          <tr>
+            <td>
+              <a href="{{ url_for('learning.material', mid=material.id) }}" class="admin-row__title">{{ material.title }}</a>
+              <small class="admin-muted">{{ (material.created_at or '')[:16] }}{% if material.comments %} · {{ material.comments }} комм.{% endif %}</small>
+            </td>
+            <td>{{ material.first_name or '—' }} {{ material.last_name or '' }}</td>
+            <td>{{ material.group_name or '—' }}</td>
+            <td>{{ material.files_count }}</td>
+            <td><span class="admin-badge {{ 'admin-badge--on' if material.is_public else 'admin-badge--off' }}">{{ 'публичный' if material.is_public else 'по группе' }}</span></td>
+            <td class="admin-cell-actions">
+              <div class="admin-actions">
+                <a href="{{ url_for('learning.admin_edit_material', mid=material.id) }}" class="admin-icon-btn" title="Редактировать">{{ icon('sliders', 16) }}</a>
+                <form method="post" action="{{ url_for('admin.delete_material', mid=material.id) }}" data-confirm="Удалить материал «{{ material.title }}» и его файлы?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="admin-empty">Материалов пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal" id="tests">
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Тесты</h2>
+        <p class="admin-card__subtitle">Вопросы и попытки</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper admin-table-wrapper--flush">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Тест</th><th>Вопросы</th><th>Попытки</th><th>Доступ</th><th></th></tr></thead>
+        <tbody>
+          {% for test in tests %}
+          <tr>
+            <td>
+              <span class="admin-row__title">{{ test.title }}</span>
+              <small class="admin-muted">{{ test.test_type }} · проходной {{ test.pass_score }}</small>
+            </td>
+            <td>{{ test.questions }}</td>
+            <td>{{ test.attempts }}</td>
+            <td><span class="admin-badge {{ 'admin-badge--on' if test.is_public else 'admin-badge--off' }}">{{ 'публичный' if test.is_public else 'по группе' }}</span></td>
+            <td class="admin-cell-actions">
+              <form method="post" action="{{ url_for('admin.delete_test', tid=test.id) }}" data-confirm="Удалить тест «{{ test.title }}», его вопросы и все попытки?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="admin-empty">Тестов пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--half" id="groups">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Группы</h2>
+        <p class="admin-card__subtitle">Участники и наполнение</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper admin-table-wrapper--flush">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Группа</th><th>Участники</th><th>Материалы</th><th>Тесты</th><th></th></tr></thead>
+        <tbody>
+          {% for group in groups %}
+          <tr>
+            <td>
+              <a href="{{ url_for('learning.admin_group_detail', gid=group.id) }}" class="admin-row__title">{{ group.name }}</a>
+              <small class="admin-muted">{{ (group.description or 'без описания')|truncate(60) }}</small>
+            </td>
+            <td>{{ group.members }}</td>
+            <td>{{ group.materials }}</td>
+            <td>{{ group.tests }}</td>
+            <td class="admin-cell-actions">
+              <form method="post" action="{{ url_for('admin.delete_group', gid=group.id) }}" data-confirm="Удалить группу «{{ group.name }}»? Материалы и тесты останутся без группы.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="admin-empty">Групп пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal" id="forum">
+  <article class="admin-card">
+    <header class="admin-card__header admin-card__header--row">
+      <div>
+        <h2 class="admin-card__title">Форум</h2>
+        <p class="admin-card__subtitle">Последние темы и модерация</p>
+      </div>
+      <a href="{{ url_for('forum.index') }}" class="btn btn-ghost btn-sm">Открыть форум</a>
+    </header>
+    <div class="admin-table-wrapper">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Тема</th><th>Автор</th><th>Ответы</th><th>Состояние</th><th class="admin-cell-actions">Модерация</th></tr></thead>
+        <tbody>
+          {% for topic in topics %}
+          <tr>
+            <td>
+              <a href="{{ url_for('forum.topic', tid=topic.id) }}" class="admin-row__title">{{ topic.title }}</a>
+              <small class="admin-muted">{{ (topic.created_at or '')[:16] }}</small>
+            </td>
+            <td>{{ topic.first_name or '—' }} {{ topic.last_name or '' }}</td>
+            <td>{{ topic.replies }}</td>
+            <td>
+              {% if topic.is_pinned %}<span class="admin-badge admin-badge--soft">закреплена</span>{% endif %}
+              {% if topic.is_locked %}<span class="admin-badge admin-badge--off">закрыта</span>{% endif %}
+              {% if not topic.is_pinned and not topic.is_locked %}<span class="admin-badge admin-badge--on">открыта</span>{% endif %}
+            </td>
+            <td class="admin-cell-actions">
+              <div class="admin-actions">
+                <form method="post" action="{{ url_for('admin.moderate_topic', tid=topic.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="{{ 'unpin' if topic.is_pinned else 'pin' }}">
+                  <button type="submit" class="admin-icon-btn{{ ' is-on' if topic.is_pinned }}" title="{{ 'Открепить' if topic.is_pinned else 'Закрепить' }}">{{ icon('pin', 16) }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.moderate_topic', tid=topic.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="{{ 'unlock' if topic.is_locked else 'lock' }}">
+                  <button type="submit" class="admin-icon-btn{{ ' is-on' if topic.is_locked }}" title="{{ 'Открыть' if topic.is_locked else 'Закрыть' }}">{{ icon('lock', 16) }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.moderate_topic', tid=topic.id) }}" data-confirm="Удалить тему «{{ topic.title }}» вместе с ответами?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="delete">
+                  <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="admin-empty">Тем на форуме пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal" id="comments">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Комментарии</h2>
+        <p class="admin-card__subtitle">Последние 15 комментариев к материалам</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper">
+      <table class="admin-table admin-table--compact">
+        <thead><tr><th>Автор</th><th>Материал</th><th>Комментарий</th><th>Дата</th><th class="admin-cell-actions"></th></tr></thead>
+        <tbody>
+          {% for comment in comments %}
+          <tr>
+            <td>{{ comment.first_name or '—' }} {{ comment.last_name or '' }}</td>
+            <td>
+              {% if comment.material_id %}
+              <a href="{{ url_for('learning.material', mid=comment.material_id) }}" class="admin-row__title">{{ comment.material_title or 'Материал' }}</a>
+              {% else %}—{% endif %}
+            </td>
+            <td class="admin-clamp">{{ comment.text }}</td>
+            <td><small>{{ (comment.created_at or '')[:16] }}</small></td>
+            <td class="admin-cell-actions">
+              <form method="post" action="{{ url_for('admin.delete_comment', cid=comment.id) }}" data-confirm="Удалить комментарий?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="admin-empty">Комментариев пока нет</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

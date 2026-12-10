@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+{% block title %}Резервные копии — Админ{% endblock %}
+{% block admin_kicker %}Система{% endblock %}
+{% block admin_title %}Резервные копии{% endblock %}
+{% block admin_subtitle %}Снимки базы данных: создание, скачивание и удаление старых архивов.{% endblock %}
+{% block admin_actions %}
+<form method="post" action="{{ url_for('admin.create_backup') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="btn btn-primary">{{ icon('plus', 16) }} Создать копию</button>
+</form>
+<a href="{{ url_for('admin.backup') }}" class="btn btn-ghost">{{ icon('download', 16) }} Скачать live-снимок</a>
+{% endblock %}
+
+{% block admin_content %}
+<section class="admin-stats admin-reveal">
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('database', 20) }}</span></span>
+    <span class="admin-stat__value">{{ files|length }}</span>
+    <span class="admin-stat__label">Файлов копий</span>
+  </article>
+  <article class="admin-stat">
+    <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('download', 20) }}</span></span>
+    <span class="admin-stat__value admin-stat__value--sm">{{ total_size_human }}</span>
+    <span class="admin-stat__label">Общий размер</span>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Архивы базы данных</h2>
+        <p class="admin-card__subtitle">Автоматические копии создаются при запуске приложения раз в сутки.</p>
+      </div>
+    </header>
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Файл</th><th>Размер</th><th>Изменён</th><th class="admin-cell-actions">Действия</th></tr>
+        </thead>
+        <tbody>
+          {% for file in files %}
+          <tr>
+            <td>
+              <div class="admin-user-cell admin-user-cell--sm">
+                <div class="admin-user-avatar admin-user-avatar--file">{{ icon('database', 16) }}</div>
+                <div class="admin-user-meta">
+                  <span class="admin-user-name">{{ file.name }}</span>
+                  <span class="admin-user-sub">SQLite</span>
+                </div>
+              </div>
+            </td>
+            <td>{{ file.size_human }}</td>
+            <td>{{ file.modified }}</td>
+            <td class="admin-cell-actions">
+              <div class="admin-actions">
+                <a href="{{ url_for('admin.download_backup', name=file.name) }}" class="admin-icon-btn" title="Скачать">{{ icon('download', 16) }}</a>
+                <form method="post" action="{{ url_for('admin.delete_backup', name=file.name) }}" data-confirm="Удалить резервную копию {{ file.name }}?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4"><div class="admin-empty"><div class="admin-empty__icon">{{ icon('database', 40) }}</div><h3 class="admin-empty__title">Копий пока нет</h3><p class="admin-empty__desc">Создайте первую резервную копию кнопкой выше</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="admin-card">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Как это работает</h2>
+        <p class="admin-card__subtitle">Безопасное копирование без остановки приложения</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <ul class="admin-tips">
+        <li>Снимок делается через SQLite Backup API, поэтому включает все данные из WAL.</li>
+        <li>Копии получают имя <code>quantix_ГГГГММДД_ЧЧММСС.db</code> и лежат рядом с базой в папке <code>backups</code>.</li>
+        <li>Скачивание не меняет файл, удаление — необратимо.</li>
+        <li>Live-снимок всегда отдаёт текущее состояние базы.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+{% endblock %}

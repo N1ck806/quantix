@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" fill="none" role="img" aria-label="Математический анализ"
+     font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="c1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b7cff"/>
+      <stop offset="1" stop-color="#ff7eb6"/>
+    </linearGradient>
+    <linearGradient id="c2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b7cff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#8b7cff" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Axes -->
+  <line x1="20" y1="100" x2="180" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <line x1="30" y1="20" x2="30" y2="100" stroke="#6b7280" stroke-width="1.5"/>
+  <polygon points="180,100 174,97 174,103" fill="#6b7280"/>
+  <polygon points="30,20 27,26 33,26" fill="#6b7280"/>
+  <text x="182" y="104" font-size="9" fill="#6b7280">x</text>
+  <text x="24" y="18" font-size="9" fill="#6b7280">y</text>
+
+  <!-- Grid -->
+  <g opacity="0.1">
+    <line x1="30" y1="40" x2="180" y2="40" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="30" y1="60" x2="180" y2="60" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="30" y1="80" x2="180" y2="80" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="70" y1="20" x2="70" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="110" y1="20" x2="110" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+    <line x1="150" y1="20" x2="150" y2="100" stroke="#8b7cff" stroke-width="0.5"/>
+  </g>
+
+  <!-- Area under curve -->
+  <path d="M40 100 L40 70 Q 60 30 80 45 Q 100 60 120 40 Q 140 20 160 50 L160 100 Z" fill="url(#c2)" opacity="0.6">
+    <animate attributeName="opacity" values="0.6;0.4;0.6" dur="4s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Function curve -->
+  <path d="M40 70 Q 60 30 80 45 Q 100 60 120 40 Q 140 20 160 50" fill="none" stroke="url(#c1)" stroke-width="2.5">
+    <animate attributeName="stroke-dasharray" values="0 200;200 0" dur="3s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Tangent line at x=80 -->
+  <line x1="60" y1="55" x2="100" y2="35" stroke="#ff7eb6" stroke-width="1.8" stroke-dasharray="4 3">
+    <animate attributeName="opacity" values="0.9;0.5;0.9" dur="2.5s" repeatCount="indefinite"/>
+  </line>
+  <circle cx="80" cy="45" r="4" fill="#ff7eb6">
+    <animate attributeName="r" values="4;5.5;4" dur="2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Integral label -->
+  <text x="100" y="85" font-size="12" font-weight="700" fill="#8b7cff" text-anchor="middle" font-family="serif">∫ f(x) dx</text>
+
+  <!-- derivative label -->
+  <text x="160" y="20" font-size="10" fill="#ff7eb6" text-anchor="end">f'(x)</text>
+
+  <!-- Sparkles -->
+  <circle cx="80" cy="45" r="6" fill="#ff7eb6" opacity="0.3">
+    <animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite"/>
+  </circle>
+</svg>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Тесты — Обучение
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('tests') }}
+    <section class="workspace">
+      <section class="hero reveal-on-scroll" style="padding-top:24px;">
+        <div class="container hero-grid" style="grid-template-columns:1fr;">
+          <div class="hero-text">
+            <span class="hero-eyebrow">Quantix · Обучение</span>
+            <h1>Доступные тесты</h1>
+            <p>Проверяйте знания по темам и отслеживайте прогресс.</p>
+          </div>
+        </div>
+      </section>
+      <div class="container" style="padding-top:24px;">
+        {% if tests %}
+        <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr);">
+          {% for t in tests %}
+          <div class="feature-card">
+            <h3><a href="{{ url_for('learning.take_test', test_id=t.id) }}" style="color:var(--text-1);">{{ t.title }}</a></h3>
+            <p>Проходной балл: {{ t.pass_score }}%{% if t.time_limit %} · Лимит: {{ t.time_limit }} мин{% endif %}</p>
+            <div style="margin-top:10px;"><a class="btn btn-primary btn-sm" href="{{ url_for('learning.take_test', test_id=t.id) }}">Начать</a></div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-3);">Нет доступных тестов.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+{% endblock %}

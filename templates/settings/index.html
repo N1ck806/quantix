@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+{% endblock %}
+{% block content %}
+<div class="settings-page settings-lab">
+
+  <header class="st-hero">
+    <div class="st-hero__inner">
+      <div class="st-hero__text">
+        <span class="st-eyebrow">Quantix · Персонализация</span>
+        <h1>Настройки</h1>
+        <p>Оформление, типографика и поведение платформы. Изменения применяются сразу и действуют на всех страницах.</p>
+        <div class="st-hero__chips" id="st-summary" aria-live="polite"></div>
+      </div>
+      <div class="st-hero__actions">
+        {% if g.user %}<span class="st-sync" id="st-sync-state" data-state="idle"><span class="st-sync__dot" aria-hidden="true"></span><span class="st-sync__text">Настройки в аккаунте</span></span>{% endif %}
+        <label class="st-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="st-search" type="search" placeholder="Найти настройку…" autocomplete="off" aria-label="Поиск по настройкам">
+        </label>
+        <button type="button" id="reset-all" class="st-btn st-btn--ghost">Сбросить всё</button>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span class="flash-icon">{{ '✓' if category == 'success' else '⚠' if category == 'error' else 'ℹ' }}</span>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="st-layout">
+    <aside class="st-nav" aria-label="Разделы настроек">
+      <div class="st-nav__chapters" id="st-nav-chapters"></div>
+      <p class="st-nav__foot">{% if g.user %}Изменения применяются сразу и сохраняются в аккаунте — на всех ваших устройствах.{% else %}Изменения применяются сразу и сохраняются в этом браузере. Войдите, чтобы переносить их между устройствами.{% endif %}</p>
+    </aside>
+
+    <div class="st-main">
+      {% if not g.user %}
+        <div class="account-guest">
+          <span class="account-guest__icon">🔐</span>
+          <div>
+            <h2 data-i18n="settings.account_guest_title">Личный кабинет</h2>
+            <p data-i18n="settings.account_guest">Войдите, чтобы редактировать профиль, привязывать email и Telegram, менять пароль.</p>
+          </div>
+          <div class="account-guest__actions">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary" data-i18n="auth.login">Войти</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-ghost" data-i18n="auth.register">Регистрация</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="st-panels" id="st-panels"></div>
+
+      {% if g.user %}
+        <!-- Account: personal data -->
+        <section id="account-profile" class="st-panel st-panel--account" data-panel="account-profile" data-chapter="account" data-title="Личные данные" data-icon="user" hidden>
+          <div class="tool-bar">
+            <h2 data-i18n="settings.profile">Личные данные</h2>
+            <a href="{{ url_for('auth.profile') }}" class="account-link-inline" data-i18n="settings.open_profile">Открыть профиль</a>
+          </div>
+
+          <div class="account-overview">
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.account_created">Аккаунт создан</span>
+              <strong>{{ account.created_display }}</strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.last_login">Последний вход</span>
+              <strong>{{ account.last_login_display }}</strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.email_status">Email</span>
+              <strong class="{{ 'is-ok' if account.email_linked else 'is-warn' if account.email_pending else 'is-muted' }}">
+                {% if account.email_linked %}<span data-i18n="settings.linked">Привязан</span>
+                {% elif account.email_pending %}<span data-i18n="settings.pending">Ожидает</span>
+                {% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}
+              </strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.telegram_status">Telegram</span>
+              <strong class="{{ 'is-ok' if account.telegram_linked else 'is-warn' if account.telegram_pending else 'is-muted' }}">
+                {% if account.telegram_linked %}<span data-i18n="settings.linked">Привязан</span>
+                {% elif account.telegram_pending %}<span data-i18n="settings.pending">Ожидает</span>
+                {% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}
+              </strong>
+            </div>
+          </div>
+
+          <div class="account-panel">
+            <div class="account-panel__head">
+              <div>
+                <h3 data-i18n="settings.personal_info">Личная информация</h3>
+                <p data-i18n="settings.personal_desc">Эти данные отображаются в вашем профиле.</p>
+              </div>
+              <span class="account-status is-ok"><span data-i18n="settings.profile_completion">Заполненность</span> {{ account.completion.percent }}%</span>
+            </div>
+            <form method="POST" action="{{ url_for('account.update_profile') }}" class="account-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div class="account-field">
+                <label for="profile-first-name" data-i18n="settings.first_name">Имя</label>
+                <input id="profile-first-name" class="account-input" type="text" name="first_name" maxlength="50" required autocomplete="given-name" value="{{ g.user.first_name or '' }}">
+              </div>
+              <div class="account-field">
+                <label for="profile-last-name" data-i18n="settings.last_name">Фамилия</label>
+                <input id="profile-last-name" class="account-input" type="text" name="last_name" maxlength="50" required autocomplete="family-name" value="{{ g.user.last_name or '' }}">
+              </div>
+              <div class="account-field">
+                <label for="profile-patronymic" data-i18n="settings.patronymic">Отчество</label>
+                <input id="profile-patronymic" class="account-input" type="text" name="patronymic" maxlength="50" autocomplete="additional-name" value="{{ g.user.patronymic or '' }}">
+              </div>
+              <div class="account-field">
+                <label for="profile-phone" data-i18n="settings.phone">Телефон</label>
+                <input id="profile-phone" class="account-input" type="tel" name="phone" required autocomplete="tel" data-phone-mask placeholder="+998 90 123 45 67" value="{{ g.user.phone or '' }}">
+                <span class="account-help" data-i18n="settings.phone_hint">Формат: +998 90 123 45 67</span>
+              </div>
+              <div class="account-field">
+                <label for="profile-city" data-i18n="settings.city">Город</label>
+                <input id="profile-city" class="account-input" type="text" name="city" maxlength="80" autocomplete="address-level2" value="{{ g.user.city or '' }}">
+              </div>
+              <div class="account-field">
+                <label for="profile-birth-date" data-i18n="settings.birth_date">Дата рождения</label>
+                <input id="profile-birth-date" class="account-input" type="date" name="birth_date" value="{{ g.user.birth_date or '' }}">
+              </div>
+              <div class="account-field account-field--full">
+                <label for="profile-bio" data-i18n="settings.bio">О себе</label>
+                <textarea id="profile-bio" class="account-textarea" name="bio" maxlength="500" rows="4" data-i18n-placeholder="settings.bio_placeholder" placeholder="Расскажите о себе...">{{ g.user.bio or '' }}</textarea>
+                <span class="account-help" data-i18n="settings.bio_hint">До 500 символов. Видно в вашем профиле.</span>
+              </div>
+              <div class="account-actions account-field--full">
+                <button type="submit" class="lab-primary" data-i18n="settings.save">Сохранить изменения</button>
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-ghost" data-i18n="settings.open_profile">Открыть профиль</a>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Account: contacts and linked services -->
+        <section id="account-contacts" class="st-panel st-panel--account" data-panel="account-contacts" data-chapter="account" data-title="Контакты и привязки" data-icon="mail" hidden>
+          <div class="tool-bar">
+            <h2 data-i18n="settings.contacts">Контакты и привязки</h2>
+          </div>
+
+          <div class="account-settings-grid">
+            <section class="account-panel">
+              <div class="account-panel__head">
+                <div>
+                  <h3><span class="account-panel__icon">✉️</span><span data-i18n="settings.email_title">Email</span></h3>
+                  <p data-i18n="settings.email_desc">Подтвердите email, чтобы получать уведомления и восстановить доступ.</p>
+                </div>
+                <span class="account-status {{ 'is-ok' if account.email_linked else 'is-warn' if account.email_pending else 'is-muted' }}">
+                  {% if account.email_linked %}<span data-i18n="settings.linked">Привязан</span>
+                  {% elif account.email_pending %}<span data-i18n="settings.pending">Ожидает</span>
+                  {% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}
+                </span>
+              </div>
+
+              {% if account.email_linked %}
+                <div class="account-service">
+                  <span class="account-service__icon">✅</span>
+                  <div class="account-service__body">
+                    <strong>{{ g.user.email }}</strong>
+                    <span data-i18n="settings.email_verified">Подтверждён</span>
+                  </div>
+                  <form method="POST" action="{{ url_for('account.unlink_email') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-ghost btn-sm" data-i18n="settings.email_unlink">Отвязать email</button>
+                  </form>
+                </div>
+              {% elif account.email_pending %}
+                <div class="account-note is-warn">
+                  <span data-i18n="settings.email_pending_note">Код отправлен на</span>
+                  <strong>{{ g.user.pending_email }}</strong>
+                </div>
+                {% if email_code %}
+                  <div class="account-code">
+                    <div>
+                      <span class="account-code__label" data-i18n="settings.email_dev_code">Код для разработки</span>
+                      <span class="account-code__value">{{ email_code }}</span>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm account-copy" data-copy="{{ email_code }}" data-i18n="settings.copy">Копировать</button>
+                  </div>
+                {% endif %}
+                <form method="POST" action="{{ url_for('account.verify_email_code') }}" class="account-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <label for="email-code" data-i18n="settings.email_code">Код из письма</label>
+                  <div class="account-inline-row">
+                    <input id="email-code" class="account-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="one-time-code">
+                    <button type="submit" class="lab-primary" data-i18n="settings.email_verify">Подтвердить email</button>
+                  </div>
+                  <span class="account-help" data-i18n="settings.email_code_hint">6-значный код, действует 15 минут.</span>
+                </form>
+                <form method="POST" action="{{ url_for('account.cancel_email_link') }}" class="account-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" data-i18n="settings.email_cancel">Отменить привязку</button>
+                </form>
+              {% else %}
+                <form method="POST" action="{{ url_for('account.request_email_code') }}" class="account-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <label for="account-email" data-i18n="settings.email_address">Email</label>
+                  <div class="account-inline-row">
+                    <input id="account-email" class="account-input" type="email" name="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
+                    <button type="submit" class="lab-primary" data-i18n="settings.email_send">Отправить код</button>
+                  </div>
+                  <span class="account-help" data-i18n="settings.email_help">Мы отправим 6-значный код. Email появится в профиле после подтверждения.</span>
+                </form>
+              {% endif %}
+            </section>
+
+            <section class="account-panel">
+              <div class="account-panel__head">
+                <div>
+                  <h3><span class="account-panel__icon">✈️</span><span data-i18n="settings.telegram_title">Telegram</span></h3>
+                  <p data-i18n="settings.telegram_desc">Привяжите Telegram-бота, чтобы получать уведомления и быстро входить.</p>
+                </div>
+                <span class="account-status {{ 'is-ok' if account.telegram_linked else 'is-warn' if account.telegram_pending else 'is-muted' }}">
+                  {% if account.telegram_linked %}<span data-i18n="settings.linked">Привязан</span>
+                  {% elif account.telegram_pending %}<span data-i18n="settings.pending">Ожидает</span>
+                  {% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}
+                </span>
+              </div>
+
+              {% if account.telegram_linked %}
+                <div class="account-service">
+                  <span class="account-service__icon">✅</span>
+                  <div class="account-service__body">
+                    <strong>{% if g.user.telegram_username %}@{{ g.user.telegram_username }}{% else %}<span data-i18n="settings.telegram_connected">Telegram подключён</span>{% endif %}</strong>
+                    <span data-i18n="settings.telegram_linked_at">Привязан</span>
+                    {% if g.user.telegram_linked_at %} {{ g.user.telegram_linked_at[:16] }}{% endif %}
+                    <span class="account-service__meta">
+                      {% if g.user.telegram_phone_verified_at %}
+                        <span data-i18n="settings.telegram_phone_verified">Номер подтверждён</span>
+                      {% else %}
+                        <span data-i18n="settings.telegram_phone_not_verified">Номер не подтверждён</span>
+                      {% endif %}
+                    </span>
+                    <span class="account-service__meta" data-i18n="settings.telegram_chat">Chat ID</span>
+                    <code>{{ g.user.telegram_chat_id }}</code>
+                  </div>
+                  <form method="POST" action="{{ url_for('account.unlink_telegram') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-ghost btn-sm" data-i18n="settings.telegram_unlink">Отвязать Telegram</button>
+                  </form>
+                </div>
+              {% else %}
+                {% if telegram_bot_username %}
+                  <div class="account-phone-link">
+                    <div class="account-phone-link__body">
+                      <strong data-i18n="settings.telegram_phone_title">Привязка по номеру</strong>
+                      <p data-i18n="settings.telegram_phone_desc">Подтвердите номер прямо в боте — аккаунт привяжется автоматически.</p>
+                    </div>
+                    <a class="btn btn-primary btn-sm" href="https://t.me/{{ telegram_bot_username }}?start=link" target="_blank" rel="noopener" data-i18n="settings.telegram_phone_btn">Привязать по номеру</a>
+                  </div>
+                  <p class="account-help" data-i18n="settings.telegram_phone_note">Бот попросит поделиться номером и покажет подтверждение. Это быстрее, чем вводить код.</p>
+                {% endif %}
+
+                {% if account.telegram_pending %}
+                  <div class="account-note is-warn">
+                    <span data-i18n="settings.telegram_pending_note">Ожидаем подтверждение от бота. Если код потерян, создайте новый.</span>
+                  </div>
+                {% endif %}
+
+                {% if telegram_code %}
+                  <div class="account-code account-code--telegram">
+                    <div>
+                      <span class="account-code__label" data-i18n="settings.telegram_code_title">Код привязки</span>
+                      <span class="account-code__value">{{ telegram_code }}</span>
+                    </div>
+                    <div class="account-code__actions">
+                      <button type="button" class="btn btn-ghost btn-sm account-copy" data-copy="{{ telegram_code }}" data-i18n="settings.copy">Копировать</button>
+                      {% if telegram_bot_username %}
+                        <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="https://t.me/{{ telegram_bot_username }}?start={{ telegram_code }}" data-i18n="settings.telegram_open_bot">Открыть бота</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <p class="account-help" data-i18n="settings.telegram_code_hint">Откройте бота и отправьте команду /start с этим кодом.</p>
+                {% endif %}
+
+                {% if telegram_bot_username %}
+                  <div class="account-bot">
+                    <span class="account-bot__label" data-i18n="settings.telegram_bot">Бот</span>
+                    <a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener">@{{ telegram_bot_username }}</a>
+                  </div>
+                {% else %}
+                  <div class="account-note is-info" data-i18n="settings.telegram_not_configured">Telegram-бот не настроен. Задайте TELEGRAM_BOT_USERNAME в окружении сервера.</div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('account.link_telegram') }}" class="account-inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  {% if account.telegram_pending %}
+                    <button type="submit" class="lab-primary" data-i18n="settings.telegram_relink">Сгенерировать новый код</button>
+                  {% else %}
+                    <button type="submit" class="lab-primary" data-i18n="settings.telegram_link">Привязать Telegram</button>
+                  {% endif %}
+                </form>
+                {% if account.telegram_pending %}
+                  <button type="button" class="btn btn-ghost btn-sm" id="telegram-check" data-i18n="settings.telegram_check">Проверить статус</button>
+                {% endif %}
+              {% endif %}
+            </section>
+          </div>
+
+          <div class="account-note is-info account-note--wide" data-i18n="settings.contacts_privacy">Email и Telegram видны только вам в личном кабинете. Публичный профиль показывает только имя, город и информацию «О себе».</div>
+        </section>
+
+        <!-- Account: security -->
+        <section id="account-security" class="st-panel st-panel--account" data-panel="account-security" data-chapter="account" data-title="Безопасность" data-icon="key" hidden>
+          <div class="tool-bar">
+            <h2 data-i18n="settings.security">Безопасность</h2>
+          </div>
+
+          <div class="account-overview">
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.last_login">Последний вход</span>
+              <strong>{{ account.last_login_display }}</strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.login_count">Входов</span>
+              <strong>{{ account.login_count }}</strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.email_status">Email</span>
+              <strong class="{{ 'is-ok' if account.email_linked else 'is-muted' }}">{% if account.email_linked %}<span data-i18n="settings.linked">Привязан</span>{% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}</strong>
+            </div>
+            <div class="account-overview__item">
+              <span class="account-overview__label" data-i18n="settings.telegram_status">Telegram</span>
+              <strong class="{{ 'is-ok' if account.telegram_linked else 'is-muted' }}">{% if account.telegram_linked %}<span data-i18n="settings.linked">Привязан</span>{% else %}<span data-i18n="settings.not_linked">Не привязан</span>{% endif %}</strong>
+            </div>
+          </div>
+
+          <div class="account-panel">
+            <div class="account-panel__head">
+              <div>
+                <h3 data-i18n="settings.security_title">Смена пароля</h3>
+                <p data-i18n="settings.security_desc">Используйте надёжный пароль не короче 8 символов.</p>
+              </div>
+              {% if g.user.password_set %}
+                <span class="account-status is-ok" data-i18n="settings.password_protected">Защищено</span>
+              {% else %}
+                <span class="account-status is-warn" data-i18n="settings.password_not_set">Не установлен</span>
+              {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('account.change_password') }}" class="account-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              {% if g.user.password_set %}
+                <div class="account-field account-field--full">
+                  <label for="current-password" data-i18n="settings.current_password">Текущий пароль</label>
+                  <input id="current-password" class="account-input" type="password" name="current_password" required autocomplete="current-password">
+                </div>
+              {% else %}
+                <div class="account-note is-info account-field--full" data-i18n="settings.password_not_set_note">Пароль ещё не установлен. Установите его здесь или в мини-приложении — он понадобится для входа на сайт без Telegram.</div>
+              {% endif %}
+              <div class="account-field">
+                <label for="new-password" data-i18n="settings.new_password">Новый пароль</label>
+                <input id="new-password" class="account-input" type="password" name="new_password" minlength="8" required autocomplete="new-password" data-password-strength>
+                <span class="account-help account-password-hint" data-i18n="settings.password_hint">Минимум 8 символов.</span>
+              </div>
+              <div class="account-field">
+                <label for="confirm-password" data-i18n="settings.confirm_password">Повторите новый пароль</label>
+                <input id="confirm-password" class="account-input" type="password" name="confirm_password" minlength="8" required autocomplete="new-password" data-password-confirm>
+                <span class="account-help account-password-match"></span>
+              </div>
+              <div class="account-actions account-field--full">
+                <button type="submit" class="lab-primary" data-i18n="settings.change_password">Изменить пароль</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="st-toast" id="st-toast" role="status" aria-live="polite"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/settings.js') }}?v=4"></script>
+<script src="{{ url_for('static', filename='js/pages/account.js') }}"></script>
+{% endblock %}

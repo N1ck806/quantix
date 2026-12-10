@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Результат — Обучение
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('tests') }}
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <h1>{{ attempt.title }}</h1>
+        <p>Баллы: {{ attempt.score }} / {{ attempt.max_score }} ({{ 'сдан' if attempt.passed else 'не сдан' }})</p>
+        <ul>
+        {% for a in answers %}
+          <li>
+            <strong>{{ a.question_text or a.text }}</strong><br>
+            Ваш ответ: {{ a.answer }} — {{ 'верно' if a.is_correct else 'неверно' }} ({{ a.points }} баллов)
+            {% if not a.is_correct %}<br>Правильный: {{ a.correct_answer }}{% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+        <a href="{{ url_for('learning.tests') }}" class="btn btn-ghost" data-i18n="common.to_tests">К тестам</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

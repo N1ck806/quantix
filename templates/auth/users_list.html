@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+{% block content %}
+<div class="users-page">
+  <div class="users-header">
+    <h1 data-i18n="profile.all_users_title">Все пользователи</h1>
+    <p data-i18n="profile.all_users_sub">Просмотрите профили других участников Quantix</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="users-list">
+    {% if users %}
+      {% for u in users %}
+        <div class="user-card">
+          <div class="user-avatar">
+            <span class="avatar-initial">{{ u.first_name[0] if u.first_name else '' }}{{ u.last_name[0] if u.last_name else '' }}</span>
+          </div>
+          <div class="user-info">
+            <h3>{{ u.first_name }} {{ u.last_name }}{% if u.patronymic %} {{ u.patronymic }}{% endif %}</h3>
+            <span class="account-badge role-badge role-{{ u.role }}" style="margin:6px 0;display:inline-flex;"><span class="account-badge__dot"></span>{% if u.role == 'student' %}<span data-i18n="role.student">Студент</span>{% elif u.role == 'teacher' %}<span data-i18n="role.teacher">Преподаватель</span>{% elif u.role == 'admin' %}<span data-i18n="role.admin">Администратор</span>{% elif u.role == 'coder' %}<span data-i18n="role.coder">CODER</span>{% else %}<span>{{ u.role }}</span>{% endif %}</span>
+            <p class="user-phone">{{ u.phone }}</p>
+            <p class="user-joined" data-i18n="profile.joined">Участник с {{ u.created_at[:10] }}</p>
+          </div>
+          <a href="{{ url_for('auth.user_profile', user_id=u.id) }}" class="btn btn-ghost" data-i18n="profile.view_profile">Посмотреть профиль</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <p data-i18n="profile.no_users">Пользователей пока нет</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="users-back">
+    <a href="{{ url_for('auth.profile') if g.user else url_for('auth.login') }}" class="btn btn-primary" data-i18n="profile.back" data-i18n="common.back">Назад</a>
+  </div>
+</div>
+{% endblock %}
