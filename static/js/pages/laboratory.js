@@ -522,9 +522,21 @@
       });
     });
 
-    window.addEventListener('hashchange', activateFromHash);
-    activateFromHash();
-
+    /* Keep every tool aligned under the floating header, not dangling
+       in the middle/end of the page. Runs once on first paint and after
+       every hash change / nav-link click. */
+    let scrolledToTool = false;
+    function scrollActiveTool() {
+      if (scrolledToTool) return;
+      const active = document.querySelector('.lab-tool.active');
+      if (!active) return;
+      try {
+        const top = active.getBoundingClientRect().top;
+        const y = Math.max(80, Math.min(top, window.innerHeight - 420));
+        window.scrollTo({ top: window.scrollY + (y - 90), behavior: 'smooth' });
+        scrolledToTool = true;
+      } catch (e) {}
+    }
     /* ------------------------------------------------------------------ */
     /* Help modal                                                         */
     /* ------------------------------------------------------------------ */
