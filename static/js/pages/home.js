@@ -257,6 +257,40 @@
     });
   }
 
+  /* ---------- Scroll progress bar ---------- */
+  function initProgress() {
+    const fill = document.querySelector('.qx-progress i');
+    if (!fill) return;
+    function update() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  /* ---------- Marquee: duplicate content, CSS moves the track ---------- */
+  function initMarquee() {
+    const track = document.querySelector('.qx-marquee');
+    if (!track || animationsOff()) return;
+    track.innerHTML += track.innerHTML;
+    track.classList.add('is-animated');
+  }
+
+  /* ---------- Spotlight: light follows the pointer on cards ---------- */
+  function initSpotlight() {
+    if (animationsOff()) return;
+    const cards = document.querySelectorAll('.qx-mod, .qx-aud__card, .qx-dir, .qx-console, .qx-quick__card, .qx-finale__card');
+    cards.forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+      });
+    });
+  }
+
   function init() {
     initGrid();
     initReveal();
@@ -264,6 +298,9 @@
     initHeroParallax();
     initSmoothScroll();
     initCounters();
+    initProgress();
+    initMarquee();
+    initSpotlight();
     initDrawOnScroll();
   }
 
