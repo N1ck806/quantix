@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Рейтинг — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('leaderboard') }}
+    <section class="workspace">
+      <header class="rs-hero">
+        <span class="lp-eyebrow">Quantix · Прогресс</span>
+        <h1 data-i18n="lb.title">Рейтинг</h1>
+        <p class="rs-hero__text">Сортировка по числу сданных тестов, затем по сумме баллов и попыткам.</p>
+      </header>
+
+      <div class="container rs-wrap">
+        <div class="rl-table-wrap">
+          <table class="rl-table">
+            <thead><tr><th>#</th><th>Имя</th><th>Попытки</th><th>Сдано</th><th>Баллы</th><th>Репутация</th><th>Сертификат</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+            <tr class="{{ 'rl-row--me' if g.user and g.user.id == r.id }}">
+              <td class="rl-num">{{ loop.index }}</td>
+              <td>{{ r.last_name }} {{ r.first_name }}</td>
+              <td class="rl-center">{{ r.attempts or 0 }}</td>
+              <td class="rl-center">{{ r.passed or 0 }}</td>
+              <td class="rl-center rl-score">{{ r.total_score or 0 }}</td>
+              <td class="rl-center">{{ r.reputation or 0 }}</td>
+              <td class="rl-center">{% if r.certified_at %}✓{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

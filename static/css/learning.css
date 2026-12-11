@@ -1124,3 +1124,69 @@ a.lh-row:hover .lh-row__arrow { transform: translateX(3px); color: var(--accent)
 @media (prefers-reduced-motion: reduce) {
   .lt-card, .lt-lvl { transition: none; }
 }
+
+/* ==========================================================================
+   Learning — SRS, achievements, leaderboard (common learning scheme)
+   ========================================================================== */
+.rs-hero { padding: 24px var(--pad-x, 24px) 4px; max-width: 920px; }
+.rs-hero h1 { margin: 4px 0 6px; font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; letter-spacing: -0.02em; }
+.rs-hero__text { margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.6; max-width: 620px; }
+.rs-wrap { padding-top: 20px; padding-bottom: 28px; }
+
+.rs-card {
+  max-width: 560px; padding: 24px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg, 18px);
+  background: var(--surface-1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+}
+.rs-card__counter { margin: 0 0 12px; font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.04em; }
+.rs-card__front { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; }
+.rs-answer { margin-top: 16px; }
+.rs-answer summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.rs-answer summary:hover { color: var(--accent); }
+.rs-answer__back { margin: 10px 0 0; padding: 12px 14px; font-family: var(--mono); font-size: 15px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.rs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.rs-btn { min-width: 140px; justify-content: center; }
+.rs-btn--wrong:hover { border-color: color-mix(in srgb, #ff8f7a 45%, transparent); color: #ff8f7a; }
+.rs-note { margin: 14px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.55; }
+
+.rs-empty {
+  max-width: 560px; padding: 30px 24px; text-align: center;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-lg, 18px);
+  background: var(--surface-1);
+}
+.rs-empty__icon { margin: 0 auto 10px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 22px; color: #7fd6c8; background: color-mix(in srgb, #3de0c8 10%, transparent); border: 1px solid color-mix(in srgb, #3de0c8 30%, transparent); }
+.rs-empty h2 { margin: 0 0 6px; font-size: 18px; }
+.rs-empty p { margin: 0 0 16px; color: var(--text-2); font-size: 13px; line-height: 1.6; }
+
+.ra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.ra-card {
+  padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md, 14px);
+  background: var(--surface-1); transition: transform var(--dur-med) var(--ease), border-color var(--dur-med);
+}
+.ra-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.ra-card--locked { opacity: 0.5; }
+.ra-card__mark { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
+.ra-card--locked .ra-card__mark { color: var(--text-3); }
+.ra-card__desc { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.55; }
+.ra-card__date { display: block; margin-top: 8px; color: var(--accent); font-size: 12px; }
+.ra-card__wait { display: block; margin-top: 8px; color: var(--text-3); font-size: 12px; }
+
+.rl-table-wrap { max-width: 860px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg, 18px); background: var(--surface-1); }
+.rl-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rl-table th { padding: 12px 14px; text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); }
+.rl-table td { padding: 11px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+.rl-table tbody tr:last-child td { border-bottom: 0; }
+.rl-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.rl-num { font-family: var(--mono); color: var(--text-3); }
+.rl-center { text-align: center; }
+.rl-score { font-weight: 700; color: var(--accent); }
+.rl-row--me td { background: color-mix(in srgb, var(--accent) 8%, transparent); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .rs-card, .rs-empty { padding: 18px; }
+  .rs-btn { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ra-card { transition: none; }
+}

@@ -25,8 +25,9 @@
       <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
       <a href="{{ url_for('admin.content') }}" class="admin-nav__link">Контент и модерация</a>
     </nav>
-    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);">
-      <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm" style="width:100%;text-align:center;">Выйти</a>
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);display:grid;gap:8px;">
+      <a href="{{ url_for('learning.index') }}" class="btn btn-primary btn-sm" style="text-align:center;">← В обучение</a>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm" style="text-align:center;">Выйти</a>
     </div>
   </aside>
 

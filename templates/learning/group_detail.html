@@ -19,7 +19,9 @@
       <a href="{{ url_for('learning.admin_group_detail', gid=group.id) }}" class="admin-nav__link is-active">{{ group.name }}</a>
       <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
     </nav>
-  </aside>
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);">
+      <a href="{{ url_for('learning.index') }}" class="btn btn-primary btn-sm" style="width:100%;text-align:center;">← В обучение</a>
+    </div>
 
   <main class="admin-main">
     <header class="admin-hero admin-reveal">

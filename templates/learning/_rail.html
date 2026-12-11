@@ -19,6 +19,8 @@
     <a href="{{ url_for('learning.path') }}" class="learning-rail__quick {{ 'is-active' if active in ['path', 'topic', 'task'] }}"><span class="learning-rail__quick-icon">◈</span> Учебный путь</a>
     <a href="{{ url_for('learning.materials') }}" class="learning-rail__quick {{ 'is-active' if active == 'materials' }}"><span class="learning-rail__quick-icon">▤</span> Материалы</a>
     <a href="{{ url_for('learning.tests') }}" class="learning-rail__quick {{ 'is-active' if active == 'tests' }}"><span class="learning-rail__quick-icon">◍</span> Тесты</a>
+    <a href="{{ url_for('learning.daily') }}" class="learning-rail__quick {{ 'is-active' if active == 'daily' }}"><span class="learning-rail__quick-icon">☀</span> День</a>
+    <a href="{{ url_for('main.srs') }}" class="learning-rail__quick {{ 'is-active' if active == 'srs' }}"><span class="learning-rail__quick-icon">↻</span> Повторение</a>
     {% if g.user and g.user.role in ['teacher', 'admin', 'coder'] %}
     <a href="{{ url_for('learning.studio') }}" class="learning-rail__quick {{ 'is-active' if active == 'studio' }}"><span class="learning-rail__quick-icon">＋</span> Мастерская</a>
     {% endif %}
@@ -31,7 +33,7 @@
         <li><a href="{{ url_for('learning.index') }}" class="nav-link {{ 'active' if active == 'index' }}">Обзор</a></li>
         <li><a href="{{ url_for('learning.path') }}" class="nav-link {{ 'active' if active in ['path', 'topic', 'task'] }}">Учебный путь</a></li>
         <li><a href="{{ url_for('learning.daily') }}" class="nav-link {{ 'active' if active == 'daily' }}">Задания дня</a></li>
-        <li><a href="{{ url_for('main.srs') }}" class="nav-link">Повторение (SRS)</a></li>
+        <li><a href="{{ url_for('main.srs') }}" class="nav-link {{ 'active' if active == 'srs' }}">Повторение (SRS)</a></li>
         <li><a href="{{ url_for('learning.tests') }}" class="nav-link {{ 'active' if active == 'tests' }}">Тесты</a></li>
         <li><a href="{{ url_for('learning.materials') }}" class="nav-link {{ 'active' if active == 'materials' }}">Материалы</a></li>
       </ul>
@@ -42,6 +44,8 @@
         <li><a href="{{ url_for('learning.history') }}" class="nav-link {{ 'active' if active == 'history' }}">История</a></li>
         <li><a href="{{ url_for('learning.progress') }}" class="nav-link {{ 'active' if active == 'progress' }}">Успеваемость</a></li>
         <li><a href="{{ url_for('learning.certificate') }}" class="nav-link {{ 'active' if active == 'certificate' }}">Сертификат</a></li>
+        <li><a href="{{ url_for('main.achievements') }}" class="nav-link {{ 'active' if active == 'achievements' }}">Достижения</a></li>
+        <li><a href="{{ url_for('main.leaderboard') }}" class="nav-link {{ 'active' if active == 'leaderboard' }}">Рейтинг</a></li>
       </ul>
     </li>
     {% if g.user and g.user.role in ['teacher', 'admin', 'coder'] %}

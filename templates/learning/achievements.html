@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Достижения — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('achievements') }}
+    <section class="workspace">
+      <header class="rs-hero">
+        <span class="lp-eyebrow">Quantix · Прогресс</span>
+        <h1 data-i18n="ach.title">Достижения</h1>
+        <p class="rs-hero__text">Награды за реальные действия: первые тесты, серии дней и верные ответы без подсказок.</p>
+      </header>
+
+      <div class="container rs-wrap">
+        <div class="ra-grid">
+        {% for a in achievements %}
+          <article class="ra-card {{ 'ra-card--done' if a.earned_at else 'ra-card--locked' }}">
+            <p class="ra-card__mark" aria-hidden="true">{{ '★' if a.earned_at else '☆' }}</p>
+            <strong>{{ a.title }}</strong>
+            <p class="ra-card__desc">{{ a.description }}</p>
+            {% if a.earned_at %}<small class="ra-card__date">{{ a.earned_at }}</small>{% else %}<small class="ra-card__wait">Не получено</small>{% endif %}
+          </article>
+        {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

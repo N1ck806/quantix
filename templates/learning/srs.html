@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}Повторение — Обучение{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=5">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('srs') }}
+    <section class="workspace">
+      <header class="rs-hero">
+        <span class="lp-eyebrow">Quantix · Обучение</span>
+        <h1 data-i18n="srs.title">Повторение (SRS)</h1>
+        <p class="rs-hero__text">Карточки по формулам и определениям. Отвечайте честно: «помню» карточка уйдёт дальше, «не помню» вернётся завтра.</p>
+      </header>
+
+      <div class="container rs-wrap">
+        {% if cards %}
+        {% set c = cards[0] %}
+        <article class="rs-card" aria-label="Карточка {{ cards|length }}">
+          <p class="rs-card__counter">Карточка 1 из {{ cards|length }} · осталось сегодня: {{ cards|length }}</p>
+          <p class="rs-card__front">{{ c.front }}</p>
+          <details class="rs-answer">
+            <summary>Показать ответ</summary>
+            <p class="rs-answer__back">{{ c.back }}</p>
+          </details>
+          <div class="rs-actions">
+            <form method="POST" action="{{ url_for('main.srs_review', card_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="result" value="wrong">
+              <button type="submit" class="btn btn-ghost rs-btn rs-btn--wrong">Не помню</button>
+            </form>
+            <form method="POST" action="{{ url_for('main.srs_review', card_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="result" value="correct">
+              <button type="submit" class="btn btn-primary rs-btn rs-btn--correct">Помню</button>
+            </form>
+          </div>
+          <p class="rs-note">После ответа карточка уйдёт из очереди, следующая подтянется автоматически.</p>
+        </article>
+        {% else %}
+        <div class="rs-empty">
+          <p class="rs-empty__icon" aria-hidden="true">✓</p>
+          <h2>На сегодня карточек нет</h2>
+          <p>Отличная работа! Новые карточки появятся после заданий в учебном пути.</p>
+          <a class="btn btn-primary" href="{{ url_for('learning.path') }}">К учебному пути</a>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

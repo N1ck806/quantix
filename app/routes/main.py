@@ -232,7 +232,7 @@ def achievements():
         return redirect(url_for("auth.login"))
     from app.services.achievements import list_for_user
 
-    return render_template("achievements.html", achievements=list_for_user(uid))
+    return render_template("learning/achievements.html", achievements=list_for_user(uid))
 
 
 @bp.route("/leaderboard")
@@ -252,7 +252,7 @@ def leaderboard():
         ).fetchall()
     finally:
         conn.close()
-    return render_template("leaderboard.html", rows=rows)
+    return render_template("learning/leaderboard.html", rows=rows)
 
 
 @bp.route("/srs", methods=["GET"])
@@ -263,7 +263,7 @@ def srs():
     from app.services.srs import due_cards, seed_cards
 
     seed_cards(uid)
-    return render_template("srs.html", cards=due_cards(uid))
+    return render_template("learning/srs.html", cards=due_cards(uid))
 
 
 @bp.route("/srs/review/<int:card_id>", methods=["POST"])
