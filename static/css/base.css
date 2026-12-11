@@ -1138,15 +1138,11 @@ body { padding-top: 76px; }
 .site-header .nav-link--admin:hover { transform: translateY(-1px) scale(1.03); }
 .site-header .nav-link--admin:active { transform: scale(0.96); }
 
-/* Round glass icon buttons (theme, language, burger). */
-#theme-toggle, .lang-switch__btn, .nav-toggle, .profile-pill {
+/* Round glass icon buttons (language, burger, profile). */
+.lang-switch__btn, .nav-toggle, .profile-pill {
   border-radius: 999px;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s var(--ease), border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }
-#theme-toggle { width: 36px; height: 36px; }
-#theme-toggle:hover { transform: translateY(-1px) scale(1.06) rotate(-8deg); background: color-mix(in srgb, var(--text-1) 10%, transparent); }
-#theme-toggle:active { transform: scale(0.92); }
-#theme-toggle svg { transition: transform 0.6s var(--ease); }
 .lang-switch__btn:hover { transform: translateY(-1px) scale(1.04); }
 .lang-switch__btn:active { transform: scale(0.95); }
 .profile-pill:hover { transform: translateY(-1px) scale(1.02); }
@@ -1243,7 +1239,6 @@ html[data-theme="light"] .site-header {
 
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header .brand, .site-header .nav-item, .site-header .nav-item__icon,
-  #theme-toggle, #theme-toggle svg, .lang-switch__btn, .nav-toggle, .profile-pill,
   .profile-menu, .lang-switch__menu, .profile-menu__link svg, .profile-menu__link::after,
   .lang-switch__menu li, .profile-dropdown.is-open .profile-menu__link,
   .profile-dropdown.is-open .profile-menu__header, .profile-dropdown.is-open .profile-menu__footer,
