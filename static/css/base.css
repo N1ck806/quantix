@@ -1283,54 +1283,116 @@ html[data-theme="light"] .site-header {
 }
 
 /* ==========================================================================
-   Fixed side nav: sticks from just below the floating header to the bottom
-   of the viewport, scrolls on its own under the mouse wheel.
+   Fixed side nav: the panel owns the space from the top of the viewport
+   to its bottom edge. It scrolls on its own under the mouse wheel; the
+   page scrolls separately. These rules carry !important because the
+   page stylesheets (laboratory.css, library.css, settings.css,
+   admin.css) load AFTER base.css and set their own sticky offsets
+   (top: 80/88px, shorter max-height) which used to push the panel down
+   and leave a gap at the bottom.
+
+   top: -76px is deliberate. A sticky element keeps its natural place
+   in the grid until the scroll passes it, so with top: 68px the panel
+   sat 68px below the grid top at scroll position 0 (measured: panel top
+   144px, header bottom 68px). The grid itself is pulled up by 76px
+   below (its top edge is the viewport top), and the sticky offset is
+   -76px, so the panel box starts at the viewport top and stays there
+   while scrolling (measured: static top 0, sticky top -76px -> box at
+   0; sticky top 0 -> box pushed to 76px by the grid edge). The panel's
+   own top padding (76px) moves its content below the floating bar.
    ========================================================================== */
+:root { --qx-header-h: 68px; /* floating bar: top 10px + 58px tall */ }
 aside.sidebar,
 .library-sidebar,
 .lab-sidebar,
-.st-nav {
-  position: sticky;
-  top: 76px;
-  height: calc(100dvh - 76px);
-  max-height: calc(100dvh - 76px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.admin-sidebar {
-  position: sticky;
-  top: 76px;
-  height: calc(100dvh - 76px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
+.st-nav,
+.admin-sidebar,
 .settings-lab .sidebar {
-  position: sticky;
-  top: 76px;
-  height: calc(100dvh - 76px);
-  max-height: calc(100dvh - 76px);
-  overflow-y: auto;
+  position: sticky !important;
+  top: -76px !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--surface-3) transparent;
+  padding-top: calc(var(--qx-header-h) + 8px) !important;
 }
 .library-aside {
-  top: 76px;
-  height: calc(100dvh - 76px);
-  overflow-y: auto;
+  position: sticky !important;
+  top: -76px !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
   overscroll-behavior: contain;
+  padding-top: calc(var(--qx-header-h) + 8px) !important;
 }
 @media (max-width: 900px) {
   aside.sidebar, .library-sidebar, .lab-sidebar, .st-nav,
   .settings-lab .sidebar, .library-aside {
-    position: static;
-    height: auto;
-    max-height: none;
-    overflow-y: visible;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    padding-top: 0 !important;
   }
 }
 @media (max-width: 1100px) {
-  .admin-sidebar { position: static; height: auto; overflow-y: visible; }
+  .admin-sidebar { position: static !important; height: auto !important; max-height: none !important; overflow-y: visible !important; padding-top: 0 !important; }
+}
+
+/* The floating header stays where body padding expects it:
+   top:10px + 56px inner height + 1px borders = 68px bottom edge. */
+.site-header {
+  left: 0;
+  right: 0;
+  transform: none;
+  margin: 0 auto;
+}
+body { padding-top: 76px; }
+
+/* Side panels start at the very top of the page.
+   The lab/library grids sit under body padding (76px) and add their own
+   top padding (18-24px). A sticky panel cannot rise above its natural
+   place in the grid, so the grid itself starts at the viewport top:
+   pull it up by the full body padding and drop its top padding. The
+   panel's sticky offset is -76px (see above), so its box starts at the
+   viewport top, runs the full viewport height, and stays put while the
+   page scrolls. Its own 76px top padding keeps content below the
+   floating header bar. The right-hand workspace keeps its own top
+   padding (8px in laboratory.css plus each page's hero spacing). */
+.lab:has(> aside.sidebar),
+.lab:has(> .library-sidebar),
+.lab:has(> .lab-sidebar),
+.lab:has(> .st-nav) {
+  padding-top: 0 !important;
+  margin-top: -76px !important;
+}
+.admin-page:has(> .admin-sidebar),
+.settings-lab:has(.st-nav) {
+  padding-top: 0 !important;
+  margin-top: -76px !important;
+}
+.settings-lab:has(.st-nav) {
+  padding-top: 0 !important;
+}
+.settings-lab:has(.st-nav) .st-hero {
+  margin-top: var(--qx-header-h) !important;
+}
+aside.sidebar,
+.library-sidebar,
+.lab-sidebar,
+.st-nav,
+.admin-sidebar {
+  margin-top: 0 !important;
+}
+/* The grid now starts at the viewport top, so the right-hand column
+   needs its own clearance under the floating bar (68px tall bar at
+   top 10px; content starts at 76px). Give every workspace inside a
+   pulled-up grid that same 76px top padding, on top of whatever the
+   page already adds. Settings keeps its hero margin instead. */
+.lab:has(> aside.sidebar) > .workspace,
+.lab:has(> .library-sidebar) > .workspace,
+.lab:has(> .lab-sidebar) > .workspace,
+.lab:has(> .st-nav) > .workspace {
+  padding-top: 76px !important;
 }
