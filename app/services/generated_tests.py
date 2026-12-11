@@ -185,8 +185,8 @@ def _t_deriv_product(diff, rng):
 
 
 def _t_deriv_exp(diff, rng):
-    a = rng.randint(1, 4)
-    x = rng.randint(0, 2)
+    a = rng.randint(1, 8)
+    x = rng.randint(0, 3)
     ans = a * math.exp(a * x)
     text = f"f(x) = e^({a}x). Производная в точке x = {x} равна {a}·e^({a * x}) — выберите значение при x = {x}:"
     if diff == "easy" and x == 0:
@@ -219,11 +219,7 @@ def _t_integral_bounds(diff, rng):
 
 
 def _t_extremum(diff, rng):
-    b = rng.randint(-6, 6)
-    x0 = rng.randint(-3, 3)
-    # f(x) = x^2 + b x, vertex at x = -b/2
-    if b % 2:
-        b += 1
+    b = rng.randint(-12, 12)
     x0 = Fraction(-b, 2)
     if diff == "easy":
         return (f"f(x) = x² + {b}x. В какой точке x минимум параболы?", *_numeric_options(x0, rng))
@@ -312,7 +308,7 @@ def _t_expect(diff, rng):
     if diff == "easy":
         n = rng.randint(2, 10)
         return (f"Монета: выигрыш {n} или 0 с вероятностью 1/2 каждая. Матожидание = ?", *_numeric_options(Fraction(n, 2), rng))
-    n = rng.randint(4, 8)
+    n = rng.randint(4, 20)
     return (f"Игра: выигрыш {n} с вероятностью 1/2, проигрыш 0. Матожидание выигрыша = ?", *_numeric_options(Fraction(n, 2), rng))
 
 
@@ -324,17 +320,19 @@ def _t_euler(diff, rng):
 
 
 def _t_trapezoid(diff, rng):
-    k = rng.randint(1, 6)
-    return (f"Площадь под прямой y = {k}x на [0, 1] по трапециям (1 отрезок) = ?", *_numeric_options(Fraction(k, 2), rng))
+    k = rng.randint(1, 20)
+    hi = rng.randint(1, 4)
+    return (f"Площадь под прямой y = {k}x на [0, {hi}] по трапециям (1 отрезок) = ?", *_numeric_options(Fraction(k * hi * hi, 2), rng))
 
 
 def _t_newton(diff, rng):
     if diff == "easy":
         return ("Метод Ньютона для x² − 2 = 0 стартует с x₀ = 1. x₁ = ? (1 шаг)", *_numeric_options(Fraction(3, 2), rng))
-    x0 = Fraction(rng.choice([1, 2, 3]))
-    # f = x^2-2, x1 = x0 - (x0^2-2)/(2x0)
-    x1 = x0 - (x0 * x0 - 2) / (2 * x0)
-    return (f"Метод Ньютона для x² − 2 = 0, x₀ = {_F(x0)}. x₁ = ?", *_numeric_options(x1, rng))
+    cval = rng.choice([2, 3, 5, 7, 10])
+    x0 = Fraction(rng.choice([1, 2, 3, 4, 5]))
+    # f = x^2-cval, x1 = x0 - (x0^2-cval)/(2x0)
+    x1 = x0 - (x0 * x0 - cval) / (2 * x0)
+    return (f"Метод Ньютона для x² − {cval} = 0, x₀ = {_F(x0)}. x₁ = ?", *_numeric_options(x1, rng))
 
 
 def _t_complex(diff, rng):
@@ -357,17 +355,19 @@ def _t_modulus(diff, rng):
     a, b = rng.randint(1, 6), rng.randint(1, 6)
     if diff == "easy":
         return ("|3 + 4i| = модуль = ?", *_numeric_options(5, rng))
-    triples = [(3, 4, 5), (6, 8, 10), (5, 12, 13)]
+    triples = [(3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (12, 16, 20), (8, 15, 17), (7, 24, 25), (20, 21, 29)]
     x, y, m = rng.choice(triples)
-    return (f"|{x} + {y}i| = модуль = ?", *_numeric_options(m, rng))
+    sx = rng.choice([-1, 1])
+    return (f"|{sx * x} + {y}i| = модуль = ?", *_numeric_options(m, rng))
 
 
 def _t_limit_inf(diff, rng):
     if diff == "easy":
         return ("lim (x→∞) 1/x = ?", *_numeric_options(0, rng))
-    a = rng.randint(2, 6)
-    # (a x^2 + x)/(x^2) -> a
-    return (f"lim (x→∞) ({a}x² + x) / x² = ?", *_numeric_options(a, rng))
+    a = rng.randint(2, 12)
+    b = rng.randint(-9, 20)
+    # (a x^2 + b x)/(x^2) -> a
+    return (f"lim (x→∞) ({a}x² + {b}x) / x² = ?", *_numeric_options(a, rng))
 
 
 def _t_continuity(diff, rng):
