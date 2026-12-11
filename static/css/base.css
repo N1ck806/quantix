@@ -1431,3 +1431,53 @@ aside.sidebar,
   pointer-events: auto;
 }
 .lang-switch:focus-within .lang-switch__chev { transform: rotate(180deg); }
+
+/* ===== Language button/menu must stay inside the header capsule =====
+   The menu appears from above, without a horizontal shift: a
+   translateX toward the right pushed the menu past the capsule edge.
+   Keep the menu's right edge aligned inside the header and cap its
+   width to the viewport. */
+.lang-switch { flex: 0 0 auto; margin-right: 8px; }
+/* Let the centre nav shrink instead of pushing the right block out
+   of the capsule when the profile pill has a long name. */
+.site-header nav { min-width: 0; }
+.site-header .brand,
+.site-header .header-right { flex: 0 0 auto; }
+.lang-switch__menu {
+  right: 0;
+  width: max-content;
+  max-width: min(220px, calc(100vw - 96px));
+  box-sizing: border-box;
+  transform: translateY(-6px) scale(0.97);
+}
+.lang-switch.open .lang-switch__menu,
+.lang-switch:focus-within .lang-switch__menu {
+  transform: translateX(0) translateY(0) scale(1);
+}
+.site-header .lang-switch__menu {
+  transform-origin: top right;
+}
+@media (max-width: 900px) {
+  .site-header .lang-switch { margin-right: 8px; }
+  .site-header .lang-switch__menu {
+    right: 8px;
+    left: auto;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (max-width: 480px) {
+  .site-header .lang-switch__menu {
+    right: 8px;
+    min-width: 0;
+    width: min(180px, calc(100vw - 32px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* Last-pixel fit for very narrow screens: the switch itself carries an
+   8px right margin, which on a 320px viewport pushes it past the
+   capsule. Drop the margin there; the menu keeps its own inset. */
+@media (max-width: 480px) {
+  .site-header .lang-switch { margin-right: 0; }
+}

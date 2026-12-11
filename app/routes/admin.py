@@ -1336,9 +1336,9 @@ def system_check():
 
 def _flask_version():
     try:
-        import flask
+        from importlib.metadata import version
 
-        return flask.__version__
+        return version("flask")
     except Exception:
         return "—"
 

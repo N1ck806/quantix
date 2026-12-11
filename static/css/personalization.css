@@ -88,7 +88,7 @@ html[data-nav-density="compact"] .lab-sidebar .nav-link { padding-top: 6px; padd
   .site-header .brand-logo { width: 36px !important; height: 36px !important; }
   .site-header .brand-name { font-size: 17px; }
   .site-header .container { padding: 0 14px; }
-  .site-header .lang-switch__menu { right: -4px; min-width: 165px; }
+  .site-header .lang-switch__menu { right: 0; min-width: 0; width: min(180px, calc(100vw - 32px)); }
   .nav-toggle { width: 36px; height: 36px; }
   .footer-nav { gap: 12px; }
   .footer-nav a { font-size: 13px; }

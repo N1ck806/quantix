@@ -109,7 +109,7 @@ def neutralize_forms(html: str, live_url: str = "") -> str:
     html = re.sub(r"<form\b[^>]*>", form_repl, html, flags=re.I)
     html = re.sub(r'<p class="qx-pages-notice".*?</p>', '', html, flags=re.S)
     html = re.sub(r'<script src="[^"]*pages_auth\.js"></script>', '', html)
-    html = html.replace("data-pages-auth=\"1\"\s*", "")
+    html = re.sub(r'data-pages-auth="1"\s*', '', html)
     html = html.replace('onsubmit="return false"', '')
     return html
 
