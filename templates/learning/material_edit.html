@@ -1,35 +1,10 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
 {% block title %}Редактировать материал{% endblock %}
-{% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-{% endblock %}
-{% block content %}
-<div class="admin-page admin-reveal">
-  <aside class="admin-sidebar">
-    <div class="admin-sidebar__header">
-      <div class="admin-sidebar__logo">Q</div>
-      <div>
-        <h2 class="admin-sidebar__title">Обучение</h2>
-        <p class="admin-sidebar__subtitle">Материалы</p>
-      </div>
-    </div>
-    <nav class="admin-nav">
-      <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link">Панель</a>
-      <a href="{{ url_for('learning.admin_materials') }}" class="admin-nav__link is-active">Материалы</a>
-      <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
-    </nav>
-    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);">
-      <a href="{{ url_for('learning.index') }}" class="btn btn-primary btn-sm" style="width:100%;text-align:center;">← В обучение</a>
-    </div>
-  </aside>
-  <main class="admin-main">
-    <header class="admin-hero admin-reveal">
-      <div>
-        <span class="admin-hero__kicker">Материалы</span>
-        <h1 class="admin-hero__title">Редактировать материал</h1>
-        <p class="admin-hero__text">{{ material.title }}</p>
-      </div>
-    </header>
+{% block admin_kicker %}Материалы{% endblock %}
+{% block admin_title %}Редактировать материал{% endblock %}
+{% block admin_subtitle %}{{ material.title }}{% endblock %}
+{% block admin_content %}
+    
     <section class="admin-grid admin-reveal">
       <article class="admin-card">
         <div style="padding:24px 28px 28px;">
@@ -72,6 +47,4 @@
         </div>
       </article>
     </section>
-  </main>
-</div>
-{% endblock %}
+  {% endblock %}

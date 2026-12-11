@@ -43,6 +43,8 @@
             <option value="telegram" {% if status == 'telegram' %}selected{% endif %}>Telegram привязан</option>
             <option value="no2fa" {% if status == 'no2fa' %}selected{% endif %}>Без 2FA</option>
             <option value="email" {% if status == 'email' %}selected{% endif %}>С email</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>Активные</option>
+            <option value="banned" {% if status == 'banned' %}selected{% endif %}>Заблокированные</option>
           </select>
           <svg class="admin-role-filter__chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
@@ -84,7 +86,7 @@
         </thead>
         <tbody>
           {% for u in users %}
-          <tr>
+          <tr class="{{ 'is-banned' if u.is_banned else '' }}">
             <td>
               <div class="admin-user-cell">
                 {% if u.avatar %}
@@ -120,6 +122,7 @@
                 <button type="submit" class="btn btn-primary btn-sm admin-role-apply">OK</button>
               </form>
               <div class="admin-flags">
+                {% if u.is_banned %}<span class="admin-badge admin-badge--banned">заблокирован</span>{% endif %}
                 {% if u.certified_at %}<span class="admin-badge admin-badge--on">сертификат</span>{% endif %}
                 {% if u.telegram_chat_id %}<span class="admin-badge admin-badge--soft">telegram</span>{% endif %}
                 {% if u.totp_enabled %}<span class="admin-badge admin-badge--soft">2FA</span>{% endif %}
@@ -128,13 +131,20 @@
             </td>
             <td>
               <span class="admin-cell-stack">
-                <span>{{ (u.last_login_at or 'не входил')[:16] }}</span>
-                <small>{{ u.login_count or 0 }} входов · с {{ (u.created_at or '')[:10] }}</small>
+                <span>{{ u.last_login_at|fmt_dt(16, 'не входил') }}</span>
+                <small>{{ u.login_count or 0 }} входов · с {{ u.created_at|fmt_dt(10) }}</small>
               </span>
             </td>
             <td class="admin-cell-actions">
               <div class="admin-actions">
                 <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="admin-icon-btn" title="Открыть профиль">{{ icon('user', 16) }}</a>
+                {% if g.user.id != u.id %}
+                <form method="post" action="{{ url_for('admin.toggle_ban', user_id=u.id) }}" data-confirm="{{ 'Разблокировать аккаунт ' if u.is_banned else 'Заблокировать аккаунт ' }}{{ u.first_name }} {{ u.last_name }}?{{ '' if u.is_banned else ' Вход будет запрещён.' }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="next" value="{{ url_for('admin.users', q=q, role=role, status=status, sort=sort, page=pager.page) }}">
+                  <button type="submit" class="admin-icon-btn {{ 'is-on' if u.is_banned else 'admin-icon-btn--danger' }}" title="{{ 'Разблокировать' if u.is_banned else 'Заблокировать' }}">{{ icon('ban' if not u.is_banned else 'restore', 16) }}</button>
+                </form>
+                {% endif %}
                 <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" data-confirm="Удалить пользователя {{ u.first_name }} {{ u.last_name }}? Это действие необратимо.">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Удалить">{{ icon('trash', 16) }}</button>

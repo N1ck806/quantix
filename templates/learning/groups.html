@@ -1,48 +1,14 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
 {% block title %}Управление группами{% endblock %}
-{% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-{% endblock %}
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/pages/admin.js') }}"></script>
-{% endblock %}
-{% block content %}
-<div class="admin-page admin-reveal">
-  <aside class="admin-sidebar">
-    <div class="admin-sidebar__header">
-      <div class="admin-sidebar__logo">Q</div>
-      <div>
-        <h2 class="admin-sidebar__title">Обучение</h2>
-        <p class="admin-sidebar__subtitle">Группы</p>
-      </div>
-    </div>
-    <nav class="admin-nav">
-      <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link">Панель</a>
-      <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link is-active">Группы</a>
-      <a href="{{ url_for('learning.admin_index') }}#tests" class="admin-nav__link">Тесты</a>
-      <a href="{{ url_for('learning.admin_index') }}#materials" class="admin-nav__link">Материалы</a>
-      <a href="{{ url_for('learning.admin_index') }}#users" class="admin-nav__link">Пользователи</a>
-      <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
-      <a href="{{ url_for('admin.content') }}" class="admin-nav__link">Контент и модерация</a>
-    </nav>
-    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);display:grid;gap:8px;">
-      <a href="{{ url_for('learning.index') }}" class="btn btn-primary btn-sm" style="text-align:center;">← В обучение</a>
-      <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm" style="text-align:center;">Выйти</a>
-    </div>
-  </aside>
-
-  <main class="admin-main">
-    <header class="admin-hero admin-reveal">
-      <div>
-        <span class="admin-hero__kicker">Обучение</span>
-        <h1 class="admin-hero__title">Управление группами</h1>
-        <p class="admin-hero__text">Создание, редактирование и состав учебных групп.</p>
-      </div>
-      <div class="admin-hero__actions">
-        <a href="#create" class="btn btn-primary">Создать группу</a>
+{% block admin_kicker %}Обучение{% endblock %}
+{% block admin_title %}Управление группами{% endblock %}
+{% block admin_subtitle %}Создание, редактирование и состав учебных групп.{% endblock %}
+{% block admin_actions %}
+<a href="#create" class="btn btn-primary">Создать группу</a>
         <a href="{{ url_for('learning.admin_index') }}" class="btn btn-ghost">К панели</a>
-      </div>
-    </header>
+{% endblock %}
+{% block admin_content %}
+    
 
     <section class="admin-stats admin-reveal">
       <article class="admin-stat">
@@ -150,6 +116,4 @@
         </div>
       </article>
     </section>
-  </main>
-</div>
-{% endblock %}
+  {% endblock %}

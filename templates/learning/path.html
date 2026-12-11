@@ -99,7 +99,7 @@
               <td>{{ row.topic_icon }} {{ row.topic_title }}</td>
               <td>{{ ['', 'База', 'Средний', 'Продвинутый'][row.difficulty] if row.difficulty and row.difficulty < 4 else row.difficulty }}</td>
               <td><span class="lpill {{ 'lpill--ok' if row.is_correct else 'lpill--bad' }}">{{ 'Верно' if row.is_correct else 'Ошибка' }}</span></td>
-              <td class="lhistory__date">{{ (row.created_at or '')[:10] }}</td>
+              <td class="lhistory__date">{{ row.created_at|fmt_dt(10) }}</td>
             </tr>
             {% endfor %}
           </tbody>

@@ -135,7 +135,7 @@
             </a>
             <div class="lm-own__text">
               <a href="{{ url_for('learning.material', mid=m.id) }}" class="lm-own__title">{{ m.title }}</a>
-              <span class="lm-own__meta">{{ m.created_at[:10] if m.created_at }} · {{ m.attachments|length }} файл(а) · {{ 'публичный' if m.is_public else (m.group_name or 'ограничен') }}</span>
+              <span class="lm-own__meta">{{ m.created_at|fmt_dt(10) }} · {{ m.attachments|length }} файл(а) · {{ 'публичный' if m.is_public else (m.group_name or 'ограничен') }}</span>
             </div>
             <div class="lm-own__actions">
               <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.studio_edit', mid=m.id) }}">Изменить</a>

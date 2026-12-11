@@ -1052,5 +1052,6 @@
   "result.right_limit": "O‘ng limit",
   "result.limit_equal": "Limitlar teng — limit mavjud",
   "result.limit_not_equal": "Limitlar har xil — limit mavjud emas",
-  "result.does_not_exist": "mavjud emas"
+  "result.does_not_exist": "mavjud emas",
+  "admin.confirm_title": "Tasdiqlash"
 }

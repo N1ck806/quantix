@@ -70,7 +70,7 @@
             <div class="lm-card__meta">
               <span>{% if m.author_last or m.author_first %}{{ m.author_last }} {{ m.author_first }}{% else %}Quantix{% endif %}</span>
               <span class="lm-card__dot">·</span>
-              <span>{{ m.created_at[:10] if m.created_at }}</span>
+              <span>{{ m.created_at|fmt_dt(10) }}</span>
               {% if m.attachments %}<span class="lm-card__dot">·</span><span>{{ m.attachments|length }} файл(а)</span>{% endif %}
             </div>
           </div>

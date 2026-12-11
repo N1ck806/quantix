@@ -1052,5 +1052,6 @@
   "result.right_limit": "Right-hand limit",
   "result.limit_equal": "The limits are equal — the limit exists",
   "result.limit_not_equal": "The limits differ — there is no limit",
-  "result.does_not_exist": "does not exist"
+  "result.does_not_exist": "does not exist",
+  "admin.confirm_title": "Confirmation"
 }

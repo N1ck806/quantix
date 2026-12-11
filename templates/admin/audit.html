@@ -52,7 +52,7 @@
           {% for entry in logs %}
           <tr>
             <td class="admin-muted">{{ entry.id }}</td>
-            <td><span class="admin-cell-stack"><span>{{ entry.created_at }}</span><small>{{ (entry.created_at or '')[:10] }}</small></span></td>
+            <td><span class="admin-cell-stack"><span>{{ entry.created_at }}</span><small>{{ entry.created_at|fmt_dt(10) }}</small></span></td>
             <td>
               <div class="admin-user-cell admin-user-cell--sm">
                 <div class="admin-user-avatar admin-user-avatar--sm">{{ (entry.first_name or 'С')[0] }}{{ (entry.last_name or '')[:1] }}</div>

@@ -236,7 +236,7 @@
                   <div class="account-service__body">
                     <strong>{% if g.user.telegram_username %}@{{ g.user.telegram_username }}{% else %}<span data-i18n="settings.telegram_connected">Telegram подключён</span>{% endif %}</strong>
                     <span data-i18n="settings.telegram_linked_at">Привязан</span>
-                    {% if g.user.telegram_linked_at %} {{ g.user.telegram_linked_at[:16] }}{% endif %}
+                    {% if g.user.telegram_linked_at %} {{ g.user.telegram_linked_at|fmt_dt(16) }}{% endif %}
                     <span class="account-service__meta">
                       {% if g.user.telegram_phone_verified_at %}
                         <span data-i18n="settings.telegram_phone_verified">Номер подтверждён</span>

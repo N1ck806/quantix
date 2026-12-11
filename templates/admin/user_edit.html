@@ -3,13 +3,48 @@
 {% block title %}{{ user.first_name }} {{ user.last_name }} — Админ{% endblock %}
 {% block admin_kicker %}Профиль пользователя{% endblock %}
 {% block admin_title %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
-{% block admin_subtitle %}ID #{{ user.id }} · <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>{% if user.certified_at %} · <span class="admin-badge admin-badge--on">сертифицирован</span>{% endif %}{% endblock %}
+{% block admin_subtitle %}ID #{{ user.id }} · <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>{% if user.certified_at %} · <span class="admin-badge admin-badge--on">сертифицирован</span>{% endif %}{% if user.is_banned %} · <span class="admin-badge admin-badge--banned">заблокирован</span>{% endif %}{% endblock %}
 {% block admin_actions %}
 <a href="{{ url_for('admin.users') }}" class="btn btn-ghost">← К списку</a>
 <a href="{{ url_for('admin.edit_user', user_id=user.id) }}#profile" class="btn btn-primary">Редактировать</a>
 {% endblock %}
 
 {% block admin_content %}
+<section class="admin-card admin-reveal">
+  <div class="admin-user-hero">
+    <div class="admin-user-hero__avatar">
+      {% if user.avatar %}<img src="{{ user.avatar|e }}" alt="">{% else %}{{ (user.first_name or '?')[0] }}{{ (user.last_name or '?')[0] }}{% endif %}
+    </div>
+    <div class="admin-user-hero__main">
+      <h2 class="admin-user-hero__name">{{ user.first_name }} {{ user.last_name }}{% if user.patronymic %} {{ user.patronymic }}{% endif %}</h2>
+      <p class="admin-user-hero__sub">
+        <span>ID #{{ user.id }}</span>
+        <span>{{ user.phone }}</span>
+        {% if user.city %}<span>{{ user.city }}</span>{% endif %}
+        <span>зарегистрирован {{ meta.created_at|fmt_dt(10) }}</span>
+      </p>
+      <div class="admin-user-hero__flags">
+        <span class="admin-badge {{ 'admin-badge--banned' if user.is_banned else 'admin-badge--ok' }}">{{ 'заблокирован' if user.is_banned else 'доступ разрешён' }}</span>
+        <span class="role-badge role-{{ user.role }}"><span class="role-badge__dot"></span>{{ user.role }}</span>
+        {% if user.certified_at %}<span class="admin-badge admin-badge--cert">сертификат · {{ user.certified_at|fmt_dt(10) }}</span>{% endif %}
+        {% if meta.telegram_chat_id %}<span class="admin-badge admin-badge--soft">telegram{% if meta.telegram_username %} · @{{ meta.telegram_username }}{% endif %}</span>{% endif %}
+        {% if meta.totp_enabled %}<span class="admin-badge admin-badge--soft">2FA включён</span>{% endif %}
+        {% if meta.email_verified_at %}<span class="admin-badge admin-badge--ok">email подтверждён</span>{% elif meta.email %}<span class="admin-badge admin-badge--warn">email не подтверждён</span>{% endif %}
+      </div>
+    </div>
+    <div class="admin-user-hero__actions">
+      {% if g.user.id != user.id %}
+      <form method="post" action="{{ url_for('admin.toggle_ban', user_id=user.id) }}" data-confirm="{{ 'Разблокировать аккаунт? Пользователь снова сможет входить.' if user.is_banned else 'Заблокировать аккаунт? Вход будет запрещён, текущая сессия сбросится.' }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="{{ 'btn-ok-soft' if user.is_banned else 'btn-danger-soft' }}">{{ icon('restore' if user.is_banned else 'ban', 15) }} {{ 'Разблокировать' if user.is_banned else 'Заблокировать' }}</button>
+      </form>
+      {% endif %}
+      <a href="{{ url_for('admin.edit_user', user_id=user.id) }}#profile" class="btn btn-primary btn-sm">{{ icon('edit', 15) }} Редактировать</a>
+    </div>
+  </div>
+  <div style="height:22px"></div>
+</section>
+
 <section class="admin-stats admin-reveal">
   <article class="admin-stat">
     <span class="admin-stat__top"><span class="admin-stat__icon">{{ icon('activity', 20) }}</span><span class="admin-stat__hint">{{ stats.failed }} провалено</span></span>
@@ -48,8 +83,8 @@
         <div><dt>Telegram</dt><dd>{% if meta.telegram_chat_id %}{{ '@' ~ meta.telegram_username if meta.telegram_username else 'привязан' }}{% else %}не привязан{% endif %}</dd></div>
         <div><dt>Двухфакторная защита</dt><dd>{% if meta.totp_enabled %}<span class="admin-badge admin-badge--on">включена</span>{% else %}<span class="admin-badge admin-badge--off">выключена</span>{% endif %}</dd></div>
         <div><dt>Пароль</dt><dd>{{ 'задан' if meta.password_set else 'не задан' }}</dd></div>
-        <div><dt>Последний вход</dt><dd>{{ (meta.last_login_at or 'не входил')[:16] }} · {{ meta.login_count or 0 }} раз</dd></div>
-        <div><dt>Регистрация</dt><dd>{{ (meta.created_at or '')[:16] }}</dd></div>
+        <div><dt>Последний вход</dt><dd>{{ meta.last_login_at|fmt_dt(16, 'не входил') }} · {{ meta.login_count or 0 }} раз</dd></div>
+        <div><dt>Регистрация</dt><dd>{{ meta.created_at|fmt_dt(16) }}</dd></div>
         <div><dt>Город / ДР</dt><dd>{{ user.city or '—' }} · {{ user.birth_date or '—' }}</dd></div>
       </dl>
       <div class="admin-form__actions">
@@ -85,7 +120,7 @@
               <td>{{ attempt.title or 'Тест удалён' }}</td>
               <td>{{ attempt.score }} / {{ attempt.max_score }}</td>
               <td><span class="admin-badge {{ 'admin-badge--on' if attempt.passed else 'admin-badge--off' }}">{{ 'сдано' if attempt.passed else 'провал' }}</span></td>
-              <td><small>{{ (attempt.started_at or '')[:16] }}</small></td>
+              <td><small>{{ attempt.started_at|fmt_dt(16) }}</small></td>
             </tr>
             {% else %}
             <tr><td colspan="4" class="admin-empty">Попыток пока нет</td></tr>
@@ -98,6 +133,62 @@
         <span>Сообщений на форуме: {{ stats.forum_posts }}</span>
         <span>Материалов: {{ stats.materials }}</span>
       </div>
+    </div>
+  </article>
+</section>
+
+<section class="admin-grid admin-reveal">
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Группы участника</h2>
+        <p class="admin-card__subtitle">Учебные группы, в которых состоит пользователь</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      {% if groups %}
+        {% for grp in groups %}
+        <div class="admin-row">
+          <div class="admin-row__main">
+            <a class="admin-row__title" href="{{ url_for('learning.admin_group_detail', gid=grp.id) }}">{{ grp.name }}</a>
+            <small>открыть группу</small>
+          </div>
+          <a href="{{ url_for('learning.admin_group_detail', gid=grp.id) }}" class="admin-icon-btn" title="Открыть группу">{{ icon('external', 15) }}</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="admin-note">Пользователь пока не состоит ни в одной группе.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="admin-card admin-card--half">
+    <header class="admin-card__header">
+      <div>
+        <h2 class="admin-card__title">Роль и доступ</h2>
+        <p class="admin-card__subtitle">Быстрая смена роли без перезагрузки формы профиля</p>
+      </div>
+    </header>
+    <div class="admin-card__body">
+      <form method="post" action="{{ url_for('admin.set_role', user_id=user.id) }}" class="admin-role-form" data-role="{{ user.role }}" data-confirm="Сменить роль на выбранную?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ url_for('admin.edit_user', user_id=user.id) }}">
+        <div class="admin-role-selector">
+          <div class="admin-role-selector__icon role-{{ user.role }}">{{ user.role[0] | upper }}</div>
+          <select name="role" class="admin-role-select" aria-label="Новая роль">
+            {% for r in roles %}
+            <option value="{{ r }}" {% if user.role == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+          <svg class="admin-role-selector__chev" viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm admin-role-apply">Сменить роль</button>
+      </form>
+      <dl class="admin-kv">
+        <div><dt>Текущая роль</dt><dd><span class="role-badge role-{{ user.role }}"><span class="role-badge__dot"></span>{{ user.role }}</span></dd></div>
+        <div><dt>Сертификат</dt><dd>{% if user.certified_at %}{{ user.certified_at|fmt_dt(16) }}{% else %}не выдан{% endif %}</dd></div>
+        <div><dt>Статус доступа</dt><dd>{% if user.is_banned %}<span class="admin-badge admin-badge--banned">заблокирован администратором</span>{% else %}<span class="admin-badge admin-badge--ok">активен</span>{% endif %}</dd></div>
+      </dl>
     </div>
   </article>
 </section>
@@ -190,6 +281,18 @@
         <form method="post" action="{{ url_for('admin.reset_two_factor', user_id=user.id) }}" data-confirm="Отключить двухфакторную защиту?">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="btn btn-ghost btn-sm">Отключить 2FA</button>
+        </form>
+      </div>
+      {% endif %}
+      {% if g.user.id != user.id %}
+      <div class="admin-danger-row">
+        <div>
+          <strong>{% if user.is_banned %}Разблокировать аккаунт{% else %}Заблокировать аккаунт{% endif %}</strong>
+          <small>{% if user.is_banned %}Пользователь снова сможет входить по телефону и паролю.{% else %}Вход будет запрещён, а текущая сессия пользователя сбросится при следующем запросе.{% endif %}</small>
+        </div>
+        <form method="post" action="{{ url_for('admin.toggle_ban', user_id=user.id) }}" data-confirm="{{ 'Разблокировать аккаунт пользователя?' if user.is_banned else 'Заблокировать аккаунт пользователя? Вход будет запрещён.' }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="{{ 'btn btn-primary btn-sm' if user.is_banned else 'btn-danger-soft' }}">{{ 'Разблокировать' if user.is_banned else 'Заблокировать' }}</button>
         </form>
       </div>
       {% endif %}

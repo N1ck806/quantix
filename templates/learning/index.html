@@ -179,7 +179,7 @@
               <div class="lm-card__meta">
                 <span>{% if m.author_last or m.author_first %}{{ m.author_last }} {{ m.author_first }}{% else %}Quantix{% endif %}</span>
                 <span class="lm-card__dot">·</span>
-                <span>{{ m.created_at[:10] if m.created_at }}</span>
+                <span>{{ m.created_at|fmt_dt(10) }}</span>
               </div>
             </div>
           </article>
@@ -235,7 +235,7 @@
                 <span class="lh-row__mark" aria-hidden="true">{{ '✓' if a.passed else '·' }}</span>
                 <span class="lh-row__body">
                   <strong>{{ a.title }}</strong>
-                  <small>{{ a.started_at[:10] if a.started_at }}</small>
+                  <small>{{ a.started_at|fmt_dt(10) }}</small>
                   <span class="lh-attempt__bar"><i style="width:{{ (a.score / a.max_score * 100) if a.max_score else 0 }}%"></i></span>
                 </span>
                 <span class="lh-attempt__score">{{ a.score }}/{{ a.max_score }}</span>
@@ -281,7 +281,7 @@
             <span class="lh-certificate__seal" aria-hidden="true">🏆</span>
             <h2>{% if certified and certified.certified_at %}Сертификат получен{% else %}Сертификация{% endif %}</h2>
             {% if certified and certified.certified_at %}
-            <p>Обучение подтверждено {{ certified.certified_at[:10] }}. Сертификат можно открыть и сохранить.</p>
+            <p>Обучение подтверждено {{ certified.certified_at|fmt_dt(10) }}. Сертификат можно открыть и сохранить.</p>
             <a class="btn btn-primary btn-sm" href="{{ url_for('learning.certificate') }}">Открыть сертификат</a>
             {% else %}
             <p>Пройдите тесты и закройте программу, чтобы получить подтверждение прохождения обучения.</p>

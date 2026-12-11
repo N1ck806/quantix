@@ -7,6 +7,8 @@
 {% block admin_actions %}
 <a href="{{ url_for('admin.users') }}" class="btn btn-primary">{{ icon('users', 16) }} Пользователи</a>
 <a href="{{ url_for('admin.content') }}" class="btn btn-ghost">{{ icon('flag', 16) }} Модерация</a>
+<a href="{{ url_for('admin.analytics') }}" class="btn btn-ghost">{{ icon('chart', 16) }} Аналитика</a>
+<a href="{{ url_for('main.index') }}" class="btn btn-ghost">{{ icon('home', 16) }} На сайт</a>
 {% endblock %}
 
 {% block admin_content %}
@@ -14,9 +16,9 @@
   <article class="admin-stat">
     <span class="admin-stat__top">
       <span class="admin-stat__icon">{{ icon('users', 20) }}</span>
-      <span class="admin-stat__hint">+{{ stats.new_users }} за 7 дней</span>
+      <span class="admin-stat__hint">+{{ stats.new_users }} за 7 дней{% if stats.banned %} · {{ stats.banned }} заблокир.{% endif %}</span>
     </span>
-    <span class="admin-stat__value">{{ total }}</span>
+    <span class="admin-stat__value" data-count="{{ total }}">{{ total }}</span>
     <span class="admin-stat__label">Пользователи</span>
   </article>
   <article class="admin-stat">
@@ -24,7 +26,7 @@
       <span class="admin-stat__icon">{{ icon('activity', 20) }}</span>
       <span class="admin-stat__hint">{{ stats.pass_rate }}% успешных</span>
     </span>
-    <span class="admin-stat__value">{{ stats.attempts }}</span>
+    <span class="admin-stat__value" data-count="{{ stats.attempts }}">{{ stats.attempts }}</span>
     <span class="admin-stat__label">Попытки тестов</span>
   </article>
   <article class="admin-stat">
@@ -32,7 +34,7 @@
       <span class="admin-stat__icon">{{ icon('book', 20) }}</span>
       <span class="admin-stat__hint">{{ stats.comments }} комментариев</span>
     </span>
-    <span class="admin-stat__value">{{ stats.materials }}</span>
+    <span class="admin-stat__value" data-count="{{ stats.materials }}">{{ stats.materials }}</span>
     <span class="admin-stat__label">Материалы</span>
   </article>
   <article class="admin-stat">
@@ -40,7 +42,7 @@
       <span class="admin-stat__icon">{{ icon('layers', 20) }}</span>
       <span class="admin-stat__hint">{{ stats.tests }} тестов</span>
     </span>
-    <span class="admin-stat__value">{{ stats.groups }}</span>
+    <span class="admin-stat__value" data-count="{{ stats.groups }}">{{ stats.groups }}</span>
     <span class="admin-stat__label">Учебные группы</span>
   </article>
 </section>
@@ -56,11 +58,13 @@
     <div class="admin-card__body">
       <div class="admin-quick">
         {% set quick = [
-          ('admin.users', 'users', 'Пользователи', 'Роли, профили, пароли, 2FA'),
+          ('admin.users', 'users', 'Пользователи', 'Роли, профили, бан, пароли, 2FA'),
           ('learning.admin_groups', 'layers', 'Группы', 'Состав и привязка материалов'),
           ('learning.admin_materials', 'book', 'Материалы', 'Публикация и вложения'),
           ('learning.admin_index', 'list', 'Тесты', 'Вопросы, проходной балл'),
           ('admin.content', 'flag', 'Контент и модерация', 'Форум, комментарии, чистка'),
+          ('admin.analytics', 'chart', 'Аналитика', 'Статистика сайта за 14 дней'),
+          ('admin.audit_log', 'activity', 'Журнал действий', 'Кто и что сделал'),
           ('admin.backups', 'database', 'Резервные копии', 'Создание и хранение снимков')
         ] %}
         {% for endpoint, ico, label, text in quick %}
@@ -166,6 +170,7 @@
                 <div class="admin-user-meta">
                   <span class="admin-user-name">{{ u.first_name }} {{ u.last_name }}</span>
                   <span class="admin-user-sub">ID #{{ u.id }}{% if u.certified_at %} · сертифицирован{% endif %}</span>
+                  {% if u.is_banned %}<span class="admin-badge admin-badge--banned">заблокирован</span>{% endif %}
                 </div>
               </div>
             </td>
@@ -176,7 +181,7 @@
               </span>
             </td>
             <td><span class="role-badge role-{{ u.role }}">{{ u.role }}</span></td>
-            <td><span class="admin-cell-stack"><span>{{ (u.created_at or '')[:10] }}</span><small>вход: {{ (u.last_login_at or '—')[:16] }}</small></span></td>
+            <td><span class="admin-cell-stack"><span>{{ u.created_at|fmt_dt(10) }}</span><small>вход: {{ u.last_login_at|fmt_dt(16) }}</small></span></td>
             <td><a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="admin-icon-btn" title="Открыть профиль">{{ icon('arrow', 16) }}</a></td>
           </tr>
           {% else %}
@@ -201,7 +206,7 @@
           <span class="admin-feed__dot admin-feed__dot--{{ entry.action.split('_')[0] }}"></span>
           <div class="admin-feed__body">
             <span class="admin-feed__title">{{ entry.action }}{% if entry.target %} · {{ entry.target }}{% endif %}</span>
-            <span class="admin-feed__meta">{{ entry.first_name or 'система' }} {{ entry.last_name or '' }} · {{ entry.created_at }}</span>
+            <span class="admin-feed__meta">{{ entry.first_name or 'система' }} {{ entry.last_name or '' }} · {{ entry.created_at|fmt_dt(16) }}</span>
           </div>
         </li>
         {% else %}
@@ -252,7 +257,7 @@
       <div class="admin-row">
         <span class="admin-row__main">
           <a href="{{ url_for('learning.admin_edit_material', mid=material.id) }}" class="admin-row__title">{{ material.title }}</a>
-          <small>{{ material.first_name or '—' }} {{ material.last_name or '' }} · {{ (material.created_at or '')[:16] }}</small>
+          <small>{{ material.first_name or '—' }} {{ material.last_name or '' }} · {{ material.created_at|fmt_dt(16) }}</small>
         </span>
         <span class="admin-badge {{ 'admin-badge--on' if material.is_public else 'admin-badge--off' }}">{{ 'публичный' if material.is_public else 'по группам' }}</span>
       </div>

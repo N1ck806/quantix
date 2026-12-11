@@ -33,7 +33,7 @@
           <div class="lm-detail__meta">
             <span>{% if material.author_last or material.author_first %}{{ material.author_last }} {{ material.author_first }}{% else %}Quantix{% endif %}</span>
             <span class="lm-card__dot">·</span>
-            <span>{{ material.created_at[:16] if material.created_at }}</span>
+            <span>{{ material.created_at|fmt_dt(16) }}</span>
             {% if material.attachments %}<span class="lm-card__dot">·</span><span>{{ material.attachments|length }} вложени(й)</span>{% endif %}
           </div>
           {% if can_manage %}
@@ -85,7 +85,7 @@
           <li class="lm-comment">
             <div class="lm-comment__head">
               <strong>{{ c.first_name }} {{ c.last_name }}</strong>
-              <small>{{ c.created_at[:16] if c.created_at }}</small>
+              <small>{{ c.created_at|fmt_dt(16) }}</small>
             </div>
             <p>{{ c.text }}</p>
           </li>

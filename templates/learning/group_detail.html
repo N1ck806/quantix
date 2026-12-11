@@ -1,40 +1,14 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
 {% block title %}Группа — {{ group.name }}{% endblock %}
-{% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-{% endblock %}
-{% block content %}
-<div class="admin-page admin-reveal">
-  <aside class="admin-sidebar">
-    <div class="admin-sidebar__header">
-      <div class="admin-sidebar__logo">Q</div>
-      <div>
-        <h2 class="admin-sidebar__title">Обучение</h2>
-        <p class="admin-sidebar__subtitle">Группа</p>
-      </div>
-    </div>
-    <nav class="admin-nav">
-      <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link">Панель</a>
-      <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link">Группы</a>
-      <a href="{{ url_for('learning.admin_group_detail', gid=group.id) }}" class="admin-nav__link is-active">{{ group.name }}</a>
-      <a href="{{ url_for('admin.index') }}" class="admin-nav__link">Панель управления</a>
-    </nav>
-    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-strong);">
-      <a href="{{ url_for('learning.index') }}" class="btn btn-primary btn-sm" style="width:100%;text-align:center;">← В обучение</a>
-    </div>
-
-  <main class="admin-main">
-    <header class="admin-hero admin-reveal">
-      <div>
-        <span class="admin-hero__kicker">Группа</span>
-        <h1 class="admin-hero__title">{{ group.name }}</h1>
-        <p class="admin-hero__text">{{ group.description }}</p>
-      </div>
-      <div class="admin-hero__actions">
-        <a href="{{ url_for('learning.admin_edit_group', gid=group.id) }}" class="btn btn-ghost">Редактировать</a>
+{% block admin_kicker %}Группа{% endblock %}
+{% block admin_title %}{{ group.name }}{% endblock %}
+{% block admin_subtitle %}{{ group.description }}{% endblock %}
+{% block admin_actions %}
+<a href="{{ url_for('learning.admin_edit_group', gid=group.id) }}" class="btn btn-ghost">Редактировать</a>
         <a href="{{ url_for('learning.admin_groups') }}" class="btn btn-ghost">Назад</a>
-      </div>
-    </header>
+{% endblock %}
+{% block admin_content %}
+    
 
     <section class="admin-grid admin-reveal">
       <article class="admin-card">
@@ -162,6 +136,4 @@
         </div>
       </article>
     </section>
-  </main>
-</div>
-{% endblock %}
+  {% endblock %}

@@ -81,6 +81,8 @@ class User:
         self.avatar = _row_value(row, "avatar")
         self.certified_at = _row_value(row, "certified_at")
         self.certified_by = _row_value(row, "certified_by")
+        _banned = _row_value(row, "is_banned", 0)
+        self.is_banned = bool(_banned)
 
     @property
     def is_authenticated(self):
@@ -88,7 +90,7 @@ class User:
 
     @property
     def is_active(self):
-        return True
+        return not getattr(self, "is_banned", False)
 
     @property
     def is_anonymous(self):
@@ -132,6 +134,7 @@ class User:
             "avatar": self.avatar,
             "certified_at": self.certified_at,
             "certified_by": self.certified_by,
+            "is_banned": bool(self.is_banned),
         }
 
     def to_public_dict(self):
@@ -148,6 +151,7 @@ class User:
             "avatar": self.avatar,
             "certified_at": self.certified_at,
             "certified_by": self.certified_by,
+            "is_banned": bool(self.is_banned),
         }
 
     def set_role(self, role):
@@ -160,6 +164,16 @@ class User:
         finally:
             conn.close()
         self.role = role
+        return True
+
+    def set_banned(self, banned):
+        conn = get_db()
+        try:
+            conn.execute("UPDATE users SET is_banned = ? WHERE id = ?", (1 if banned else 0, self.id))
+            conn.commit()
+        finally:
+            conn.close()
+        self.is_banned = bool(banned)
         return True
 
     def check_password(self, password):
@@ -445,7 +459,7 @@ class User:
     @classmethod
     def authenticate(cls, phone, password):
         user = cls.get_by_phone(phone)
-        if user and user.check_password(password):
+        if user and not getattr(user, "is_banned", False) and user.check_password(password):
             return user
         return None
 

@@ -30,7 +30,7 @@
             <h3>{{ u.first_name }} {{ u.last_name }}{% if u.patronymic %} {{ u.patronymic }}{% endif %}</h3>
             <span class="account-badge role-badge role-{{ u.role }}" style="margin:6px 0;display:inline-flex;"><span class="account-badge__dot"></span>{% if u.role == 'student' %}<span data-i18n="role.student">Студент</span>{% elif u.role == 'teacher' %}<span data-i18n="role.teacher">Преподаватель</span>{% elif u.role == 'admin' %}<span data-i18n="role.admin">Администратор</span>{% elif u.role == 'coder' %}<span data-i18n="role.coder">CODER</span>{% else %}<span>{{ u.role }}</span>{% endif %}</span>
             <p class="user-phone">{{ u.phone }}</p>
-            <p class="user-joined" data-i18n="profile.joined">Участник с {{ u.created_at[:10] }}</p>
+            <p class="user-joined" data-i18n="profile.joined">Участник с {{ u.created_at|fmt_dt(10) }}</p>
           </div>
           <a href="{{ url_for('auth.user_profile', user_id=u.id) }}" class="btn btn-ghost" data-i18n="profile.view_profile">Посмотреть профиль</a>
         </div>

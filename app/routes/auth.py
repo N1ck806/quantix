@@ -133,6 +133,10 @@ def login():
 
         user = User.authenticate(phone, password)
         if not user:
+            _candidate = User.get_by_phone(phone)
+            if _candidate is not None and getattr(_candidate, "is_banned", False):
+                flash("Аккаунт заблокирован администратором. Обратитесь в поддержку.", "error")
+                return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
             flash("Неверный номер или пароль", "error")
             return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
 

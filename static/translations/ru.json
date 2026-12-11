@@ -1052,5 +1052,6 @@
   "result.right_limit": "Предел справа",
   "result.limit_equal": "Пределы равны — предел существует",
   "result.limit_not_equal": "Пределы разные — предела нет",
-  "result.does_not_exist": "не существует"
+  "result.does_not_exist": "не существует",
+  "admin.confirm_title": "Подтверждение"
 }

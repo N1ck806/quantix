@@ -27,7 +27,7 @@
           <tr>
             <td>
               <a href="{{ url_for('learning.material', mid=material.id) }}" class="admin-row__title">{{ material.title }}</a>
-              <small class="admin-muted">{{ (material.created_at or '')[:16] }}{% if material.comments %} · {{ material.comments }} комм.{% endif %}</small>
+              <small class="admin-muted">{{ material.created_at|fmt_dt(16) }}{% if material.comments %} · {{ material.comments }} комм.{% endif %}</small>
             </td>
             <td>{{ material.first_name or '—' }} {{ material.last_name or '' }}</td>
             <td>{{ material.group_name or '—' }}</td>
@@ -141,7 +141,7 @@
           <tr>
             <td>
               <a href="{{ url_for('forum.topic', tid=topic.id) }}" class="admin-row__title">{{ topic.title }}</a>
-              <small class="admin-muted">{{ (topic.created_at or '')[:16] }}</small>
+              <small class="admin-muted">{{ topic.created_at|fmt_dt(16) }}</small>
             </td>
             <td>{{ topic.first_name or '—' }} {{ topic.last_name or '' }}</td>
             <td>{{ topic.replies }}</td>
@@ -200,7 +200,7 @@
               {% else %}—{% endif %}
             </td>
             <td class="admin-clamp">{{ comment.text }}</td>
-            <td><small>{{ (comment.created_at or '')[:16] }}</small></td>
+            <td><small>{{ comment.created_at|fmt_dt(16) }}</small></td>
             <td class="admin-cell-actions">
               <form method="post" action="{{ url_for('admin.delete_comment', cid=comment.id) }}" data-confirm="Удалить комментарий?">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

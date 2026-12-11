@@ -1,15 +1,14 @@
 {% extends "base.html" %}
 {% from "admin/_icons.html" import icon %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=9">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-panel.css') }}?v=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=10">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-panel.css') }}?v=2">
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/pages/admin.js') }}?v=3"></script>
+<script src="{{ url_for('static', filename='js/pages/admin.js') }}?v=4"></script>
 {% endblock %}
 {% block content %}
 {% set ep = request.endpoint or '' %}
-{% set learning_admin = ep.startswith('learning.admin') %}
 <div class="admin-page">
   <aside class="admin-sidebar admin-reveal">
     <div class="admin-sidebar__header">
@@ -20,6 +19,12 @@
       </div>
     </div>
 
+    <a href="{{ url_for('main.index') }}" class="admin-back-home">
+      {{ icon('back', 16) }}
+      <span>Вернуться на сайт</span>
+      <span class="admin-back-home__hint">главная Quantix</span>
+    </a>
+
     <nav class="admin-nav" aria-label="Разделы админ-панели">
       <div class="admin-nav__group">
         <span class="admin-nav__label">Обзор</span>
@@ -27,7 +32,7 @@
           {{ icon('grid') }}<span>Дашборд</span>
         </a>
         <a href="{{ url_for('admin.analytics') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.analytics' }}">
-          {{ icon('chart') }}<span>Аналитика</span>
+          {{ icon('chart') }}<span>Аналитика</span><span class="admin-nav__badge">статистика</span>
         </a>
       </div>
 
@@ -43,16 +48,16 @@
 
       <div class="admin-nav__group">
         <span class="admin-nav__label">Обучение</span>
-        <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link{{ ' is-active' if ep in ['learning.admin_groups', 'learning.admin_group_detail'] }}">
+        <a href="{{ url_for('learning.admin_groups') }}" class="admin-nav__link{{ ' is-active' if ep in ['learning.admin_groups', 'learning.admin_group_detail', 'learning.admin_edit_group'] }}">
           {{ icon('layers') }}<span>Группы</span>
         </a>
         <a href="{{ url_for('learning.admin_materials') }}" class="admin-nav__link{{ ' is-active' if ep in ['learning.admin_materials', 'learning.admin_edit_material'] }}">
           {{ icon('book') }}<span>Материалы</span>
         </a>
         <a href="{{ url_for('learning.admin_index') }}" class="admin-nav__link{{ ' is-active' if ep == 'learning.admin_index' }}">
-          {{ icon('list') }}<span>Тесты и группы</span>
+          {{ icon('list') }}<span>Тесты и обучение</span>
         </a>
-        <a href="{{ url_for('admin.content') }}" class="admin-nav__link{{ ' is-active' if ep in ['admin.content'] }}">
+        <a href="{{ url_for('admin.content') }}" class="admin-nav__link{{ ' is-active' if ep == 'admin.content' }}">
           {{ icon('flag') }}<span>Контент и модерация</span>
         </a>
       </div>
@@ -73,13 +78,17 @@
 
     <div class="admin-sidebar__foot">
       <span class="admin-sidebar__who">
+        {% if g.user.avatar %}
+        <span class="admin-user-avatar admin-user-avatar--sm"><img src="{{ g.user.avatar }}" alt=""></span>
+        {% else %}
         <span class="admin-sidebar__dot"></span>
-        {{ g.user.first_name }} {{ g.user.last_name }}
+        {% endif %}
+        <span class="admin-sidebar__name">{{ g.user.first_name }} {{ g.user.last_name }}</span>
         <span class="admin-sidebar__role">{{ g.user.role }}</span>
       </span>
       <div class="admin-sidebar__foot-actions">
-        <a href="{{ url_for('learning.index') }}" class="btn btn-ghost btn-sm">К обучению</a>
-        <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm">Выйти</a>
+        <a href="{{ url_for('learning.index') }}" class="btn btn-ghost btn-sm">В обучение</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm">{{ icon('logout', 14) }} Выйти</a>
       </div>
     </div>
   </aside>
@@ -91,12 +100,15 @@
         <h1 class="admin-hero__title">{% block admin_title %}Панель управления{% endblock %}</h1>
         <p class="admin-hero__text">{% block admin_subtitle %}{% endblock %}</p>
       </div>
-      <div class="admin-hero__actions">{% block admin_actions %}{% endblock %}</div>
+      <div class="admin-hero__actions">
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">{{ icon('arrow', 15) }} На сайт</a>
+        {% block admin_actions %}{% endblock %}
+      </div>
     </header>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-      <div class="admin-flash">
+      <div class="admin-flash" role="status" aria-live="polite">
         {% for category, message in messages %}
         <div class="admin-flash__item admin-flash__item--{{ category }}">
           <span class="admin-flash__icon">{{ '✓' if category == 'success' else '!' if category == 'error' else 'i' }}</span>
@@ -109,6 +121,17 @@
 
     {% block admin_content %}{% endblock %}
   </main>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay" aria-hidden="true">
+  <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 class="confirm-modal__title" id="confirmTitle">Подтверждение</h3>
+    <p class="confirm-modal__desc" id="confirmDesc"></p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Отмена</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">Подтвердить</button>
+    </div>
+  </div>
 </div>
 {% block admin_modals %}{% endblock %}
 {% endblock %}

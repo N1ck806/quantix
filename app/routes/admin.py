@@ -59,6 +59,8 @@ USER_STATUSES = {
     "telegram": "u.telegram_chat_id IS NOT NULL",
     "no2fa": "COALESCE(u.totp_enabled, 0) = 0",
     "email": "u.email IS NOT NULL",
+    "banned": "COALESCE(u.is_banned, 0) = 1",
+    "active": "COALESCE(u.is_banned, 0) = 0",
 }
 
 PER_PAGE = 20
@@ -251,11 +253,13 @@ def index():
             "forum_posts": _scalar(conn, "SELECT COUNT(*) FROM forum_posts"),
             "comments": _scalar(conn, "SELECT COUNT(*) FROM learning_comments"),
             "bookmarks": _scalar(conn, "SELECT COUNT(*) FROM bookmarks"),
+            "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
         }
         recent_users = _rows(
             conn,
             """SELECT id, first_name, last_name, patronymic, phone, email, role,
-                      created_at, last_login_at, certified_at, avatar
+                      created_at, last_login_at, certified_at, avatar,
+                      COALESCE(is_banned, 0) AS is_banned
                FROM users ORDER BY id DESC LIMIT 6""",
         )
         top_tests = _rows(
@@ -344,7 +348,7 @@ def users():
             conn,
             f"""SELECT u.id, u.first_name, u.last_name, u.patronymic, u.phone, u.email,
                        u.role, u.city, u.created_at, u.last_login_at, u.login_count,
-                       u.certified_at, u.telegram_chat_id, u.avatar,
+                       u.certified_at, u.telegram_chat_id, u.avatar, COALESCE(u.is_banned, 0) AS is_banned,
                        COALESCE(u.totp_enabled, 0) AS totp_enabled
                 FROM users u{clause}
                 ORDER BY {USER_SORTS[sort]}
@@ -442,7 +446,7 @@ def edit_user(user_id):
                       telegram_linked_at, telegram_phone_verified_at,
                       password_set, last_login_at, login_count,
                       COALESCE(totp_enabled, 0) AS totp_enabled,
-                      certified_at, created_at, role
+                      certified_at, created_at, role, COALESCE(is_banned, 0) AS is_banned
                FROM users WHERE id = ?""",
             (user_id,),
         ).fetchone()
@@ -619,6 +623,27 @@ def set_certified(user_id):
     return redirect(url_for("admin.edit_user", user_id=user_id))
 
 
+@bp.route("/users/<int:user_id>/ban", methods=["POST"])
+@admin_required
+def toggle_ban(user_id):
+    if g.user["id"] == user_id:
+        flash("Нельзя заблокировать собственный аккаунт", "error")
+        return redirect(url_for("admin.edit_user", user_id=user_id))
+    target = User.get_by_id(user_id)
+    if not target:
+        flash("Пользователь не найден", "error")
+        return redirect(url_for("admin.users"))
+    banned = not getattr(target, "is_banned", False)
+    target.set_banned(banned)
+    _audit("ban_user" if banned else "unban_user", str(user_id))
+    flash(
+        "Аккаунт заблокирован: вход запрещён" if banned else "Аккаунт разблокирован",
+        "success",
+    )
+    nxt = request.form.get("next") or ""
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("admin.edit_user", user_id=user_id))
+
+
 @bp.route("/users/<int:user_id>/delete", methods=["POST"])
 @admin_required
 def delete_user(user_id):
@@ -664,6 +689,7 @@ def analytics():
             "bookmarks": _scalar(conn, "SELECT COUNT(*) FROM bookmarks"),
             "comments": _scalar(conn, "SELECT COUNT(*) FROM learning_comments"),
             "forum_posts": _scalar(conn, "SELECT COUNT(*) FROM forum_posts"),
+            "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
         }
         roles = [
             {

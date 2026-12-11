@@ -49,8 +49,9 @@ _USERS_COLUMNS = {
     "telegram_link_expires_at", "bio", "city", "birth_date",
     "last_login_at", "login_count", "password_set",
     "telegram_phone_verified_at", "avatar", "certified_at", "certified_by",
-    "totp_secret", "totp_enabled", "avatar_data", "avatar_content_type",
+    "totp_secret", "totp_enabled", "avatar_data", "avatar_content_type", "is_banned",
 }
+
 
 
 def _schema_ready(conn, on_postgres):
@@ -137,6 +138,7 @@ def init_db():
         "totp_enabled": "INTEGER DEFAULT 0",
         "avatar_data": "BLOB",
         "avatar_content_type": "TEXT",
+        "is_banned": "INTEGER DEFAULT 0",
     }
     for name, ddl in additions.items():
         if name not in columns:
@@ -866,6 +868,18 @@ def create_app(config=None):
             return str(int(round(number)))
         return f"{number:.4f}".rstrip("0").rstrip(".").replace(".", ",")
 
+    @app.template_filter("fmt_dt")
+    def fmt_dt(value, length=16, empty="\u2014"):
+        """Format a date that can be a datetime object (PostgreSQL) or a string (SQLite).
+
+        fmt_dt(v) -> "2026-12-11 16:24"; fmt_dt(v, 10) -> "2026-12-11";
+        fmt_dt(v, 16, "не входил") -> empty fallback for missing values.
+        """
+        if value is None or value == "":
+            return empty
+        text = str(value).replace("T", " ")
+        return text[: int(length)] if length else text
+
     @app.template_filter("json_for_script")
     def json_for_script(value):
         """Serialize a stored JSON string for embedding in an inline <script>.
@@ -946,6 +960,11 @@ def create_app(config=None):
         if user_id:
             from app.models.user import User
             user = User.get_by_id(int(user_id))
+            if user is not None and getattr(user, "is_banned", False):
+                # Banned account: drop the session silently. The admin
+                # who banned them keeps their own session (different id).
+                session.clear()
+                user = None
             g.user = user.to_dict() if user else None
             # Keep the loaded object so routes reuse it instead of a
             # second identical SELECT (auth.profile did exactly that).

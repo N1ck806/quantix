@@ -1,13 +1,39 @@
 /* ===== Quantix — Admin Panel interactions ===== */
 document.addEventListener('DOMContentLoaded', () => {
   const t = (key, fallback) => (window.QuantixI18n ? window.QuantixI18n.t(key, fallback) : fallback || key);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.animationsOff === '1';
 
-  // ---- Role selector: sync data-role attribute for colored apply button ----
+  // ---- Animated counters for a polished landing ----
+  if (!reducedMotion) {
+    const counters = document.querySelectorAll('[data-count]');
+    const run = (el) => {
+      const target = parseInt(el.getAttribute('data-count') || '0', 10) || 0;
+      const suffix = el.getAttribute('data-count-suffix') || '';
+      const start = performance.now();
+      const duration = 900;
+      const tick = (now) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('ru-RU') + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) { run(entry.target); io.unobserve(entry.target); } });
+      }, { threshold: 0.3 });
+      counters.forEach((el) => io.observe(el));
+    } else {
+      counters.forEach(run);
+    }
+  }
+
+  // ---- Role selector / filter colour sync (kept) ----
   document.querySelectorAll('.admin-role-form').forEach((form) => {
     const select = form.querySelector('.admin-role-select');
     const icon = form.querySelector('.admin-role-selector__icon');
     if (!select) return;
-
     const update = () => {
       const role = select.value;
       form.setAttribute('data-role', role);
@@ -20,12 +46,10 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   });
 
-  // ---- Role filter: sync icon when selection changes ----
   document.querySelectorAll('.admin-role-filter').forEach((filter) => {
     const select = filter.querySelector('.admin-role-filter__select');
     const icon = filter.querySelector('.admin-role-filter__icon');
     if (!select || !icon) return;
-
     const update = () => {
       const role = select.value || 'all';
       icon.className = `admin-role-filter__icon role-${role}`;
@@ -39,87 +63,78 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   });
 
-  // ---- Confirm delete dialog ----
+  // ---- Accessible modal confirmation for forms/items marked data-confirm ----
   const overlay = document.getElementById('confirmOverlay');
   const titleEl = document.getElementById('confirmTitle');
   const descEl = document.getElementById('confirmDesc');
-  const formEl = document.getElementById('confirmForm');
-  let targetAction = '';
+  const okBtn = document.getElementById('confirmOk');
+  const cancelBtn = document.getElementById('confirmCancel');
+  let pendingSubmit = null;
+  let lastFocus = null;
 
+  const openConfirm = (desc, onOk) => {
+    if (!overlay || !okBtn) { onOk(); return; }
+    if (titleEl) titleEl.textContent = t('admin.confirm_title', 'Подтверждение');
+    if (descEl) descEl.textContent = desc;
+    pendingSubmit = onOk;
+    lastFocus = document.activeElement;
+    overlay.classList.add('is-visible');
+    overlay.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() => okBtn.focus(), 30);
+  };
+  const closeConfirm = () => {
+    pendingSubmit = null;
+    overlay.classList.remove('is-visible');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  if (okBtn) okBtn.addEventListener('click', () => { const fn = pendingSubmit; closeConfirm(); if (fn) fn(); });
+  if (cancelBtn) cancelBtn.addEventListener('click', closeConfirm);
+  if (overlay) overlay.addEventListener('click', (e) => { if (e.target === overlay) closeConfirm(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay && overlay.classList.contains('is-visible')) closeConfirm(); });
+
+  document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      if (!e.isTrusted) return;
+      e.preventDefault();
+      openConfirm(form.getAttribute('data-confirm') || t('admin.delete_confirm', 'Подтвердить действие?'), () => form.submit());
+    });
+  });
+
+  // Any other destructive-looking form still gets protection, but stays native if modal markup is absent.
+  document.querySelectorAll('form[action*="/delete"]:not([data-confirm])').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      if (!e.isTrusted) return;
+      e.preventDefault();
+      openConfirm(t('admin.delete_confirm', 'Удалить? Это действие нельзя отменить.'), () => form.submit());
+    });
+  });
+
+  // Legacy helper used by old templates.
   window.confirmAdminDelete = (name, form) => {
-    targetAction = form.action;
-    if (titleEl) titleEl.textContent = t('admin.delete_user_title', 'Удалить пользователя');
-    if (descEl) descEl.textContent = t('admin.delete_confirm', 'Удалить пользователя? Это действие необратимо.') + ' — ' + name;
-    if (overlay) overlay.classList.add('is-visible');
+    openConfirm(t('admin.delete_confirm', 'Удалить пользователя? Это действие необратимо.') + ' — ' + name, () => form.submit());
     return false;
   };
 
-  const confirmCancel = document.getElementById('confirmCancel');
-  if (confirmCancel && overlay) {
-    confirmCancel.addEventListener('click', () => {
-      overlay.classList.remove('is-visible');
+  // ---- Staggered card reveals: class-based, no inline styles, respect reduced motion ----
+  if (!reducedMotion) {
+    document.querySelectorAll('.admin-card, .admin-stat, .admin-reveal').forEach((el, i) => {
+      el.classList.add('admin-reveal-anim');
+      el.style.setProperty('--admin-reveal-delay', `${Math.min(i * 60, 420)}ms`);
     });
   }
 
-  if (overlay) {
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) overlay.classList.remove('is-visible');
-    });
-  }
-
-  const confirmDelete = document.getElementById('confirmDelete');
-  if (confirmDelete && formEl) {
-    confirmDelete.addEventListener('click', (e) => {
-      e.preventDefault();
-      formEl.action = targetAction;
-      formEl.submit();
-    });
-  }
-
-  // ---- Inline confirm for destructive forms ----
-  // ``data-confirm`` carries the exact text, so moderators see what is about
-  // to be removed instead of a generic question.
-  document.querySelectorAll('form[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      if (!window.confirm(form.getAttribute('data-confirm'))) {
-        e.preventDefault();
-      }
-    });
-  });
-
-  document.querySelectorAll('form[action*="/delete"]:not([data-confirm])').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      if (!window.confirm(t('admin.delete_confirm', 'Удалить пользователя? Это действие необратимо.'))) {
-        e.preventDefault();
-      }
-    });
-  });
-
-  // ---- Staggered card reveals ----
-  document.querySelectorAll('.admin-card, .admin-stat').forEach((el, i) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(16px)';
-    el.style.transition = 'opacity .5s cubic-bezier(0.2,0.7,0.2,1), transform .5s cubic-bezier(0.2,0.7,0.2,1)';
-    el.style.transitionDelay = `${80 + i * 90}ms`;
-    window.requestAnimationFrame(() => {
-      el.style.opacity = '1';
-      el.style.transform = 'translateY(0)';
-    });
-  });
-
-  // ---- Search field focus effect ----
+  // ---- Search field focus ring (CSS already handles most) ----
   document.querySelectorAll('.admin-search__field').forEach((field) => {
     field.addEventListener('focusin', () => field.classList.add('focused'));
     field.addEventListener('focusout', () => field.classList.remove('focused'));
   });
 
-  // ---- Language re-render ----
+  // ---- Language re-render for any data-i18n leftovers ----
   document.addEventListener('quantix:language', () => {
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
-      if (window.QuantixI18n && window.QuantixI18n.dict[key]) {
-        el.textContent = window.QuantixI18n.dict[key];
-      }
+      if (window.QuantixI18n && window.QuantixI18n.dict[key]) el.textContent = window.QuantixI18n.dict[key];
     });
   });
 });
