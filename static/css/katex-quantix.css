@@ -1,0 +1,19 @@
+/* KaTeX inside Quantix laboratory results: keep formulas readable. */
+.lab-result .katex, .calc-result .katex, .tut-formula .katex,
+.tut-result .katex, .graph-info .katex { color: var(--text-1); font-size: 1.08em; }
+.lab-result .katex-display, .calc-result .katex-display,
+.tut-formula .katex-display { margin: 0.35em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.lab-result .katex-display > .katex, .calc-result .katex-display > .katex,
+.tut-formula .katex-display > .katex { text-align: left; }
+.lab-result--math, .calc-result--math { white-space: normal; }
+.qx-math-line { display: block; margin: 4px 0; line-height: 1.55; }
+.qx-math-line--label { color: var(--text-2); }
+.qx-math-fallback { white-space: pre-wrap; }
+/* KaTeX keeps a hidden accessibility copy; in result boxes it reads as
+   a duplicate number, so hide the copy and keep the visible math. */
+.katex-mathml { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+.lab-result .katex-mathml, .calc-result .katex-mathml,
+.tut-formula .katex-mathml, .tut-result .katex-mathml { display: none !important; }
+.qx-math { line-height: 1.5; }
+.qx-math-line .katex { white-space: nowrap; }
+

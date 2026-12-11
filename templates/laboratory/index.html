@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=6"
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/katex-quantix.css') }}?v=2">
 {% endblock %}
 {% block content %}
 <div class="lab">
@@ -16,6 +18,11 @@
     </div>
     <div class="labrail__meter"><span></span></div>
     <ul class="nav-tree">
+      <li class="nav-group nav-group--overview">
+        <ul class="nav-sub">
+          <li><a href="#overview" class="nav-link nav-link--overview" data-section="overview" data-i18n="lab.overview">Обзор</a></li>
+        </ul>
+      </li>
       <li class="nav-group">
         <div class="chapter-row">
           <button class="nav-chapter active" data-toggle="la" data-i18n="section.linear_algebra">Linear algebra</button>
@@ -119,6 +126,13 @@
 
   <section class="workspace">
 
+    <section id="overview" class="lab-tool lab-overview">
+      <header class="tool-head lab-overview__head">
+        <span class="tool-head__eyebrow" data-i18n="lab.overview">Обзор</span>
+        <h1 data-i18n="lab.overview.title">Обзор лаборатории</h1>
+        <p class="tool-head__sub" data-i18n="lab.overview.sub">Общие сведения: что умеет лаборатория и что внутри каждого раздела.</p>
+        <p class="lab-overview__intro" data-i18n="lab.overview.intro">Laboratory считает матрицы, пределы, интегралы и вероятности на сервере и показывает ход решения простыми словами. Выберите раздел слева — обзор уберётся с рабочего места.</p>
+      </header>
     <div class="lab-intel" id="labIntel">
       <section class="lab-intel__panel lab-intel__panel--wide">
         <header class="lab-intel__head">
@@ -161,6 +175,9 @@
         <div class="lab-intel__pulse" data-i18n="lab.intel.server_available"><i aria-hidden="true"></i> сервер вычислений доступен</div>
       </section>
     </div>
+
+    </div>
+    </section>
 
     <!-- ============ MATRICES ============ -->
     <div id="matrix" class="lab-tool active">
@@ -1684,5 +1701,6 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/pages/matrix.js') }}"></script>
-<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=5"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=7"></script>
 {% endblock %}

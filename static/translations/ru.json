@@ -1043,5 +1043,14 @@
   "chart.binomial_dist": "Распределение P(X = k)",
   "chart.normal_density": "Плотность N(μ, σ²)",
   "chart.trend_points": "Точки и линия тренда",
-  "chart.regression_curve": "Кривая регрессии"
+  "chart.regression_curve": "Кривая регрессии",
+  "lab.overview": "Обзор",
+  "lab.overview.title": "Обзор лаборатории",
+  "lab.overview.sub": "Общие сведения: что умеет лаборатория и что внутри каждого раздела.",
+  "lab.overview.intro": "Laboratory считает матрицы, пределы, интегралы и вероятности на сервере и показывает ход решения простыми словами. Выберите раздел слева — обзор уберётся с рабочего места.",
+  "result.left_limit": "Предел слева",
+  "result.right_limit": "Предел справа",
+  "result.limit_equal": "Пределы равны — предел существует",
+  "result.limit_not_equal": "Пределы разные — предела нет",
+  "result.does_not_exist": "не существует"
 }

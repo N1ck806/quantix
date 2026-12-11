@@ -1043,5 +1043,14 @@
   "chart.binomial_dist": "P(X = k) taqsimoti",
   "chart.normal_density": "N(μ, σ²) zichligi",
   "chart.trend_points": "Nuqtalar va trend chizig‘i",
-  "chart.regression_curve": "Regressiya egri chizig‘i"
+  "chart.regression_curve": "Regressiya egri chizig‘i",
+  "lab.overview": "Umumiy ko‘rinish",
+  "lab.overview.title": "Laboratoriya umumiy ko‘rinishi",
+  "lab.overview.sub": "Umumiy ma’lumot: laboratoriya nima qila oladi va har bir bo‘limda nima bor.",
+  "lab.overview.intro": "Laboratoriya matritsalar, limitlar, integrallar va ehtimolliklarni serverda hisoblaydi va har bir qadamni sodda tilda ko‘rsatadi. Chapda bo‘limni tanlang — bu umumiy ko‘rinish ish joyidan ketadi.",
+  "result.left_limit": "Chap limit",
+  "result.right_limit": "O‘ng limit",
+  "result.limit_equal": "Limitlar teng — limit mavjud",
+  "result.limit_not_equal": "Limitlar har xil — limit mavjud emas",
+  "result.does_not_exist": "mavjud emas"
 }

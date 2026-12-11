@@ -20,8 +20,104 @@
 
     const methodLabel = (method) => (method ? t(`method.${method}`, method) : '—');
 
+    /* ------------------------------------------------------------------ */
+    /* KaTeX rendering: formulas from the server are drawn as math,      */
+    /* never as raw commands. If KaTeX did not load, plain text stays.   */
+    /* ------------------------------------------------------------------ */
+
+    function katexReady() {
+      return typeof window.katex !== 'undefined' && window.katex && typeof window.katex.render === 'function';
+    }
+
+    function mathSpan(latex, display) {
+      const span = document.createElement('span');
+      span.className = display ? 'qx-math qx-math--display' : 'qx-math';
+      const code = String(latex == null ? '' : latex).trim();
+      if (!code) return span;
+      if (katexReady()) {
+        try {
+          window.katex.render(code, span, {
+            displayMode: Boolean(display),
+            throwOnError: false,
+            strict: false,
+          });
+          span.dataset.math = 'katex';
+          return span;
+        } catch (error) {
+          /* fall through to the readable plain text below */
+        }
+      }
+      span.classList.add('qx-math-fallback');
+      span.textContent = code;
+      return span;
+    }
+
+    function mathLine(latex, display) {
+      const wrap = document.createElement('div');
+      wrap.className = 'qx-math-line';
+      wrap.appendChild(mathSpan(latex, display));
+      return wrap;
+    }
+
+    function matrixLatex(rows, split) {
+      if (!Array.isArray(rows) || !rows.length) return '';
+      const cells = rows.map((row) => (Array.isArray(row) ? row : [row]));
+      const cols = Math.max.apply(null, cells.map((row) => row.length));
+      if (split === null || split === undefined || split <= 0 || split >= cols) {
+        const body = cells
+          .map((row) => row.map((cell) => (cell === null || cell === undefined || cell === '' ? '—' : String(cell))).join(' & '))
+          .join(' \\\\ ');
+        return '\\begin{bmatrix} ' + body + ' \\end{bmatrix}';
+      }
+      const spec = 'c'.repeat(split) + '|' + 'c'.repeat(cols - split);
+      const body = cells
+        .map((row) => row.map((cell) => (cell === null || cell === undefined || cell === '' ? '—' : String(cell))).join(' & '))
+        .join(' \\\\ ');
+      return '\\begin{array}{' + spec + '} ' + body + ' \\end{array}';
+    }
+
+    function renderMathInto(el, latex) {
+      if (!el) return false;
+      const code = String(latex == null ? '' : latex).trim();
+      if (!code) return false;
+      el.textContent = '';
+      el.appendChild(mathSpan(code, true));
+      return true;
+    }
+
+    function plainTextToMath(text) {
+      const raw = String(text == null ? '' : text);
+      const out = [];
+      raw.split('\n').forEach((line) => { out.push(line); });
+      return out.join('\n');
+    }
+
+    function friendlyValue(value) {
+      /* Server values such as "oo", "-oo", "zoo" or "nan" become words. */
+      const text = value === null || value === undefined ? '' : String(value).trim();
+      const lower = text.toLowerCase().replace(/\s+/g, '');
+      if (lower === 'oo' || lower === '+oo' || lower === 'inf' || lower === '+inf' || lower === 'infinity' || lower === '+infinity') return '∞';
+      if (lower === '-oo' || lower === '-inf' || lower === '-infinity') return '−∞';
+      if (lower === 'zoo' || lower === '-zoo') return t('result.does_not_exist', 'does not exist');
+      if (lower === 'nan') return '—';
+      if (lower === 'none' || lower === 'null') return '—';
+      return text.replace(/-/g, '−');
+    }
+
+    function friendlyLatexFromValue(value) {
+      const text = value === null || value === undefined ? '' : String(value).trim();
+      const lower = text.toLowerCase().replace(/\s+/g, '');
+      if (lower === 'oo' || lower === '+oo' || lower === 'inf' || lower === '+inf' || lower === 'infinity' || lower === '+infinity') return '\\infty';
+      if (lower === '-oo' || lower === '-inf' || lower === '-infinity') return '-\\infty';
+      if (lower === 'zoo' || lower === '-zoo') return '\\text{' + t('result.does_not_exist', 'does not exist') + '}';
+      if (lower === 'nan' || lower === 'none' || lower === 'null') return '—';
+      return text.replace(/-/g, '-');
+    }
+
+
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const TOOL_IDS = $$('.lab-tool').map((el) => el.id).filter(Boolean);
+    const DEFAULT_TOOL = TOOL_IDS.includes('matrix') ? 'matrix' : TOOL_IDS[0];
 
     /* ------------------------------------------------------------------ */
     /* Formatting helpers                                                 */
@@ -154,12 +250,12 @@
       if (Array.isArray(data.solution) && data.solution.length) {
         lines.push('');
         lines.push(t('result.solution', 'Solution') + ':');
-        data.solution.forEach((item) => lines.push('  ' + item.variable + ' = ' + item.value));
+        data.solution.forEach((item) => lines.push('  ' + item.variable + ' = ' + friendlyValue(item.value)));
       }
       if (Array.isArray(data.parametric) && data.parametric.length) {
         lines.push('');
         lines.push(t('result.parametric', 'Parametric solution') + ':');
-        data.parametric.forEach((item) => lines.push('  ' + item.variable + ' = ' + item.value));
+        data.parametric.forEach((item) => lines.push('  ' + item.variable + ' = ' + friendlyValue(item.value)));
       }
       if (Array.isArray(data.free_variables) && data.free_variables.length) {
         lines.push(t('result.free_variables', 'Free variables') + ': ' + data.free_variables.join(', '));
@@ -200,7 +296,42 @@
         setPlaceholder(id);
         return;
       }
-      el.textContent = String(text);
+      const value = String(text);
+      el.dataset.plain = value;
+      if (isError || !katexReady()) {
+        el.textContent = value;
+        return;
+      }
+      // Lines with a colon are split into a readable label and a value:
+      // the label stays plain text, the value goes through KaTeX.
+      // KaTeX itself keeps an accessible copy, so never add the same
+      // text twice next to it.
+      el.textContent = '';
+      el.classList.add('lab-result--math');
+      value.split('\n').forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          el.appendChild(document.createElement('br'));
+          return;
+        }
+        const row = document.createElement('div');
+        row.className = 'qx-math-line';
+        const colon = trimmed.indexOf(':');
+        const looksMath = /\\|\^|_|[∫∑√∞πλμσφθ]|\b(sin|cos|tan|log|ln|exp|sqrt)\b|[*+-]\s*[a-zA-Z0-9]/.test(trimmed);
+        if (colon > 0 && colon < trimmed.length - 1) {
+          const label = document.createElement('span');
+          label.className = 'qx-math-line--label';
+          label.textContent = trimmed.slice(0, colon + 1) + ' ';
+          row.appendChild(label);
+          row.appendChild(mathSpan(trimmed.slice(colon + 1).trim(), false));
+        } else if (looksMath) {
+          row.appendChild(mathSpan(trimmed.replace(/\s{2,}/g, ' '), false));
+        } else {
+          row.classList.add('qx-math-line--label');
+          row.textContent = trimmed;
+        }
+        el.appendChild(row);
+      });
     }
 
     function setChip(id, state) {
@@ -327,7 +458,7 @@
 
     function activateTool(id, updateHash) {
       let target = id;
-      if (!TOOL_IDS.includes(target)) target = TOOL_IDS[0];
+      if (!TOOL_IDS.includes(target)) target = DEFAULT_TOOL;
       if (!target) return;
 
       $$('.lab-tool').forEach((section) => {
@@ -752,6 +883,7 @@
       let total = 0;
       const rows = [];
       groups.forEach((group) => {
+        if (group.classList.contains('nav-group--overview')) return;
         const button = group.querySelector('.nav-chapter');
         const links = group.querySelectorAll('.nav-sub li');
         if (!button || !links.length) return;
@@ -935,9 +1067,55 @@
       if (result) {
         result.hidden = false;
         result.classList.toggle('error', Boolean(options && options.error));
-        result.textContent = text;
+        const rendered = Boolean(options && options.latex) && renderMathInto(result, options.latex);
+        if (!rendered) {
+          result.classList.remove('calc-result--math');
+          result.textContent = text;
+        } else {
+          result.classList.add('calc-result--math');
+        }
+        result.dataset.plain = String(text == null ? '' : text);
       }
       if (exportBox) exportBox.hidden = Boolean(options && options.error);
+    }
+
+    function matrixResultLatex(operation, data, power) {
+      if (!data || typeof data !== 'object') return '';
+      const num = (v) => friendlyLatexFromValue(fmt(v).replace(/−/g, '-'));
+      const mat = (m, split) => matrixLatex(Array.isArray(m) ? m : [], split);
+      switch (operation) {
+        case 'det': return '\\det A = ' + num(data.value);
+        case 'rank': return '\\operatorname{rank} A = ' + num(data.value);
+        case 'trace': return '\\operatorname{tr} A = ' + num(data.value);
+        case 'condition': return '\\kappa(A) = ' + num(data.value);
+        case 'nullity': return '\\eta(A) = ' + num(data.value);
+        case 'norm': return '\\lVert A\\rVert = ' + num(data.value);
+        case 'inv': return 'A^{-1} = ' + mat(data.matrix);
+        case 'transpose': return 'A^{\\top} = ' + mat(data.matrix);
+        case 'adjugate': return '\\operatorname{adj} A = ' + mat(data.matrix);
+        case 'power': {
+          const p = power && String(power).trim() !== '' ? String(power).trim() : 'n';
+          return 'A^{' + p + '} = ' + mat(data.matrix);
+        }
+        case 'eigen': {
+          const vals = (data.values || []).map((v, i) => '\\lambda_{' + (i + 1) + '} = ' + num(v)).join(',\\quad ');
+          let out = vals ? '\\lambda: ' + vals : '';
+          if (Array.isArray(data.vectors) && data.vectors.length) {
+            out += (out ? '\\\\' : '') + mat(data.vectors);
+          }
+          return out;
+        }
+        case 'charpoly': {
+          const poly = polynomialText(data.coefficients, '\\lambda', false)
+            .replace(/\^/g, '^').replace(/−/g, '-');
+          return 'p(\\lambda) = ' + poly;
+        }
+        case 'lu': return 'P = ' + mat(data.P) + '\\\\ L = ' + mat(data.L) + '\\\\ U = ' + mat(data.U);
+        case 'properties':
+          return '\\operatorname{rank} A = ' + num(data.rank) + ',\\quad \\det A = ' + num(data.determinant) + ',\\quad \\operatorname{tr} A = ' + num(data.trace);
+        default:
+          return '';
+      }
     }
 
     function matrixResultText(operation, data) {
@@ -1109,7 +1287,13 @@
         (Array.isArray(row) ? row : [row]).forEach((cell, colIndex) => {
           const item = document.createElement('span');
           item.className = 'tut-matrix__cell';
-          item.textContent = cell === null || cell === undefined ? '—' : String(cell);
+          const cellText = cell === null || cell === undefined ? '—' : String(cell);
+          const frac = /^(-?\d+)\/(\d+)$/.exec(cellText.trim());
+          if (frac && katexReady()) {
+            item.appendChild(mathSpan('\\frac{' + frac[1] + '}{' + frac[2] + '}', false));
+          } else {
+            item.textContent = friendlyValue(cellText);
+          }
           if (split !== null && colIndex === split) item.classList.add('tut-matrix__cell--split');
           grid.appendChild(item);
         });
@@ -1190,10 +1374,18 @@
           text.textContent = step.text;
           body.appendChild(text);
         }
-        if (step.formula) {
-          const formula = document.createElement('pre');
+        if (step.formula_latex) {
+          const formula = document.createElement('div');
           formula.className = 'tut-formula';
-          formula.textContent = step.formula;
+          renderMathInto(formula, step.formula_latex);
+          body.appendChild(formula);
+        } else if (step.formula) {
+          const formula = document.createElement('div');
+          formula.className = 'tut-formula';
+          const rendered = renderMathInto(formula, step.formula);
+          if (!rendered) {
+            formula.textContent = step.formula;
+          }
           body.appendChild(formula);
         }
         if (step.matrix) body.appendChild(tutorialMatrix(step.matrix));
@@ -1219,7 +1411,10 @@
         if (tutorial.result.text) {
           const text = document.createElement('p');
           text.className = 'tut-result__text';
-          text.textContent = tutorial.result.text;
+          const rendered = tutorial.result.latex ? renderMathInto(text, tutorial.result.latex) : false;
+          if (!rendered) {
+            text.textContent = tutorial.result.text;
+          }
           result.appendChild(text);
         }
         if (tutorial.result.matrix) result.appendChild(tutorialMatrix(tutorial.result.matrix));
@@ -1538,11 +1733,12 @@
           }
 
           const text = matrixResultText(operation, data);
+          const renderedLatex = matrixResultLatex(operation, data, operation === 'power' ? textValue('m-power') : '');
           matrixState.lastText = text;
           matrixState.lastJson = JSON.stringify({ operation, data }, null, 2);
-          matrixState.lastLatex = latex || text;
+          matrixState.lastLatex = renderedLatex || latex || text;
           if (loading) loading.hidden = true;
-          setMatrixOutput(text);
+          setMatrixOutput(text, renderedLatex ? { latex: renderedLatex } : undefined);
           setChip('matrix-chip', 'ok');
 
           const tutorialOptions = { data: tutorialData(operation, data) };
@@ -1688,8 +1884,8 @@
         if (pointRaw !== '') payload.point = numberValue('c-point', t('label.point', 'Point'));
         const data = await api('/api/calculus/derivative', payload);
         return pointRaw !== ''
-          ? "f'(" + fmt(payload.point) + ') = ' + fmt(data.value)
-          : "f'(x) = " + fmt(data.value);
+          ? "f'(" + fmt(payload.point) + ') = ' + friendlyValue(data.value)
+          : "f'(x) = " + friendlyValue(data.value);
       },
     });
 
@@ -1712,8 +1908,8 @@
         }
         const data = await api('/api/calculus/integral', payload);
         return payload.a !== undefined
-          ? '∫[' + fmt(payload.a) + ', ' + fmt(payload.b) + '] f(x) dx = ' + fmt(data.value)
-          : '∫ f(x) dx = ' + fmt(data.value);
+          ? '∫[' + fmt(payload.a) + ', ' + fmt(payload.b) + '] f(x) dx = ' + friendlyValue(data.value)
+          : '∫ f(x) dx = ' + friendlyValue(data.value);
       },
     });
 
@@ -1729,13 +1925,17 @@
         const direction = textValue('lim-direction') || 'both';
         const data = await api('/api/calculus/limit', { expr, point, direction });
         if (direction === 'both') {
+          const verdict = data.left === data.right
+            ? t('result.limit_equal', 'The limits are equal — the limit exists')
+            : t('result.limit_not_equal', 'The limits differ — there is no limit');
           return (
-            'lim(x→' + point + '⁻) = ' + fmt(data.left) + '\n' +
-            'lim(x→' + point + '⁺) = ' + fmt(data.right) + '\n' +
-            t('result.equal', 'Limits are equal') + ': ' + fmt(data.equal)
+            t('result.left_limit', 'Left-hand limit') + ': ' + friendlyValue(data.left) + '\n' +
+            t('result.right_limit', 'Right-hand limit') + ': ' + friendlyValue(data.right) + '\n' +
+            verdict
           );
         }
-        return 'lim(x→' + point + (direction === '+' ? '⁺' : '⁻') + ') = ' + fmt(data.value);
+        const side = direction === '+' ? t('result.right_limit', 'Right-hand limit') : t('result.left_limit', 'Left-hand limit');
+        return side + ': ' + friendlyValue(data.value);
       },
     });
 
@@ -1759,7 +1959,7 @@
               : item.kind === 'max'
                 ? t('graph.max', 'maximum')
                 : t('graph.saddle', 'saddle');
-          lines.push('  ' + kind + ': (' + fmt(item.x) + '; ' + fmt(item.y) + ')');
+          lines.push('  ' + kind + ': (' + friendlyValue(fmt(item.x)) + '; ' + friendlyValue(fmt(item.y)) + ')');
         });
       } else {
         lines.push(t('graph.extrema', 'Extrema') + ': ' + t('graph.none', 'none'));
@@ -1773,7 +1973,7 @@
               : interval.trend === 'decreasing'
                 ? t('graph.decreasing', 'decreasing')
                 : t('graph.constant', 'constant');
-          lines.push('  ' + trend + ' on (' + fmt(interval.from) + '; ' + fmt(interval.to) + ')');
+          lines.push('  ' + trend + ' (' + friendlyValue(fmt(interval.from)) + '; ' + friendlyValue(fmt(interval.to)) + ')');
         });
       }
       if (Array.isArray(data.asymptotes) && data.asymptotes.length) {
@@ -2424,7 +2624,12 @@
           op: $('complex-op').value,
         });
         const out = $('complex-out');
-        if (out) out.textContent = data.result + (data.latex ? '\n' + data.latex : '');
+        if (out) {
+          out.textContent = friendlyValue(data.result);
+          if (data.latex && renderMathInto(out, data.latex)) {
+            out.dataset.plain = friendlyValue(data.result);
+          }
+        }
       });
     }
 
@@ -2438,7 +2643,12 @@
           op: $('nt-op').value,
         });
         const out = $('nt-out');
-        if (out) out.textContent = data.result;
+        if (out) {
+          out.textContent = friendlyValue(data.result);
+          if (data.latex && renderMathInto(out, data.latex)) {
+            out.dataset.plain = friendlyValue(data.result);
+          }
+        }
       });
     }
 
@@ -2452,7 +2662,12 @@
           xval: textValue('poly-xval'),
         });
         const out = $('poly-out');
-        if (out) out.textContent = data.result + (data.latex ? '\n' + data.latex : '');
+        if (out) {
+          out.textContent = friendlyValue(data.result);
+          if (data.latex && renderMathInto(out, data.latex)) {
+            out.dataset.plain = friendlyValue(data.result);
+          }
+        }
       });
     }
   }
@@ -2541,11 +2756,31 @@
         try {
           const data = await api(pathMap[operation], body);
           if (out) {
-            if (data.result_text) out.textContent = data.result_text;
-            else if (data.result) out.textContent = data.result;
-            else if (data.parts) out.textContent = Object.entries(data.parts).map(([key, value]) => key + ' =\n' + value).join('\n\n');
-            else if (data.eigenvalues) out.textContent = 'λ = ' + data.eigenvalues.join(', ');
-            else out.textContent = JSON.stringify(data, null, 2);
+            out.textContent = '';
+            let rendered = false;
+            const put = (label, latexText) => {
+              if (label) {
+                const row = document.createElement('div');
+                row.className = 'qx-math-line qx-math-line--label';
+                row.textContent = label;
+                out.appendChild(row);
+              }
+              out.appendChild(mathLine(latexText, false));
+            };
+            if (data.result && data.result_text) {
+              put('', data.result);
+              rendered = true;
+            } else if (data.parts) {
+              Object.entries(data.parts).forEach(([key, value]) => put(key + ' =', value));
+              rendered = Object.keys(data.parts).length > 0;
+            } else if (Array.isArray(data.eigenvalues) && data.eigenvalues.length) {
+              put('λ:', data.eigenvalues.join(', '));
+              rendered = true;
+            }
+            if (!rendered) {
+              const fallback = data.result_text || data.result || JSON.stringify(data, null, 2);
+              out.textContent = fallback;
+            }
           }
           drawSymbolicMatrix(svg, matrix);
         } catch (error) {

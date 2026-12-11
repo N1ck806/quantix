@@ -1043,5 +1043,14 @@
   "chart.binomial_dist": "Distribution P(X = k)",
   "chart.normal_density": "Density N(μ, σ²)",
   "chart.trend_points": "Points and trend line",
-  "chart.regression_curve": "Regression curve"
+  "chart.regression_curve": "Regression curve",
+  "lab.overview": "Overview",
+  "lab.overview.title": "Laboratory overview",
+  "lab.overview.sub": "General information: what the laboratory can do and what is inside each section.",
+  "lab.overview.intro": "The laboratory calculates matrices, limits, integrals and probabilities on the server and shows every step in plain words. Pick a section on the left — this overview leaves the workspace.",
+  "result.left_limit": "Left-hand limit",
+  "result.right_limit": "Right-hand limit",
+  "result.limit_equal": "The limits are equal — the limit exists",
+  "result.limit_not_equal": "The limits differ — there is no limit",
+  "result.does_not_exist": "does not exist"
 }

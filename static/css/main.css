@@ -369,14 +369,22 @@
 }
 
 /* Marquee ----------------------------------------------------------------- */
+.qx-marquee-band {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
 .qx-marquee {
   display: flex;
   gap: 18px;
   align-items: center;
-  padding: 15px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
+  width: max-content;
+  max-width: none;
+  padding: 15px 18px 15px 0;
   white-space: nowrap;
   font-family: var(--mono);
   font-size: 11px;
@@ -1368,3 +1376,46 @@ html[data-animations-off="1"] .qx-aud__card.is-tilting,
 html[data-animations-off="1"] .qx-dir.is-tilting,
 html[data-animations-off="1"] .tool-chip.is-tilting,
 html[data-animations-off="1"] .qx-console.is-tilting { transform: none !important; }
+
+/* Full-bleed seamless marquee: JS repeats the set until it covers the
+   viewport twice, then CSS moves the track by exactly one set (-50%).
+   The band itself always spans the whole screen width. */
+.qx-marquee-band .qx-marquee.is-animated {
+  animation: qxMarqueeMove 34s linear infinite;
+  will-change: transform;
+}
+.qx-marquee-band .qx-marquee.is-animated:hover { animation-play-state: paused; }
+
+/* Gentle idle float for every home card: a small rise + a tiny sway.
+   Each card gets its own angle and delay from home.js
+   (--qx-card-tilt / --qx-float-delay), so no two cards move alike. */
+.qx-mod, .qx-dir, .qx-aud__card, .tool-chip, .qx-console, .qx-quick__card, .qx-finale__card {
+  --qx-card-tilt: 0deg;
+}
+@keyframes qxCardFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(var(--qx-card-tilt, 0deg)); }
+}
+.qx-mod.is-float, .qx-dir.is-float, .qx-aud__card.is-float,
+.tool-chip.is-float, .qx-console.is-float,
+.qx-quick__card.is-float, .qx-finale__card.is-float {
+  animation: qxCardFloat 6s ease-in-out infinite;
+  animation-delay: var(--qx-float-delay, 0s);
+}
+.qx-mod.is-float.is-tilting, .qx-dir.is-float.is-tilting,
+.qx-aud__card.is-float.is-tilting, .tool-chip.is-float.is-tilting,
+.qx-console.is-float.is-tilting, .qx-quick__card.is-float.is-tilting,
+.qx-finale__card.is-float.is-tilting { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .qx-mod.is-float, .qx-dir.is-float, .qx-aud__card.is-float,
+  .tool-chip.is-float, .qx-console.is-float,
+  .qx-quick__card.is-float, .qx-finale__card.is-float { animation: none !important; }
+}
+html[data-animations-off="1"] .qx-mod.is-float,
+html[data-animations-off="1"] .qx-dir.is-float,
+html[data-animations-off="1"] .qx-aud__card.is-float,
+html[data-animations-off="1"] .tool-chip.is-float,
+html[data-animations-off="1"] .qx-console.is-float,
+html[data-animations-off="1"] .qx-quick__card.is-float,
+html[data-animations-off="1"] .qx-finale__card.is-float { animation: none !important; }
+

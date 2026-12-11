@@ -143,7 +143,8 @@ def api_det():
     try:
         require_fields(data, ["matrix"])
         m = parse_matrix(data["matrix"])
-        return _ok({"value": determinant(m)})
+        val = determinant(m)
+        return _ok({"value": val, "latex": sp_expr_to_latex(sp.sympify(val))})
     except Exception as e:
         return _err(str(e))
 
@@ -166,7 +167,7 @@ def api_inv():
         require_fields(data, ["matrix"])
         m = parse_matrix(data["matrix"])
         inv = inverse(m)
-        return _ok({"matrix": inv.tolist()})
+        return _ok({"matrix": inv.tolist(), "latex": sp_matrix_to_latex(sp.Matrix(inv)), "result_latex": sp_matrix_to_latex(sp.Matrix(inv))})
     except Exception as e:
         return _err(str(e))
 
@@ -194,7 +195,8 @@ def api_transpose():
     try:
         require_fields(data, ["matrix"])
         m = parse_matrix(data["matrix"])
-        return _ok({"matrix": transpose(m)})
+        tr = transpose(m)
+        return _ok({"matrix": tr, "latex": sp_matrix_to_latex(sp.Matrix(tr))})
     except Exception as e:
         return _err(str(e))
 
@@ -412,7 +414,7 @@ def api_deriv():
         if point is not None:
             point = float(point)
         val = derivative(data["expr"], point=point)
-        return _ok({"value": val})
+        return _ok({"value": val, "latex": sp_expr_to_latex(sp.sympify(val)), "result_text": str(val)})
     except Exception as e:
         return _err(str(e))
 
@@ -429,7 +431,7 @@ def api_integral():
         if b is not None:
             b = float(b)
         val = integral(data["expr"], a=a, b=b)
-        return _ok({"value": val})
+        return _ok({"value": val, "latex": sp_expr_to_latex(sp.sympify(val)), "result_text": str(val)})
     except Exception as e:
         return _err(str(e))
 
@@ -1026,9 +1028,13 @@ def api_limit():
         if direction == "both":
             left = limit_value(data["expr"], data["point"], "-")
             right = limit_value(data["expr"], data["point"], "+")
-            return _ok({"left": left, "right": right, "equal": left == right})
+            return _ok({
+                "left": left, "right": right, "equal": left == right,
+                "left_latex": sp_expr_to_latex(sp.sympify(left)),
+                "right_latex": sp_expr_to_latex(sp.sympify(right)),
+            })
         value = limit_value(data["expr"], data["point"], direction)
-        return _ok({"value": value, "direction": direction})
+        return _ok({"value": value, "direction": direction, "latex": sp_expr_to_latex(sp.sympify(value))})
     except Exception as e:
         return _err(str(e))
 

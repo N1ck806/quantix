@@ -175,15 +175,43 @@
       const root = document.getElementById('lang-switch');
       if (root) {
         const btn = root.querySelector('.lang-switch__btn');
-        const close = () => {
-          root.classList.remove('open');
-          if (btn) btn.setAttribute('aria-expanded', 'false');
+        let openTimer = null;
+        let closeTimer = null;
+        const setOpen = (open) => {
+          root.classList.toggle('open', open);
+          if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         };
+        const close = () => setOpen(false);
+        const scheduleOpen = () => {
+          if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+          if (!root.classList.contains('open') && !openTimer) {
+            openTimer = window.setTimeout(() => { openTimer = null; setOpen(true); }, 110);
+          }
+        };
+        const scheduleClose = () => {
+          if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+          if (!closeTimer) {
+            closeTimer = window.setTimeout(() => { closeTimer = null; close(); }, 240);
+          }
+        };
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (finePointer) {
+          root.addEventListener('mouseenter', scheduleOpen);
+          root.addEventListener('mouseleave', scheduleClose);
+        }
+        root.addEventListener('focusin', scheduleOpen);
+        root.addEventListener('focusout', (event) => {
+          if (!root.contains(event.relatedTarget)) scheduleClose();
+        });
         if (btn) {
           btn.addEventListener('click', (event) => {
             event.stopPropagation();
-            const open = root.classList.toggle('open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+            if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+            // With a mouse the menu already opens on hover; a click after
+            // that selects nothing and must not fight the hover state.
+            if (finePointer && root.classList.contains('open')) return;
+            setOpen(!root.classList.contains('open'));
           });
         }
         root.querySelectorAll('.lang-switch__menu li').forEach((li) => {

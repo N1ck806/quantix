@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Quantix — математическая платформа{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=8">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=2">
 {% endblock %}
 {% block content %}
@@ -89,16 +89,9 @@
     </div>
 
     <a class="qx-scroll-hint" href="#features" aria-label="Вниз — возможности платформы"><span aria-hidden="true"></span></a>
-    <div class="container">
+    <div class="qx-marquee-band">
       <div class="qx-marquee" aria-hidden="true">
-        <span>Линейная алгебра</span><i>✦</i>
-        <span>Анализ</span><i>✦</i>
-        <span>Геометрия</span><i>✦</i>
-        <span>Вероятность</span><i>✦</i>
-        <span>Численные методы</span><i>✦</i>
-        <span>Визуализации</span><i>✦</i>
-        <span>Библиотека</span><i>✦</i>
-        <span>Обучение</span>
+        <span>Линейная алгебра</span><i>✦</i><span>Анализ</span><i>✦</i><span>Геометрия</span><i>✦</i><span>Вероятность</span><i>✦</i><span>Численные методы</span><i>✦</i><span>Визуализации</span><i>✦</i><span>Библиотека</span><i>✦</i><span>Обучение</span><i>✦</i><span>Линейная алгебра</span><i>✦</i><span>Анализ</span><i>✦</i><span>Геометрия</span><i>✦</i><span>Вероятность</span><i>✦</i><span>Численные методы</span><i>✦</i><span>Визуализации</span><i>✦</i><span>Библиотека</span><i>✦</i><span>Обучение</span><i>✦</i>
       </div>
     </div>
   </section>
@@ -462,5 +455,5 @@
 </script>
 <script src="{{ url_for('static', filename='js/HexGrid.js') }}"></script>
 <script src="{{ url_for('static', filename='js/pages/dir-cards.js') }}?v=2"></script>
-<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=6"></script>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=7"></script>
 {% endblock %}

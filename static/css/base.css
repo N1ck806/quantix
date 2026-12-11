@@ -1411,3 +1411,23 @@ aside.sidebar,
 .lab:has(> .st-nav) > .workspace {
   padding-top: 76px !important;
 }
+
+
+/* Language menu opens on hover (and keyboard focus). Click still works
+   for touch screens; pointer fine devices never need it. */
+@media (hover: hover) and (pointer: fine) {
+  .lang-switch:hover .lang-switch__menu,
+  .lang-switch:focus-within .lang-switch__menu {
+    transform: translateX(0) translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .lang-switch:hover .lang-switch__chev,
+  .lang-switch:focus-within .lang-switch__chev { transform: rotate(180deg); }
+}
+.lang-switch:focus-within .lang-switch__menu {
+  transform: translateX(0) translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.lang-switch:focus-within .lang-switch__chev { transform: rotate(180deg); }

@@ -193,16 +193,21 @@
   function initTilt() {
     if (animationsOff()) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
+    // Each card gets a slightly different tilt, so the row never looks
+    // stamped out. The list cycles; every card also gets a personal
+    // idle-float delay and sway angle (initCardFloat).
+    const tiltAngles = [5, 9, 6, 8, 4.5, 7.5, 5.5, 8.5];
     const specs = [
-      ['.qx-mod', 7],
-      ['.qx-dir', 7],
-      ['.qx-aud__card', 7],
-      ['.tool-chip', 12],
+      ['.qx-mod', tiltAngles],
+      ['.qx-dir', tiltAngles],
+      ['.qx-aud__card', tiltAngles],
+      ['.tool-chip', [10, 14, 11, 13, 12]],
       ['.qx-console', 3]
     ];
     specs.forEach(function (spec) {
-      const selector = spec[0], maxDeg = spec[1];
-      document.querySelectorAll(selector).forEach(function (card) {
+      const selector = spec[0];
+      document.querySelectorAll(selector).forEach(function (card, cardIndex) {
+        const maxDeg = Array.isArray(spec[1]) ? spec[1][cardIndex % spec[1].length] : spec[1];
         let hovering = false, pressed = false;
         let raf = null, timer = null, lastAt = 0;
         let curX = 0, curY = 0, curL = 0, curS = 1;
@@ -355,11 +360,32 @@
     update();
   }
 
-  /* ---------- Marquee: duplicate content, CSS moves the track ---------- */
+  /* ---------- Idle float: every card bobs a little, each in its own way ---------- */
+  function initCardFloat() {
+    if (animationsOff()) return;
+    const cards = document.querySelectorAll('.qx-mod, .qx-dir, .qx-aud__card, .tool-chip, .qx-console, .qx-quick__card, .qx-finale__card');
+    const tilts = [-1.2, 0.9, -0.7, 1.1, -0.5, 0.8, -1, 0.6];
+    cards.forEach(function (card, index) {
+      card.style.setProperty('--qx-card-tilt', tilts[index % tilts.length] + 'deg');
+      card.style.setProperty('--qx-float-delay', (-(index % 8) * 0.7) + 's');
+      card.classList.add('is-float');
+    });
+  }
+
+  /* ---------- Marquee: repeat the set until seamless on any screen ---------- */
   function initMarquee() {
     const track = document.querySelector('.qx-marquee');
     if (!track || animationsOff()) return;
-    track.innerHTML += track.innerHTML;
+    // One printed set is duplicated in the HTML. Keep adding copies until
+    // the track is at least twice the viewport wide, then let CSS move it
+    // by exactly -50%: the loop never shows a gap or a jump.
+    const base = track.innerHTML;
+    const measure = () => track.scrollWidth;
+    let guard = 0;
+    while (measure() < window.innerWidth * 2 && guard < 6) {
+      track.innerHTML += base;
+      guard += 1;
+    }
     track.classList.add('is-animated');
   }
 
@@ -380,6 +406,7 @@
     initGrid();
     initReveal();
     initTilt();
+    initCardFloat();
     initHeroParallax();
     initSmoothScroll();
     initCounters();

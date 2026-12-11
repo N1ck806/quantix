@@ -107,6 +107,51 @@ def _step(
     }
 
 
+_SUB_DIGITS = {
+    "\u2080": "0", "\u2081": "1", "\u2082": "2", "\u2083": "3", "\u2084": "4",
+    "\u2085": "5", "\u2086": "6", "\u2087": "7", "\u2088": "8", "\u2089": "9",
+}
+
+
+def _formula_to_latex(formula: str | None) -> str:
+    """Best-effort LaTeX for a human formula string (KaTeX input)."""
+    if not formula:
+        return ""
+    text = str(formula)
+    text = text.replace("\u2212", "-").replace("\u00b7", "\\cdot ")
+    text = text.replace("\u00d7", "\\times ").replace("\u2192", "\\to ")
+    text = text.replace("\u221e", "\\infty")
+    text = text.replace("λ", "\\lambda ")
+    text = text.replace("\u207b", "^{-1}")
+    out = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in _SUB_DIGITS:
+            digs = ""
+            while i < len(text) and text[i] in _SUB_DIGITS:
+                digs += _SUB_DIGITS[text[i]]
+                i += 1
+            out.append("_{" + digs + "}")
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def _decorate_tutorial(payload: dict) -> dict:
+    """Attach formula_latex / result latex so the page can use KaTeX."""
+    if not isinstance(payload, dict):
+        return payload
+    for step in payload.get("steps") or []:
+        if isinstance(step, dict) and step.get("formula") and not step.get("formula_latex"):
+            step["formula_latex"] = _formula_to_latex(step["formula"])
+    result = payload.get("result")
+    if isinstance(result, dict) and result.get("text") and not result.get("latex"):
+        result["latex"] = _formula_to_latex(result["text"])
+    return payload
+
+
 def _op_name(lang: str, operation: str) -> str:
     names = {
         "det": T(lang, "Определитель", "Determinant", "Determinant"),
@@ -2018,7 +2063,7 @@ def _tutorial_matrix_operation(
 # Публичная функция
 # =============================================================================
 
-def build_tutorial(
+def _build_tutorial_core(
     operation: str,
     matrix: sp.Matrix,
     *,
@@ -2097,3 +2142,27 @@ def build_tutorial(
         "insight": "",
         "notes": [],
     }
+
+
+def build_tutorial(
+    operation: str,
+    matrix: sp.Matrix,
+    *,
+    b: sp.Matrix | None = None,
+    scalar: Any = None,
+    power: int | None = None,
+    data: dict | None = None,
+    lang: str = "ru",
+) -> dict:
+    """Public entry: same tutorial, with LaTeX attached for KaTeX."""
+    return _decorate_tutorial(
+        _build_tutorial_core(
+            operation,
+            matrix,
+            b=b,
+            scalar=scalar,
+            power=power,
+            data=data,
+            lang=lang,
+        )
+    )
