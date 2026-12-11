@@ -3,11 +3,11 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cabinet.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cabinet.css') }}?v=7">
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/pages/account.js') }}"></script>
-<script src="{{ url_for('static', filename='js/pages/cabinet.js') }}?v=6"></script>
+<script src="{{ url_for('static', filename='js/pages/cabinet.js') }}?v=7"></script>
 {% endblock %}
 {% block content %}
 <div class="account-page cab-page">
@@ -39,31 +39,35 @@
       </div>
 
       <div class="cab-hero__identity">
-        <div class="account-avatar-wrap cab-avatar-wrap">
-          {% if user.avatar %}
-            <img class="account-avatar cab-avatar" src="{{ user.avatar }}" alt="Avatar" draggable="false">
-          {% else %}
-            <div class="account-avatar cab-avatar account-avatar--initials" style="--avatar-hue: {{ profile.avatar_hue }}">{{ profile.initials }}</div>
-          {% endif %}
-          <span class="cab-avatar__status" title="Аккаунт активен"></span>
-          <button class="avatar-edit-btn" type="button" aria-label="Edit avatar" title="Edit avatar" data-i18n-aria-label="profile.edit_avatar" data-i18n-title="profile.edit_avatar">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span class="avatar-edit-label" data-i18n="profile.edit_avatar">Редактировать аватар</span>
+        <div class="cab-avatar-wrap" data-avatar-root>
+          <button class="cab-avatar-btn avatar-edit-btn" type="button" data-avatar-trigger aria-label="Change avatar" title="Change avatar" data-i18n-aria-label="profile.avatar_change_short" data-i18n-title="profile.avatar_change_short">
+            {% if user.avatar %}
+              <img class="account-avatar cab-avatar" src="{{ user.avatar }}" alt="Avatar" draggable="false">
+            {% else %}
+              <div class="account-avatar cab-avatar account-avatar--initials" style="--avatar-hue: {{ profile.avatar_hue }}">{{ profile.initials }}</div>
+            {% endif %}
+            <span class="cab-avatar__veil" aria-hidden="true"><span class="cab-avatar__veil-label" data-i18n="profile.avatar_change_short">Сменить</span></span>
           </button>
+          <span class="cab-avatar__status" title="Аккаунт активен"></span>
           <form class="avatar-upload-form" id="avatarUploadForm" method="POST" enctype="multipart/form-data" style="display:none;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="file" name="avatar" id="avatarFileInput" accept="image/png,image/jpeg,image/jpg,image/webp">
           </form>
+          {% if user.avatar %}
+            <button class="cab-avatar-remove avatar-remove-btn" type="button" data-i18n="profile.avatar_remove">Удалить аватар</button>
+          {% endif %}
         </div>
 
         <div class="cab-identity">
           <span class="cab-kicker"><span class="cab-kicker__pulse"></span><span data-i18n="profile.cabinet">Личный кабинет</span><span class="cab-kicker__sep">/</span><span>{{ s.level_label }}</span></span>
-          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}</h1>
-          <div class="account-meta cab-meta">
-            <span><span class="account-meta__icon">📱</span>{{ user.phone }}</span>
-            <span><span class="account-meta__icon">🗓</span><span data-i18n="profile.member_since">Участник с</span> {{ profile.created_display }}</span>
-            {% if user.city %}<span><span class="account-meta__icon">📍</span>{{ user.city }}</span>{% endif %}
-            <span><span class="account-meta__icon">⚡</span>{{ s.xp }} XP</span>
+          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}<a class="cab-gear" href="{{ url_for('main.settings') }}#account-profile" aria-label="Edit profile" title="Edit profile" data-i18n-aria-label="profile.edit" data-i18n-title="profile.edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a></h1>
+          <div class="cab-meta">
+            <span>{{ user.phone }}</span>
+            <span class="cab-meta__sep" aria-hidden="true"></span>
+            <span><span data-i18n="profile.member_since">Участник с</span> {{ profile.created_display }}</span>
+            {% if user.city %}<span class="cab-meta__sep" aria-hidden="true"></span><span>{{ user.city }}</span>{% endif %}
+            <span class="cab-meta__sep" aria-hidden="true"></span>
+            <span class="cab-meta__xp">{{ s.xp }} XP</span>
           </div>
           <div class="account-badges cab-badges">
             <span class="account-badge role-badge role-{{ user.role }}"><span class="account-badge__dot"></span>
@@ -71,7 +75,6 @@
             </span>
             <span class="account-badge cab-badge--rep"><span class="account-badge__dot"></span>Репутация: {{ user.reputation or 0 }}</span>
             {% if user.certified_at %}<span class="account-badge cab-badge--cert"><span class="account-badge__dot"></span>✓ Сертифицирован</span>{% endif %}
-            <span class="account-badge is-ok"><span class="account-badge__dot"></span><span data-i18n="profile.active">Аккаунт активен</span></span>
             <span class="account-badge {{ 'is-ok' if profile.email_linked else 'is-warn' if profile.email_pending else 'is-muted' }}">
               <span class="account-badge__dot"></span>
               {% if profile.email_linked %}<span data-i18n="profile.email_linked">Email привязан</span>{% elif profile.email_pending %}<span data-i18n="profile.pending">Ожидает подтверждения</span>{% else %}<span data-i18n="profile.email_not_linked">Email не привязан</span>{% endif %}
@@ -117,41 +120,31 @@
           <span>Продолжить обучение</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
-        <button class="btn btn-ghost avatar-change-btn" type="button" data-i18n="profile.avatar_change">Сменить аватар</button>
-        <a href="{{ url_for('main.settings') }}#account-profile" class="btn btn-ghost" data-i18n="profile.edit">Редактировать профиль</a>
-        {% if user.avatar %}
-          <button class="btn btn-ghost cab-btn-quiet avatar-remove-btn" type="button" data-i18n="profile.avatar_remove">Удалить аватар</button>
-        {% endif %}
       </div>
     </section>
 
     <nav class="cab-tabs" role="tablist" aria-label="Разделы личного кабинета" data-cab-tabs>
       <span class="cab-tabs__ink" data-cab-ink aria-hidden="true"></span>
       <button class="cab-tab is-active" id="cab-tab-overview" role="tab" aria-selected="true" aria-controls="cab-panel-overview" tabindex="0" data-cab-tab="overview">
-        <span class="cab-tab__num">01</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         <span data-i18n="profile.tab_overview">Обзор</span>
       </button>
       <button class="cab-tab" id="cab-tab-performance" role="tab" aria-selected="false" aria-controls="cab-panel-performance" tabindex="-1" data-cab-tab="performance">
-        <span class="cab-tab__num">02</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-7"/></svg>
         <span data-i18n="profile.tab_performance">Успеваемость</span>
         <span class="cab-tab__count">{{ s.tests_total }}</span>
       </button>
       <button class="cab-tab" id="cab-tab-history" role="tab" aria-selected="false" aria-controls="cab-panel-history" tabindex="-1" data-cab-tab="history">
-        <span class="cab-tab__num">03</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span data-i18n="profile.tab_history">История</span>
         <span class="cab-tab__count">{{ cabinet.timeline|length }}</span>
       </button>
       <button class="cab-tab" id="cab-tab-achievements" role="tab" aria-selected="false" aria-controls="cab-panel-achievements" tabindex="-1" data-cab-tab="achievements">
-        <span class="cab-tab__num">04</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5H5a2 2 0 0 0 2 2h1"/><path d="M16 5h3a2 2 0 0 1-2 2h-1"/><path d="M12 12v5"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-4 3-4s3 2 3 4"/></svg>
         <span data-i18n="profile.tab_achievements">Достижения</span>
         <span class="cab-tab__count">{{ cabinet.achievements.earned_count }}/{{ cabinet.achievements.total }}</span>
       </button>
       <button class="cab-tab" id="cab-tab-profile" role="tab" aria-selected="false" aria-controls="cab-panel-profile" tabindex="-1" data-cab-tab="profile">
-        <span class="cab-tab__num">05</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
         <span data-i18n="profile.tab_profile">Профиль</span>
         <span class="cab-tab__count">{{ profile.completion.percent }}%</span>
@@ -174,28 +167,21 @@
 
       <div class="cab-stat-grid">
         <article class="cab-stat cab-stat--teal cab-reveal" style="--i: 0">
-          <span class="cab-stat__index">01 / прогресс</span>
           <span class="cab-stat__label">Освоение программы</span>
           <span class="cab-stat__value" data-count="{{ s.overall_mastery }}" data-suffix="%">{{ s.overall_mastery }}</span>
           <span class="cab-stat__hint">{{ s.topics_mastered }} из {{ s.topics_total }} тем освоено</span>
-          <span class="cab-stat__spark" aria-hidden="true">
-            {% for topic in cabinet.topics %}<span style="--h: {{ topic.mastery }}%"></span>{% endfor %}
-          </span>
         </article>
         <article class="cab-stat cab-stat--violet cab-reveal" style="--i: 1">
-          <span class="cab-stat__index">02 / результат</span>
           <span class="cab-stat__label">Средний балл</span>
           <span class="cab-stat__value" data-count="{{ s.average_score }}" data-suffix="%">{{ s.average_score }}</span>
           <span class="cab-stat__hint">Лучший результат {{ s.best_percent }}% · {{ s.perfect_count }} идеальных</span>
         </article>
         <article class="cab-stat cab-stat--amber cab-reveal" style="--i: 2">
-          <span class="cab-stat__index">03 / практика</span>
           <span class="cab-stat__label">Заданий решено</span>
           <span class="cab-stat__value" data-count="{{ s.tasks_solved }}">{{ s.tasks_solved }}</span>
           <span class="cab-stat__hint">Точность {{ s.accuracy }}% · {{ s.tasks_total }} попыток</span>
         </article>
         <article class="cab-stat cab-stat--pink cab-reveal" style="--i: 3">
-          <span class="cab-stat__index">04 / ритм</span>
           <span class="cab-stat__label">Серия дней</span>
           <span class="cab-stat__value" data-count="{{ s.streak }}">{{ s.streak }}</span>
           <span class="cab-stat__hint">Лучшая серия {{ s.best_streak }} дн. · {{ s.active_days }} активных дней</span>
@@ -829,7 +815,7 @@
           </div>
           <ul class="account-links">
             <li class="account-link">
-              <span class="account-link__icon">📱</span>
+              <span class="account-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
               <span class="account-link__body">
                 <span class="account-link__label" data-i18n="profile.phone">Телефон</span>
                 <span class="account-link__value">{{ user.phone }}</span>
@@ -837,7 +823,7 @@
               <span class="account-link__badge is-ok" data-i18n="profile.primary">Основной</span>
             </li>
             <li class="account-link">
-              <span class="account-link__icon">✉️</span>
+              <span class="account-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg></span>
               <span class="account-link__body">
                 <span class="account-link__label" data-i18n="profile.email">Email</span>
                 {% if profile.email_linked %}
@@ -856,7 +842,7 @@
               <a href="{{ url_for('main.settings') }}#account-contacts" class="account-link__action" data-i18n="profile.manage">Управлять</a>
             </li>
             <li class="account-link">
-              <span class="account-link__icon">✈️</span>
+              <span class="account-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.8 4.6 18.9 18.3c-.2 1-.8 1.2-1.7.76l-4.6-3.4-2.2 2.14c-.25.24-.46.45-.94.45l.34-4.83L18.7 5.5c.38-.34-.08-.53-.6-.19L7.2 12.17 2.5 10.7c-1.02-.32-1.04-1.02.21-1.51l18.35-7.07c.85-.31 1.6.2 1.32 1.48Z"/></svg></span>
               <span class="account-link__body">
                 <span class="account-link__label" data-i18n="profile.telegram">Telegram</span>
                 {% if profile.telegram_linked %}

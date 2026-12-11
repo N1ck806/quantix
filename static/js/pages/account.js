@@ -314,9 +314,10 @@ document.addEventListener('DOMContentLoaded', () => {
       formData.append('avatar', file);
 
       const btn = avatarEditBtn || avatarChangeBtn;
-      const originalHTML = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;">⏳ ' + t('common.wait', 'Загрузка…') + '</span>';
+      const avatarRoot = document.querySelector('[data-avatar-root]');
+      const originalHTML = btn ? btn.innerHTML : '';
+      if (btn) btn.disabled = true;
+      if (avatarRoot) avatarRoot.classList.add('is-uploading');
 
       try {
         const resp = await fetch('/account/avatar', {
@@ -334,8 +335,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (error) {
         showToast(t('profile.avatar_upload_error', 'Не удалось загрузить аватар'), 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
+        if (btn) btn.disabled = false;
+        if (avatarRoot) avatarRoot.classList.remove('is-uploading');
         avatarFileInput.value = '';
       }
     });

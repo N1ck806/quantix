@@ -796,6 +796,7 @@
   "profile.avatar": "Avatar",
   "profile.avatar_upload": "Avatarni yuklash",
   "profile.avatar_change": "Avatarni o'zgartirish",
+  "profile.avatar_change_short": "O'zgartirish",
   "profile.avatar_remove": "Avatarni o'chirish",
   "profile.avatar_hint": "JPG, PNG yoki WEBP 2 MB gacha",
   "profile.avatar_uploaded": "Avatar yangilandi",

@@ -796,6 +796,7 @@
   "profile.avatar": "Аватар",
   "profile.avatar_upload": "Загрузить аватар",
   "profile.avatar_change": "Сменить аватар",
+  "profile.avatar_change_short": "Сменить",
   "profile.avatar_remove": "Удалить аватар",
   "profile.avatar_hint": "JPG, PNG или WEBP до 2 МБ",
   "profile.avatar_uploaded": "Аватар обновлён",

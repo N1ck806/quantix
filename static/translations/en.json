@@ -796,6 +796,7 @@
   "profile.avatar": "Avatar",
   "profile.avatar_upload": "Upload avatar",
   "profile.avatar_change": "Change avatar",
+  "profile.avatar_change_short": "Change",
   "profile.avatar_remove": "Remove avatar",
   "profile.avatar_hint": "JPG, PNG or WEBP up to 2 MB",
   "profile.avatar_uploaded": "Avatar updated",
