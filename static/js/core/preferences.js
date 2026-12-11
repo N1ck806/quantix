@@ -153,6 +153,10 @@
     debugMode: '0',
     experimental: '0',
     bgMode: 'artwork',
+    animatedWallpaper: '0',
+    wallpaperStyle: 'aurora',
+    wallpaperOpacity: '55',
+    wallpaperSpeed: '1',
     gradientStyle: 'preset',
     bgBlur: '0',
     artworkOpacity: '100',
@@ -488,6 +492,16 @@
     root.setAttribute('data-bg-mode',
       ['gradient', 'artwork', 'pattern', 'solid'].indexOf(s.bgMode) !== -1 ? s.bgMode : 'artwork');
     root.setAttribute('data-gradient', s.gradientStyle || 'preset');
+    root.setAttribute('data-wallpaper',
+      ['aurora', 'hexgrid', 'dots', 'waves', 'none'].indexOf(s.wallpaperStyle) !== -1 && s.animatedWallpaper === '1'
+        ? s.wallpaperStyle : 'none');
+    root.setAttribute('data-wallpaper-on', s.animatedWallpaper === '1' ? '1' : '0');
+    var wallpaperOpacity = parseFloat(s.wallpaperOpacity);
+    if (isNaN(wallpaperOpacity)) wallpaperOpacity = 55;
+    root.style.setProperty('--qx-wallpaper-opacity',
+      String(Math.min(1, Math.max(0, wallpaperOpacity / 100))));
+    root.style.setProperty('--qx-wallpaper-speed',
+      String(Math.min(2.5, Math.max(0.25, parseFloat(s.wallpaperSpeed) || 1))));
     root.style.setProperty('--qx-bg-blur',
       Math.min(24, Math.max(0, parseFloat(s.bgBlur) || 0)) + 'px');
     var artworkOpacity = parseFloat(s.artworkOpacity);
@@ -544,7 +558,7 @@
     root.setAttribute('data-anim-fps', s.animationFps === '30' ? '30' : '60');
     root.style.scrollBehavior = s.smoothScroll === '1' ? 'smooth' : 'auto';
 
-    pauseDecorations(s.animations !== '1' || s.animationFps === '30' || s.reduceEffects === '1' || s.reducedMotion === '1');
+    pauseDecorations(s.animations !== '1' || s.animationFps === '30' || s.reduceEffects === '1' || s.reducedMotion === '1' || s.animatedWallpaper !== '1');
 
     /* ---- legacy values other inline snippets may still read ---- */
     write('fontValue', font.stack);

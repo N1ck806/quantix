@@ -6,6 +6,14 @@
   const BASE_EDGE = 'rgba(255,255,255,0.05)';
   const HOVER_EDGE = '#22d3ee';
 
+  function wallpaperWanted() {
+    try {
+      if (window.__QX_WALLPAPER__ && window.__QX_WALLPAPER__ !== 'none') return true;
+      if (document.documentElement.getAttribute('data-wallpaper-on') !== '1') return false;
+      return document.documentElement.getAttribute('data-wallpaper') === 'hexgrid';
+    } catch (e) { return false; }
+  }
+
   function isReduced() {
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -258,6 +266,7 @@
   }
 
   function init() {
+    if (!wallpaperWanted()) return;
     if (document.querySelector('.hex-grid-canvas')) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'hex-grid-canvas';

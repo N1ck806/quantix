@@ -119,6 +119,92 @@
 
 .qx-bg__glow { position: absolute; inset: 0; background: var(--qx-bg-glow); opacity: var(--bg-intensity, 1); }
 
+/* Optional animated wallpaper. It lives INSIDE .qx-bg (z-index:-1, no
+   pointer events), so it can never cover content or intercept clicks.
+   Off by default; controlled by data-wallpaper / data-wallpaper-on. */
+.qx-bg__wallpaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--qx-wallpaper-opacity, .55);
+  transition: opacity .6s var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+[data-wallpaper-on="0"] .qx-bg__wallpaper,
+html:not([data-wallpaper-on="1"]) .qx-bg__wallpaper { display: none; }
+.qx-bg__wallpaper::before,
+.qx-bg__wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background-repeat: repeat;
+  will-change: transform, opacity;
+}
+[data-wallpaper="aurora"] .qx-bg__wallpaper::before {
+  background:
+    radial-gradient(34rem 22rem at 22% 28%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 65%),
+    radial-gradient(30rem 20rem at 78% 72%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 65%),
+    radial-gradient(24rem 16rem at 58% 18%, color-mix(in srgb, var(--accent-3, var(--accent)) 22%, transparent), transparent 65%);
+  animation: qxWallpaperDrift calc(26s / var(--qx-wallpaper-speed, 1)) ease-in-out infinite alternate;
+}
+[data-wallpaper="aurora"] .qx-bg__wallpaper::after {
+  background: radial-gradient(40rem 24rem at 50% 110%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 60%);
+  animation: qxWallpaperDrift2 calc(34s / var(--qx-wallpaper-speed, 1)) ease-in-out infinite alternate;
+}
+[data-wallpaper="dots"] .qx-bg__wallpaper::before {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent) 1.5px, transparent 2px);
+  background-size: 34px 34px;
+  animation: qxWallpaperFloat calc(30s / var(--qx-wallpaper-speed, 1)) linear infinite;
+}
+[data-wallpaper="dots"] .qx-bg__wallpaper::after {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 26%, transparent) 2px, transparent 2.6px);
+  background-size: 58px 58px;
+  animation: qxWallpaperFloat2 calc(38s / var(--qx-wallpaper-speed, 1)) linear infinite;
+}
+[data-wallpaper="waves"] .qx-bg__wallpaper::before {
+  background:
+    radial-gradient(60rem 18rem at 50% 118%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+    radial-gradient(52rem 16rem at 18% 108%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 62%);
+  animation: qxWallpaperWave calc(22s / var(--qx-wallpaper-speed, 1)) ease-in-out infinite alternate;
+}
+[data-wallpaper="waves"] .qx-bg__wallpaper::after {
+  background-image: repeating-linear-gradient(115deg, transparent 0 26px, color-mix(in srgb, var(--accent) 7%, transparent) 26px 28px, transparent 28px 54px);
+  animation: qxWallpaperLines calc(28s / var(--qx-wallpaper-speed, 1)) linear infinite;
+}
+@keyframes qxWallpaperDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+@keyframes qxWallpaperDrift2 {
+  from { transform: translate3d(2%, 1%, 0) scale(1.05); }
+  to { transform: translate3d(-3%, -2%, 0) scale(1); }
+}
+@keyframes qxWallpaperFloat {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-34px, 20px, 0); }
+}
+@keyframes qxWallpaperFloat2 {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(28px, -18px, 0); }
+}
+@keyframes qxWallpaperWave {
+  from { transform: translate3d(-2%, 0, 0); }
+  to { transform: translate3d(2%, -1.5%, 0); }
+}
+@keyframes qxWallpaperLines {
+  from { background-position: 0 0; }
+  to { background-position: 120px 0; }
+}
+html[data-animations-off="1"] .qx-bg__wallpaper::before,
+html[data-animations-off="1"] .qx-bg__wallpaper::after,
+html[data-reduced-motion="1"] .qx-bg__wallpaper::before,
+html[data-reduced-motion="1"] .qx-bg__wallpaper::after { animation: none !important; }
+html[data-animations-off="1"] .qx-bg__wallpaper { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .qx-bg__wallpaper::before, .qx-bg__wallpaper::after { animation: none !important; }
+}
+
 /* Vignette: soft darkening at the corners, strength is a user setting. */
 .qx-bg::before {
   content: '';
@@ -452,6 +538,8 @@ html[data-animations-off="1"] .qx-bg__art { transition: none; }
 /* Gradients always cover the whole screen, on every width. */
 html[data-bg-mode="gradient"] .qx-bg__art,
 html[data-bg-mode="pattern"] .qx-bg__art { background-size: cover; background-position: center top; }
+/* Wallpaper always sits behind the page artwork, never above content. */
+.qx-bg__wallpaper { z-index: -2; }
 
 /* 5. Neon — vivid purple + cyan on near-black. */
 html[data-preset="neon"] {

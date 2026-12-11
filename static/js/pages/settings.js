@@ -218,6 +218,10 @@
           title: 'Движение и звук',
           rows: [
             { key: 'animations', type: 'toggle', label: 'Анимации', desc: 'Выкл — интерфейс полностью статичный: без переходов, движения фона и летающих карточек' },
+            { key: 'animatedWallpaper', type: 'toggle', label: 'Анимированные обои', desc: 'Живой фон под страницами. Выкл — спокойный фон без движения' },
+            { key: 'wallpaperStyle', type: 'select', label: 'Стиль обоев', desc: 'Что движется под контентом', options: [['aurora', 'Аврора'], ['hexgrid', 'Соты'], ['dots', 'Точки'], ['waves', 'Волны']] },
+            { key: 'wallpaperOpacity', type: 'range', label: 'Сила обоев', desc: 'Насколько заметен живой фон', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'wallpaperSpeed', type: 'range', label: 'Скорость обоев', desc: 'Медленнее — спокойнее, быстрее — бодрее', min: 0.25, max: 2.5, step: 0.25, unit: '×' },
             { key: 'sound', type: 'toggle', label: 'Звук интерфейса', desc: 'Клик по кнопкам и переключателям на всех страницах' },
             { key: 'soundType', type: 'select', label: 'Тип звука', desc: 'Тембр клика', options: [['click', 'Клик'], ['pop', 'Поп'], ['beep', 'Бип'], ['chime', 'Колокольчик'], ['soft', 'Мягкий']] },
             { key: 'soundVolume', type: 'range', label: 'Громкость звука', desc: 'Уровень клика', min: 0, max: 100, step: 1, unit: '%' },
@@ -992,6 +996,9 @@
   /* ------------------------------------------------------------------ *
    * Live summary
    * ------------------------------------------------------------------ */
+  var WALLPAPER_LABEL = { aurora: 'Аврора', hexgrid: 'Соты', dots: 'Точки', waves: 'Волны' };
+  function wallpaperLabel(value) { return WALLPAPER_LABEL[value] || 'Аврора'; }
+
   var summaryEl = document.getElementById('st-summary');
   function syncSummary() {
     if (!summaryEl) return;
@@ -1000,6 +1007,7 @@
       ['Оформление', presetName(s.preset)],
       ['Тема', THEME_LABEL[s.themeMode] || 'Авто'],
       ['Фон', BG_MODE_LABEL[s.bgMode] || 'Картинка'],
+      ['Обои', s.animatedWallpaper === '1' ? (wallpaperLabel(s.wallpaperStyle)) : 'Выключены'],
       ['Кнопки', BTN_STYLE_LABEL[s.buttonStyle] || 'Градиент'],
       ['Шрифт', P.fontOption(P.fontKeyFromValue(s.font)).label + ' · ' + (parseFloat(s.fontSize) || 16) + 'px'],
       ['Плотность', DENSITY_LABEL[s.density] || 'Удобная']
@@ -1062,7 +1070,7 @@
   /* ------------------------------------------------------------------ *
    * Actions
    * ------------------------------------------------------------------ */
-  var APPEARANCE_KEYS = ['preset', 'bgColor', 'accentColor', 'accent2Color', 'bgMode', 'gradientStyle', 'bgBlur', 'artworkOpacity', 'vignette', 'texture', 'patternScale', 'patternOpacity', 'bgIntensity', 'glassOpacity', 'shadowIntensity', 'borderStyle', 'themeMode', 'headerStyle', 'selectionStyle'];
+  var APPEARANCE_KEYS = ['preset', 'bgColor', 'accentColor', 'accent2Color', 'bgMode', 'gradientStyle', 'bgBlur', 'artworkOpacity', 'vignette', 'texture', 'patternScale', 'patternOpacity', 'bgIntensity', 'animatedWallpaper', 'wallpaperStyle', 'wallpaperOpacity', 'wallpaperSpeed', 'glassOpacity', 'shadowIntensity', 'borderStyle', 'themeMode', 'headerStyle', 'selectionStyle'];
 
   function sectionKeys(section) {
     var keys = [];

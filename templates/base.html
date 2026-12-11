@@ -7,7 +7,7 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Quantix — Math Platform{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=21">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/backgrounds.css') }}?v=3">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backgrounds.css') }}?v=4">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/personalization.css') }}?v=4">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/toasts.css') }}?v=1">
@@ -25,12 +25,13 @@
     })();
   </script>
   {% if qx_prefs %}<script>window.__QX_SERVER__ = {{ qx_prefs | tojson }};</script>{% endif %}
-  <script src="{{ url_for('static', filename='js/core/preferences.js') }}?v=6"></script>
+  <script src="{{ url_for('static', filename='js/core/preferences.js') }}?v=7"></script>
 </head>
 <body{% if qx_hide_site_header %} class="qx-admin-page"{% endif %}>
   <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
        Decorative, so hidden from assistive technology. -->
   <div class="qx-bg" aria-hidden="true">
+    <div class="qx-bg__wallpaper" id="qx-wallpaper"></div>
     <div class="qx-bg__art"></div>
     <div class="qx-bg__glow"></div>
   </div>
@@ -315,7 +316,8 @@
   const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',accentB); s2.setAttribute('stop-opacity','0');
   grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
   const g=document.createElementNS(svgNS,'g');
-  const motion=document.documentElement.getAttribute('data-animations-off')!=='1';
+  const wallpaperOn=document.documentElement.getAttribute('data-wallpaper-on')==='1';
+  const motion=wallpaperOn && document.documentElement.getAttribute('data-animations-off')!=='1' && document.documentElement.getAttribute('data-reduced-motion')!=='1';
   const dots=[];
   for(let i=0;i<40;i++){
     const c=document.createElementNS(svgNS,'circle');
@@ -346,6 +348,17 @@
   if(!motion && typeof svg.pauseAnimations==='function'){
     svg.pauseAnimations();
   }
+  window.__qxBgSvg = svg;
+  new MutationObserver(function(){
+    const on=document.documentElement.getAttribute('data-wallpaper-on')==='1' && document.documentElement.getAttribute('data-animations-off')!=='1';
+    if(typeof svg.pauseAnimations==='function'){ if(on) svg.unpauseAnimations(); else svg.pauseAnimations(); }
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-wallpaper-on','data-animations-off','data-reduced-motion']});
+  if(!wallpaperOn){ svg.style.display='none'; }
+  new MutationObserver(function(){
+    svg.style.display = document.documentElement.getAttribute('data-wallpaper-on')==='1' ? '' : 'none';
+    const style=document.documentElement.getAttribute('data-wallpaper') || 'none';
+    svg.style.opacity = style === 'dots' ? (getComputedStyle(document.documentElement).getPropertyValue('--qx-wallpaper-opacity') || '0.55') : '0.6';
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-wallpaper-on','data-wallpaper']});
 })();
 </script>
 <style>.bg-svg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.6;}</style>
@@ -567,7 +580,8 @@ document.addEventListener('mousemove', e => {
   });
 })();
 </script>
-<script src="{{ url_for('static', filename='js/HexGrid.js') }}"></script>
+<script>window.__QX_WALLPAPER__ = (document.documentElement.getAttribute('data-wallpaper-on') === '1') ? (document.documentElement.getAttribute('data-wallpaper') || 'none') : 'none';</script>
+<script src="{{ url_for('static', filename='js/HexGrid.js') }}?v=2"></script>
 {% block scripts %}{% endblock %}
   <script>
   if ('serviceWorker' in navigator) {
