@@ -11,7 +11,7 @@
       </span>
       <div>
         <h2 data-i18n="lab.title">Laboratory</h2>
-        <p class="labrail__sub">вычисления · графики</p>
+        <p class="labrail__sub" data-i18n="lab.sub">вычисления · графики</p>
       </div>
     </div>
     <div class="labrail__meter"><span></span></div>
@@ -109,10 +109,10 @@
        </li>
      </ul>
     <div class="labrail__foot">
-      <div class="labrail__status"><i aria-hidden="true"></i> ядро доступно</div>
+      <div class="labrail__status" data-i18n="lab.core_ready"><i aria-hidden="true"></i> ядро доступно</div>
       <a class="labrail__pdf" href="{{ url_for('main.pdf_report') }}" download>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        PDF-обзор
+        <span data-i18n="lab.pdf_review">PDF-обзор</span>
       </a>
     </div>
   </aside>
@@ -122,15 +122,15 @@
     <div class="lab-intel" id="labIntel">
       <section class="lab-intel__panel lab-intel__panel--wide">
         <header class="lab-intel__head">
-          <span class="lab-intel__eyebrow">покрытие разделов</span>
-          <h2>Инструменты по направлениям</h2>
+          <span class="lab-intel__eyebrow" data-i18n="lab.intel.coverage.eyebrow">покрытие разделов</span>
+          <h2 data-i18n="lab.intel.coverage.title">Инструменты по направлениям</h2>
         </header>
         <div class="lab-intel__bars" id="labIntelBars"></div>
       </section>
       <section class="lab-intel__panel lab-intel__panel--donut">
         <header class="lab-intel__head">
-          <span class="lab-intel__eyebrow">ядро</span>
-          <h2>Контур вычислений</h2>
+          <span class="lab-intel__eyebrow" data-i18n="lab.intel.core.eyebrow">ядро</span>
+          <h2 data-i18n="lab.intel.core.title">Контур вычислений</h2>
         </header>
         <div class="lab-intel__donut">
           <svg viewBox="0 0 120 120" id="labIntelDonut" aria-hidden="true">
@@ -144,21 +144,21 @@
               </linearGradient>
             </defs>
           </svg>
-          <div class="lab-intel__donut-label"><strong id="labToolCount">0</strong><span>инструментов</span></div>
+          <div class="lab-intel__donut-label"><strong id="labToolCount">0</strong><span data-i18n="lab.intel.tools_count">инструментов</span></div>
         </div>
-        <p class="lab-intel__note">точные дроби · шаги · графики</p>
+        <p class="lab-intel__note" data-i18n="lab.intel.note">точные дроби · шаги · графики</p>
       </section>
       <section class="lab-intel__panel lab-intel__panel--stats">
         <header class="lab-intel__head">
-          <span class="lab-intel__eyebrow">состояние</span>
-          <h2>Лаборатория онлайн</h2>
+          <span class="lab-intel__eyebrow" data-i18n="lab.intel.status.eyebrow">состояние</span>
+          <h2 data-i18n="lab.intel.status.title">Лаборатория онлайн</h2>
         </header>
         <ul class="lab-intel__stats">
-          <li><span>Разделов</span><strong id="labChapterCount">0</strong></li>
-          <li><span>Графиков</span><strong>6</strong></li>
-          <li><span>Формат</span><strong>exact</strong></li>
+          <li><span data-i18n="lab.intel.sections">Разделов</span><strong id="labChapterCount">0</strong></li>
+          <li><span data-i18n="lab.intel.charts">Графиков</span><strong>6</strong></li>
+          <li><span data-i18n="lab.intel.format">Формат</span><strong>exact</strong></li>
         </ul>
-        <div class="lab-intel__pulse"><i aria-hidden="true"></i> сервер вычислений доступен</div>
+        <div class="lab-intel__pulse" data-i18n="lab.intel.server_available"><i aria-hidden="true"></i> сервер вычислений доступен</div>
       </section>
     </div>
 
@@ -715,7 +715,7 @@
               <div class="lab-result" id="r-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
             <div class="result-card result-card--chart">
-              <div class="result-head"><span class="result-badge">Точки и линия тренда</span></div>
+              <div class="result-head"><span class="result-badge" data-i18n="chart.trend_points">Точки и линия тренда</span></div>
               <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="reg-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
             </div>
           </div>
@@ -758,7 +758,7 @@
               <div class="lab-result" id="rp-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
             <div class="result-card result-card--chart">
-              <div class="result-head"><span class="result-badge">Кривая регрессии</span></div>
+              <div class="result-head"><span class="result-badge" data-i18n="chart.regression_curve">Кривая регрессии</span></div>
               <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="rp-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
             </div>
           </div>
@@ -1018,7 +1018,7 @@
               <div class="lab-result" id="binom-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
             <div class="result-card result-card--chart">
-              <div class="result-head"><span class="result-badge">Распределение P(X = k)</span></div>
+              <div class="result-head"><span class="result-badge" data-i18n="chart.binomial_dist">Распределение P(X = k)</span></div>
               <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="binom-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
             </div>
           </div>
@@ -1063,7 +1063,7 @@
               <div class="lab-result" id="norm-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
             <div class="result-card result-card--chart">
-              <div class="result-head"><span class="result-badge">Плотность N(μ, σ²)</span></div>
+              <div class="result-head"><span class="result-badge" data-i18n="chart.normal_density">Плотность N(μ, σ²)</span></div>
               <div class="graph-plot graph-plot--small"><svg class="graph-svg" id="norm-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div>
             </div>
           </div>

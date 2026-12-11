@@ -1256,11 +1256,26 @@ html[data-theme="light"] .site-header {
 }
 
 /* ===== Language button as a round flag (no text) ===== */
+.site-header .lang-switch__flag svg {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--border-strong), 0 2px 6px rgba(0,0,0,0.35);
+}
+.site-header .lang-switch__btn .lang-switch__code {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.site-header .lang-switch__menu li {
+  padding: 9px 12px;
+  font-weight: 600;
+}
+
 .lang-switch__flag { display: inline-flex; flex: 0 0 auto; line-height: 0; }
 .lang-switch__flag[hidden] { display: none !important; }
 .lang-switch__flag svg { display: block; border-radius: 50%; }
-.lang-switch__btn { gap: 5px; padding: 3px 8px 3px 4px; }
-.lang-switch__btn .lang-switch__flag svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.site-header .lang-switch__btn { gap: 8px; padding: 5px 13px 5px 7px; }
+.lang-switch__btn .lang-switch__flag svg { width: 24px; height: 24px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .lang-switch__btn:hover .lang-switch__flag.is-on svg { transform: scale(1.14) rotate(-6deg); }
 .lang-switch__btn:active .lang-switch__flag.is-on svg { transform: scale(0.92); }
 .lang-switch.lang-changing .lang-switch__flag.is-on svg { animation: langFlagFlip 0.45s var(--ease); }
@@ -1271,7 +1286,7 @@ html[data-theme="light"] .site-header {
   100% { transform: rotateY(0deg) scale(1); opacity: 1; }
 }
 .lang-switch__menu li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
-.lang-switch__menu li .lang-switch__flag svg { width: 20px; height: 20px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lang-switch__menu li .lang-switch__flag svg { width: 24px; height: 24px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .lang-switch__menu li:hover .lang-switch__flag svg { transform: scale(1.18) rotate(-6deg); }
 .lang-switch__menu li.is-active::after { right: 10px; }
 @media (prefers-reduced-motion: reduce) {

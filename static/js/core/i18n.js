@@ -161,6 +161,8 @@
         const name = LANG_NAMES[this.lang] || this.lang.toUpperCase();
         btn.setAttribute('aria-label', 'Язык: ' + name);
         btn.title = name;
+        const codeEl = root.querySelector('.lang-switch__code');
+        if (codeEl) codeEl.textContent = this.lang.toUpperCase();
       }
       root.querySelectorAll('.lang-switch__menu li').forEach((li) => {
         const active = li.dataset.value === this.lang;

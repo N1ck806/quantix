@@ -171,40 +171,40 @@
      The shaded part is the true area between x and μ (trapezoid sum). */
   function drawProbability(g, t, c) {
     var mu = 1.1 * Math.sin(t * 0.55);
-    function X(x) { return 176 + 34 * (x - mu); }
+    /* z is the standardised axis: the mean is z = 0, +/-sigma are z = -/+1.
+       One X() maps z to px for the curve, the lines, the shade and the
+       labels, so every part moves together and nothing lags behind. */
+    function X(z) { return 176 + 34 * (z + mu); }
     function Y(y) { return 196 - 150 * y; }
-    function phi(x) { return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+    function phi(z) { return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); }
     var i, pts = [];
     for (i = 0; i <= 160; i++) {
-      var x = -3.4 + i * 6.8 / 160;
-      pts.push([176 + 34 * x, Y(phi(x))]);
+      var z = -3.4 + i * 6.8 / 160;
+      pts.push([X(z), Y(phi(z))]);
     }
-    /* shifted frame */
-    pts = pts.map(function (p) { return [p[0] + 34 * mu, p[1]]; });
     pathFrom(g, pts, { stroke: c, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
-    function vline(xv, op, w, dash) {
-      var a = { x1: X(xv), y1: Y(0), x2: X(xv), y2: Y(phi(xv - mu)), stroke: c, 'stroke-width': w || 1.4, opacity: op };
+    function vline(zv, op, w, dash) {
+      var a = { x1: X(zv), y1: Y(0), x2: X(zv), y2: Y(phi(zv)), stroke: c, 'stroke-width': w || 1.4, opacity: op };
       if (dash) a['stroke-dasharray'] = dash;
       el('line', a, g);
     }
     vline(0, 0.95, 2);
     vline(-1, 0.55, 1.2, '4 4');
     vline(1, 0.55, 1.2, '4 4');
-    /* P(X ≤ μ) shade left of the mean, sampled from phi */
+    /* P(X <= mu): shade left of the mean, sampled from phi */
     var d = 'M' + X(-3.4).toFixed(2) + ' ' + Y(0).toFixed(2);
     for (i = 0; i <= 80; i++) {
-      var xs = -3.4 + i * 3.4 / 80;
-      d += 'L' + X(xs).toFixed(2) + ' ' + Y(phi(xs - mu)).toFixed(2);
+      var zs = -3.4 + i * 3.4 / 80;
+      d += 'L' + X(zs).toFixed(2) + ' ' + Y(phi(zs)).toFixed(2);
     }
     d += 'L' + X(0).toFixed(2) + ' ' + Y(0).toFixed(2) + 'Z';
     el('path', { d: d, fill: c, opacity: 0.18 }, g);
     el('line', { x1: 26, y1: Y(0), x2: 332, y2: Y(0), stroke: c, 'stroke-width': 1, opacity: 0.55 }, g);
-    text(g, X(0), Y(0) + 18, 'μ', 'dir-math-sm');
-    text(g, X(-1), Y(0) + 18, 'μ−σ', 'dir-math-sm');
-    text(g, X(1), Y(0) + 18, 'μ+σ', 'dir-math-sm');
-    text(g, 318, 34, 'φ(x; μ, σ)', 'dir-math', 'end');
+    text(g, X(0), Y(0) + 18, '\u03bc', 'dir-math-sm');
+    text(g, X(-1), Y(0) + 18, '\u03bc\u2212\u03c3', 'dir-math-sm');
+    text(g, X(1), Y(0) + 18, '\u03bc+\u03c3', 'dir-math-sm');
+    text(g, 318, 34, '\u03c6(x; \u03bc, \u03c3)', 'dir-math', 'end');
   }
-
   /* ---------- 06 Numerical: Newton on f(x)=x²−2 ---------- */
   /* Iteration x ← x − f(x)/f′(x), f = x²−2, f′ = 2x.
      Each step is exact from the previous point. Tangent segments are the
