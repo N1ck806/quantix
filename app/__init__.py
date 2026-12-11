@@ -85,6 +85,7 @@ def init_db():
     conn = db_connect(row_factory=False)
     try:
         if _schema_ready(conn, on_postgres):
+            conn.close()
             return
     except Exception:
         pass

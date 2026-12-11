@@ -1,0 +1,72 @@
+"""Regression test: putconn() must never be called with close=True.
+
+psycopg_pool 3.3 putconn(conn) has no close argument. Passing it raised
+TypeError, the dead connection never left the pool, and load_user died
+with PoolTimeout after the pool ran dry.
+"""
+import os
+
+os.environ.pop("DATABASE_URL", None)
+
+
+class FakeRaw:
+    def __init__(self, broken=False):
+        self.closed = False
+        self.broken = broken
+        self.close_calls = 0
+
+    def close(self):
+        self.close_calls += 1
+        self.closed = True
+
+
+class FakePool:
+    def __init__(self):
+        self.putconn_calls = []
+        self.getconn_calls = 0
+
+    def putconn(self, conn):  # exact signature of psycopg_pool 3.3: no close kwarg
+        self.putconn_calls.append(conn)
+
+    def getconn(self, timeout=None):
+        self.getconn_calls += 1
+        return FakeRaw()
+
+
+def test_release_discards_dead_connection():
+    from app.db import _PooledConnection
+    pool = FakePool()
+    raw = FakeRaw(broken=True)
+    pc = _PooledConnection(raw, pool, shared=True)
+    pc.release()  # must not raise TypeError, must not putconn the corpse
+    assert raw.close_calls == 1, "dead socket must be closed directly"
+    assert pool.putconn_calls == [], "dead connection must not return to the pool"
+
+
+def test_release_returns_live_connection():
+    from app.db import _PooledConnection
+    pool = FakePool()
+    raw = FakeRaw(broken=False)
+    pc = _PooledConnection(raw, pool, shared=True)
+    pc.release()
+    assert pool.putconn_calls == [raw]
+    assert raw.close_calls == 0
+
+
+def test_close_returns_connection_once():
+    from app.db import _PooledConnection
+    pool = FakePool()
+    raw = FakeRaw()
+    pc = _PooledConnection(raw, pool, shared=False)
+    pc.close()
+    pc.close()
+    assert pool.putconn_calls == [raw]
+
+
+def test_init_db_early_exit_closes_connection():
+    src = open("app/__init__.py", encoding="utf-8").read()
+    start = src.index("def init_db():")
+    body = src[start:start + 600]
+    assert "conn.close()" in body.split("except")[0], (
+        "init_db early return must close the connection"
+    )

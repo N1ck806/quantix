@@ -369,18 +369,35 @@ def _pool_url():
 _pool = None
 
 
+def _discard(pool, raw):
+    """Close a raw connection instead of returning it to the pool.
+
+    ``putconn()`` takes no ``close`` argument in psycopg_pool 3.3: passing
+    one raises TypeError, the connection never comes back, and the pool
+    runs dry (PoolTimeout in load_user). Closing the socket directly is
+    the supported way to drop a bad connection; the pool notices the
+    closed socket on the next checkout and opens a replacement.
+    """
+    try:
+        raw.close()
+    except Exception:
+        pass
+
+
 def _get_pool():
     global _pool
     if _pool is None:
         from psycopg_pool import ConnectionPool
 
-        # min_size=1: hold one warm connection open. max_size stays small
-        # because the service runs only 2 gunicorn workers and the
-        # Supabase transaction pooler caps concurrent clients.
+        # min_size=1: hold one warm connection open. max_size must cover
+        # every gunicorn thread (2 workers x 4 threads = 8) plus the
+        # fresh socket the stale-connection retry checks out; the old
+        # max_size=4 starved under load and raised PoolTimeout after 10 s.
+        # Supabase transaction pooling allows many more clients than this.
         _pool = ConnectionPool(
             _pool_url(),
             min_size=1,
-            max_size=4,
+            max_size=12,
             kwargs={"autocommit": True, "prepare_threshold": None},
             open=True,
         )
@@ -418,10 +435,7 @@ class _PooledConnection:
             except Exception:
                 return None
             if dead is not None and dead is not fresh:
-                try:
-                    pool.putconn(dead, close=True)
-                except Exception:
-                    pass
+                _discard(pool, dead)
             return fresh
 
         self._inner = _Connection(raw, conn_factory=_fresh)
@@ -470,7 +484,7 @@ class _PooledConnection:
             dead_status = None
         try:
             if dead_status:
-                self._pool.putconn(raw, close=True)
+                _discard(self._pool, raw)
             else:
                 self._pool.putconn(raw)
         except Exception:
@@ -519,7 +533,15 @@ def connect(timeout=10, row_factory=True):
         except Exception:
             pass
         pool = _get_pool()
-        raw = pool.getconn(timeout=timeout)
+        try:
+            raw = pool.getconn(timeout=timeout)
+        except Exception as exc:
+            # Pool momentarily empty (busy second, or a stale socket being
+            # replaced): wait once more instead of failing the request.
+            # Only a timeout is retried; real errors (bad URL, auth) raise.
+            if exc.__class__.__name__ != "PoolTimeout":
+                raise
+            raw = pool.getconn(timeout=30)
         pooled = _PooledConnection(raw, pool, shared=shared)
         if shared:
             try:
