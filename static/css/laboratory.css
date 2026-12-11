@@ -760,3 +760,19 @@ body.modal-open { overflow: hidden; }
 .lab-overview__head { margin-bottom: 18px; }
 .lab-overview__intro { margin: 10px 0 0; max-width: 72ch; color: var(--text-2); font-size: 13.5px; line-height: 1.65; }
 .lab-overview .lab-intel { margin: 0; }
+
+/* Laboratory top spacing: tidy, no tall empty band above tasks.
+   The shared workspace padding (76px) belongs to other sidebars;
+   the lab grid already starts under the floating header. */
+.lab > .workspace,
+html[data-page="laboratory"] .lab:has(> .lab-sidebar) > .workspace { padding-top: 8px !important; }
+html[data-page="laboratory"] .lab-tool .page-head { padding: 12px 0 20px; margin-bottom: 18px; }
+html[data-page="laboratory"] .lab-tool .tool-head { padding: 6px 0 16px; margin-bottom: 18px; }
+html[data-page="laboratory"] .lab-tool .tool-head__eyebrow { margin-bottom: 6px; }
+html[data-page="laboratory"] .lab-tool .lab-overview__head { padding-top: 4px; }
+@media (max-width: 1100px) {
+  .lab { grid-template-columns: 1fr; gap: 10px; padding-top: 8px; }
+  .lab > .workspace { padding-top: 0 !important; }
+  .lab .sidebar { position: static; }
+  .lab .calc-layout { margin-bottom: 24px; }
+}
