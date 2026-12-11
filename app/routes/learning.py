@@ -18,6 +18,7 @@ from flask import (
 )
 
 from app.db import connect as db_connect
+from app.services import generated_tests as gtests
 from app.services import learning_path as lp
 from app.services.uploads import (
     MAX_MATERIAL_FILES,
@@ -743,7 +744,88 @@ def tests():
         ).fetchall()
     finally:
         conn.close()
-    return render_template("learning/tests.html", tests=tests)
+    return render_template(
+        "learning/tests.html", tests=tests, gen_topics=gtests.TOPICS, levels=gtests.LEVELS
+    )
+
+
+@bp.route("/tests/generated/<slug>")
+def generated_topic(slug):
+    redir = _require_login()
+    if redir:
+        return redir
+    topic = gtests.TOPIC_BY_SLUG.get(slug)
+    if not topic:
+        abort(404)
+    return render_template(
+        "learning/generated_topic.html", topic=topic, levels=gtests.LEVELS
+    )
+
+
+def _gen_test_id(conn, slug, level):
+    """Find or create backing row for a generated topic+level test, so
+    attempts plug into the existing tests/history/progress machinery."""
+    title = f"Автоген: {gtests.TOPIC_BY_SLUG[slug]['title']} — {level}"
+    row = conn.execute(
+        "SELECT id FROM learning_tests WHERE title = ?", (title,)
+    ).fetchone()
+    if row:
+        return row[0]
+    cur = conn.execute(
+        "INSERT INTO learning_tests (title, description, pass_score, is_public, test_type, gen_count) VALUES (?,?,?,?,?,?)",
+        (title, f"Автоматически сгенерированный тест: {slug} / {level}", 60, 1, "generated", 8),
+    )
+    conn.commit()
+    return cur.lastrowid
+
+
+@bp.route("/tests/generated/<slug>/<level>", methods=["GET", "POST"])
+def generated_take(slug, level):
+    redir = _require_login()
+    if redir:
+        return redir
+    if slug not in gtests.TOPIC_BY_SLUG or level not in gtests.LEVELS:
+        abort(404)
+    user_id = _user_id()
+    conn = _db()
+    try:
+        test_id = _gen_test_id(conn, slug, level)
+        sess_key = f"genauto_{slug}_{level}"
+        if request.method == "POST":
+            qs = session.get(sess_key) or gtests.generate(slug, level, count=8)
+            score = 0
+            answers = []
+            for q in qs:
+                ans = request.form.get("q_" + str(q.get("idx", qs.index(q))), "").strip()
+                correct = ans == q["answer"]
+                pts = q["points"] if correct else 0
+                score += pts
+                answers.append((ans, 1 if correct else 0, pts, q["text"], q["answer"]))
+            now = datetime.now(UTC).isoformat()
+            cur = conn.execute(
+                "INSERT INTO learning_attempts (test_id, user_id, score, max_score, passed, started_at, finished_at) VALUES (?,?,?,?,?,?,?)",
+                (test_id, user_id, score, len(qs), 1 if qs and score * 100 >= 60 * len(qs) / 100.0 else 0, now, now),
+            )
+            attempt_id = cur.lastrowid
+            for ans, ok, pts, qtext, correct in answers:
+                conn.execute(
+                    "INSERT INTO learning_attempt_answers (attempt_id, question_id, answer, is_correct, points, question_text, correct_answer) VALUES (?,?,?,?,?,?,?)",
+                    (attempt_id, None, ans, ok, pts, qtext, correct),
+                )
+            conn.commit()
+            session.pop(sess_key, None)
+            return redirect(url_for("learning.test_result", test_id=test_id, attempt_id=attempt_id))
+        qs = gtests.generate(slug, level, count=8)
+        for i, q in enumerate(qs):
+            q["idx"] = i
+        session[sess_key] = qs
+        test = {"title": f"{gtests.TOPIC_BY_SLUG[slug]['title']} — {level}", "description": gtests.TOPIC_BY_SLUG[slug]["desc"]}
+        return render_template(
+            "learning/generated_take.html",
+            topic=gtests.TOPIC_BY_SLUG[slug], level=level, questions=qs, test=test,
+        )
+    finally:
+        conn.close()
 
 
 @bp.route("/test/<int:test_id>", methods=["GET", "POST"])

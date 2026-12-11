@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}{{ test.title }} — Тест
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<style>
+.gen-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;border:1px solid var(--border);border-radius:12px;cursor:pointer;background:color-mix(in srgb, var(--text-1) 3%, transparent)}
+.gen-opt:hover{border-color:var(--accent)}
+.gen-opt input{accent-color:var(--accent)}
+.gen-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb, var(--accent) 10%, transparent)}
+</style>
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('tests') }}
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <p><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}">← К уровням темы</a></p>
+        <h1>{{ test.title }}</h1>
+        <p>{{ test.description }}</p>
+        <p style="color:var(--text-3);">Выберите готовый ответ у каждого вопроса.</p>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% for q in questions %}
+          <div class="lab-panel" style="margin-bottom:16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);">
+            <p><strong>{{ loop.index }}. {{ q.text }}</strong></p>
+            {% for opt in q.options %}
+            <label class="gen-opt"><input type="radio" name="q_{{ q.idx }}" value="{{ opt }}" required> {{ opt }}</label>
+            {% endfor %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary">Отправить ответы</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

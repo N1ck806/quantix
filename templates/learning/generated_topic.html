@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "learning/_rail.html" import rail %}
+{% block title %}{{ topic.title }} — Тесты
+{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+{% endblock %}
+{% block content %}
+<div class="learning-page">
+  <div class="lab learning-lab">
+    {{ rail('tests') }}
+    <section class="workspace">
+      <div class="container" style="padding-top:24px;">
+        <p><a href="{{ url_for('learning.tests') }}">← Все тесты</a></p>
+        <h1>{{ topic.icon }} {{ topic.title }}</h1>
+        <p>{{ topic.desc }}</p>
+        <p>8 вопросов. Ответы — готовые варианты на выбор, ничего писать руками не нужно. Вопросы меняются при каждом заходе.</p>
+        <div class="feature-grid" style="grid-template-columns: repeat(3, 1fr);">
+          {% for lev in levels %}
+          <div class="feature-card">
+            <h3>{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</h3>
+            <p>{{ 'Базовые числа и одна операция.' if lev=='easy' else 'Числа побольше, два шага решения.' if lev=='medium' else 'Самые большие числа и нестандартная формулировка.' }}</p>
+            <div style="margin-top:10px;"><a class="btn btn-primary btn-sm" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">Начать</a></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

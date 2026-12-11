@@ -22,6 +22,25 @@
         </div>
       </section>
       <div class="container" style="padding-top:24px;">
+        <h2 style="margin:8px 0 4px;">Автоматически генерируемые тесты</h2>
+        <p style="color:var(--text-3);margin:0 0 16px;">Выберите тему и уровень. Вопросы генерируются новые при каждом заходе, ответы — готовые варианты, писать руками ничего не нужно.</p>
+        {% if gen_topics %}
+        <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr);">
+          {% for topic in gen_topics %}
+          <div class="feature-card">
+            <h3><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}" style="color:var(--text-1);">{{ topic.icon }} {{ topic.title }}</a></h3>
+            <p>{{ topic.desc }}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              {% for lev in levels %}
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <h2 style="margin:28px 0 4px;">Тесты преподавателей и групп</h2>
+
         {% if tests %}
         <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr);">
           {% for t in tests %}
