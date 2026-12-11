@@ -182,6 +182,13 @@ _PG_INTEGRITY_ERRORS = (
 )
 
 
+def _is_conn_loss(exc):
+    """True when the error means the socket died, not the query is wrong."""
+    return exc.__class__.__name__ in (
+        "OperationalError", "InterfaceError",
+    )
+
+
 def _reraise_as_integrity(exc):
     if exc.__class__.__name__ in _PG_INTEGRITY_ERRORS:
         raise IntegrityError(str(exc)) from exc
@@ -268,39 +275,50 @@ class _Cursor:
 class _Connection:
     """psycopg connection wrapper with sqlite3-connection-compatible API."""
 
-    def __init__(self, raw):
+    def __init__(self, raw, conn_factory=None):
         self._raw = raw
+        # Callable returning a fresh raw connection, used by _run when the
+        # pooled socket died between requests. None for bare connections.
+        self._conn_factory = conn_factory
 
-    def _run(self, sql, params, many_seq=None):
+    def _run_once(self, sql, params, many_seq=None):
         cur = _Cursor(self._raw.cursor())
         translated = _translate_from_sqlite(sql)
         final, want_returning = _prepare_insert(translated, sql)
-        try:
-            if many_seq is None:
-                # prepare=False: the Supabase transaction pooler cannot keep
-                # named prepared statements between clients, and psycopg
-                # would otherwise prepare the RETURNING insert.
-                cur._cur.execute(final, tuple(params or ()), prepare=False)
-            else:
-                # RETURNING is not fetched for executemany; strip it back off.
-                bare = re.sub(r"\s+RETURNING\s+id\s*$", "", final, flags=re.I)
-                cur._cur.executemany(bare, [tuple(p) for p in many_seq], prepare=False)
-                return cur
-        except Exception as exc:
-            # One failed statement aborts the whole Postgres transaction.
-            # Handlers commit explicitly, so roll back here to keep the
-            # connection usable for the next statement.
-            try:
-                self._raw.rollback()
-            except Exception:
-                pass
-            _reraise_as_integrity(exc)
+        if many_seq is None:
+            # prepare=False: the Supabase transaction pooler cannot keep
+            # named prepared statements between clients, and psycopg
+            # would otherwise prepare the RETURNING insert.
+            cur._cur.execute(final, tuple(params or ()), prepare=False)
+        else:
+            # RETURNING is not fetched for executemany; strip it back off.
+            bare = re.sub(r"\s+RETURNING\s+id\s*$", "", final, flags=re.I)
+            cur._cur.executemany(bare, [tuple(p) for p in many_seq], prepare=False)
+            return cur
         if want_returning:
             row = cur._cur.fetchone()
             if row is not None:
                 cur.lastrowid = row[0]
                 cur._buffered.append(cur._wrap(row))
         return cur
+
+    def _run(self, sql, params, many_seq=None):
+        try:
+            return self._run_once(sql, params, many_seq)
+        except Exception as exc:
+            try:
+                self._raw.rollback()
+            except Exception:
+                pass
+            if _is_conn_loss(exc) and self._conn_factory is not None:
+                # Pooled socket went stale (Supabase pooler dropped it
+                # between requests: 'SSL error: unexpected eof'). Retry
+                # the statement once on a fresh connection.
+                fresh = self._conn_factory()
+                if fresh is not None:
+                    self._raw = fresh
+                    return self._run_once(sql, params, many_seq)
+            _reraise_as_integrity(exc)
 
     def execute(self, sql, params=()):
         return self._run(sql, params)
@@ -363,9 +381,10 @@ def _get_pool():
             _pool_url(),
             min_size=1,
             max_size=4,
-            kwargs={"autocommit": True},
+            kwargs={"autocommit": True, "prepare_threshold": None},
             open=True,
         )
+        return _pool
     return _pool
 
 
@@ -385,7 +404,27 @@ class _PooledConnection:
     """
 
     def __init__(self, raw, pool, shared=False):
-        self._inner = _Connection(raw)
+        self._pool_ref = pool
+        self._dead = False
+
+        def _fresh():
+            # Replace the stale pooled connection with a new socket.
+            try:
+                dead = self._inner._raw
+            except Exception:
+                dead = None
+            try:
+                fresh = pool.getconn(timeout=10)
+            except Exception:
+                return None
+            if dead is not None and dead is not fresh:
+                try:
+                    pool.putconn(dead, close=True)
+                except Exception:
+                    pass
+            return fresh
+
+        self._inner = _Connection(raw, conn_factory=_fresh)
         self._pool = pool
         self._returned = False
         self._shared = shared
@@ -421,8 +460,19 @@ class _PooledConnection:
         if self._returned:
             return
         self._returned = True
+        raw = self._inner._raw
+        # A connection whose socket died mid-request must be closed, not
+        # returned: the pool would hand the corpse to the next request.
+        dead_status = None
         try:
-            self._pool.putconn(self._inner._raw)
+            dead_status = raw.closed or raw.broken
+        except Exception:
+            dead_status = None
+        try:
+            if dead_status:
+                self._pool.putconn(raw, close=True)
+            else:
+                self._pool.putconn(raw)
         except Exception:
             pass
 
