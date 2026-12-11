@@ -66,13 +66,13 @@ def search():
     if not q:
         return render_template("search.html", q=q, results=results)
 
-    needle = q.lower()
+    needle = q.casefold()
     for sec in SECTIONS:
         title = getattr(sec, "title", None)
         title_ru = title.ru if hasattr(title, "ru") else str(title)
         summary = getattr(sec, "summary", None)
         summary_ru = summary.ru if hasattr(summary, "ru") else str(summary)
-        if needle in (title_ru + " " + summary_ru).lower():
+        if needle in (title_ru + " " + summary_ru).casefold():
             results.append({
                 "kind": "section",
                 "title": title_ru,
@@ -80,9 +80,10 @@ def search():
                 "snippet": summary_ru[:120],
             })
 
-    like = "%" + q + "%"
     uid = session.get("user_id")
     conn = db_connect()
+    # SQLite LIKE is ASCII-only, so Cyrillic queries filter visible rows in
+    # Python after the visibility check; the SQL below only scopes access.
     try:
         # Same visibility rule as the learning pages: public, own, group member
         # or granted access. Anonymous search must never leak private rows;
@@ -91,10 +92,11 @@ def search():
             """SELECT id,title,content FROM learning_materials
                WHERE (is_public = 1 OR created_by = ?
                       OR group_id IN (SELECT group_id FROM learning_group_members WHERE user_id = ?)
-                      OR id IN (SELECT material_id FROM learning_material_access WHERE user_id = ?))
-                 AND (title LIKE ? OR content LIKE ?) LIMIT ?""",
-            (uid, uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
+                      OR id IN (SELECT material_id FROM learning_material_access WHERE user_id = ?)) LIMIT ?""",
+            (uid, uid, uid, SEARCH_LIMIT_PER_KIND),
         ):
+            if needle not in ((row["title"] or "") + " " + (row["content"] or "")).casefold():
+                continue
             results.append({
                 "kind": "material",
                 "title": row["title"],
@@ -104,10 +106,11 @@ def search():
         for row in conn.execute(
             """SELECT id,title,description FROM learning_tests
                WHERE (is_public = 1 OR created_by = ?
-                      OR group_id IN (SELECT group_id FROM learning_group_members WHERE user_id = ?))
-                 AND (title LIKE ? OR description LIKE ?) LIMIT ?""",
-            (uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
+                      OR group_id IN (SELECT group_id FROM learning_group_members WHERE user_id = ?)) LIMIT ?""",
+            (uid, uid, SEARCH_LIMIT_PER_KIND),
         ):
+            if needle not in ((row["title"] or "") + " " + (row["description"] or "")).casefold():
+                continue
             results.append({
                 "kind": "test",
                 "title": row["title"],
@@ -126,32 +129,35 @@ def search():
             for item in group.get("items", []):
                 name = _ru(item.get("name"))
                 expr = _ru(item.get("expr"))
-                if needle in (name + " " + expr).lower():
+                if needle in (name + " " + expr).casefold():
                     results.append({"kind": "formula", "title": name,
                                     "url": "/library/formulas", "snippet": expr[:120]})
         for sec in SECTIONS:
             for tool in sec.get("tools", []):
                 label = _ru(tool.get("label"))
                 desc = _ru(tool.get("desc"))
-                if needle in (label + " " + desc).lower():
+                if needle in (label + " " + desc).casefold():
                     results.append({"kind": "tool", "title": label,
                                     "url": "/laboratory/#" + str(tool.get("id", "")),
                                     "snippet": desc[:120]})
         # Forum topics (public by design) and LMS courses (public or enrolled/own).
         for row in conn.execute(
-            "SELECT id,title,body FROM forum_topics WHERE title LIKE ? OR body LIKE ? LIMIT ?",
-            (like, like, SEARCH_LIMIT_PER_KIND),
+            "SELECT id,title,body FROM forum_topics LIMIT ?",
+            (SEARCH_LIMIT_PER_KIND,),
         ):
+            if needle not in ((row["title"] or "") + " " + (row["body"] or "")).casefold():
+                continue
             results.append({"kind": "forum", "title": row["title"],
                             "url": "/forum/topic/" + str(row["id"]),
                             "snippet": (row["body"] or "")[:120]})
         for row in conn.execute(
             """SELECT id,title,description FROM lms_courses
                WHERE (is_public = 1 OR teacher_id = ?
-                      OR id IN (SELECT course_id FROM lms_enrollments WHERE user_id = ?))
-                 AND (title LIKE ? OR description LIKE ?) LIMIT ?""",
-            (uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
+                      OR id IN (SELECT course_id FROM lms_enrollments WHERE user_id = ?)) LIMIT ?""",
+            (uid, uid, SEARCH_LIMIT_PER_KIND),
         ):
+            if needle not in ((row["title"] or "") + " " + (row["description"] or "")).casefold():
+                continue
             results.append({"kind": "course", "title": row["title"],
                             "url": "/lms/course/" + str(row["id"]),
                             "snippet": (row["description"] or "")[:120]})

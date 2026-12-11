@@ -2,41 +2,78 @@
 {% block title %}Форум — Quantix{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
   <div class="lab learning-lab">
     <aside class="sidebar glass">
-      <h1>Форум</h1>
+      <h1 data-i18n="forum.title">Форум</h1>
       <ul class="nav-tree">
         <li class="nav-group">
           <button class="nav-chapter active">Навигация</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('forum.index') }}" class="nav-link">Темы</a></li>
+            <li><a href="{{ url_for('forum.index') }}" class="nav-link active" data-i18n="forum.topics">Темы</a></li>
+            <li><a href="{{ url_for('main.search', q='матриц') }}" class="nav-link" data-i18n="search.title">Поиск</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
-        <h1>Форум</h1>
+    <section class="workspace forum-shell">
+      <div class="container forum-hero">
+        <h1 data-i18n="forum.title">Форум</h1>
+        <p class="forum-hero__lead" data-i18n="forum.lead">Обсуждайте темы обучения, задавайте вопросы и помогайте друг другу.</p>
+
+        <div class="qx-toolbar">
+          <form method="GET" action="{{ url_for('forum.index') }}" role="search">
+            <input type="search" name="q" value="{{ q }}" placeholder="Поиск по темам" data-i18n-placeholder="forum.search_placeholder" aria-label="Поиск по темам">
+            <select name="sort" aria-label="Сортировка">
+              <option value="new" {{ 'selected' if sort == 'new' }} data-i18n="forum.sort_new">Сначала новые</option>
+              <option value="active" {{ 'selected' if sort == 'active' }} data-i18n="forum.sort_active">Сначала активные</option>
+              <option value="popular" {{ 'selected' if sort == 'popular' }} data-i18n="forum.sort_popular">Сначала популярные</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="common.search">Найти</button>
+            {% if q or sort != 'new' %}<a class="btn btn-ghost btn-sm" href="{{ url_for('forum.index') }}" data-i18n="common.reset">Сбросить</a>{% endif %}
+          </form>
+        </div>
+
         {% if g.user %}
-        <form method="POST" action="{{ url_for('forum.create_topic') }}" style="margin-bottom:24px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);">
+        <form class="qx-form-card" method="POST" action="{{ url_for('forum.create_topic') }}">
+          <h2 data-i18n="forum.new_topic">Новая тема</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input name="title" placeholder="Заголовок темы" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <textarea name="body" placeholder="Текст" rows="3" required style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать тему</button>
+          <div class="qx-field"><input name="title" placeholder="Заголовок темы" data-i18n-placeholder="forum.title_placeholder" required maxlength="200"></div>
+          <div class="qx-field"><textarea name="body" placeholder="Текст темы" data-i18n-placeholder="forum.body_placeholder" rows="3" required maxlength="5000"></textarea></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="forum.create_topic">Создать тему</button></div>
         </form>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="forum.join_title">Войдите, чтобы создавать темы</h3>
+          <p data-i18n="forum.join_text">Чтение открыто всем. Чтобы задать вопрос или ответить, нужен аккаунт.</p>
+          <a class="btn btn-primary" href="{{ url_for('auth.login', next=url_for('forum.index')) }}" data-i18n="common.login">Войти</a>
+        </div>
         {% endif %}
-        <ul style="list-style:none;padding:0;">
+
+        {% if topics %}
+        <ul class="qx-list">
         {% for t in topics %}
-          <li style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;">
-            <a href="{{ url_for('forum.topic', tid=t.id) }}"><strong>{{ t.title }}</strong></a>
-            <div style="font-size:12px;color:var(--text-3);">{{ t.first_name }} {{ t.last_name }} · {{ t.created_at }} · ответов: {{ t.replies }}</div>
+          <li class="qx-list__item">
+            <h3>
+              <a href="{{ url_for('forum.topic', tid=t.id) }}">{{ t.title }}</a>
+              {% if t.is_pinned %}<span class="qx-badge qx-badge--accent" data-i18n="forum.pinned">Закреплено</span>{% endif %}
+              {% if t.is_locked %}<span class="qx-badge qx-badge--warn" data-i18n="forum.locked">Закрыта</span>{% endif %}
+            </h3>
+            <div class="qx-meta">{{ t.first_name }} {{ t.last_name }} · {{ t.created_at|fmt_dt }} · <span data-i18n="forum.replies">ответов</span>: {{ t.replies }}</div>
+            <p class="qx-body">{{ (t.body or '')[:240] }}{% if (t.body or '')|length > 240 %}…{% endif %}</p>
           </li>
         {% endfor %}
         </ul>
-        {% if not topics %}<p>Тем пока нет.</p>{% endif %}
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="forum.empty_title">Тем пока нет</h3>
+          <p>{% if q %}<span data-i18n="forum.empty_search">Ничего не нашлось по запросу.</span>{% else %}<span data-i18n="forum.empty_text">Станьте первым: создайте тему выше.</span>{% endif %}</p>
+          {% if q %}<a class="btn btn-ghost" href="{{ url_for('forum.index') }}" data-i18n="common.reset">Сбросить</a>{% endif %}
+        </div>
+        {% endif %}
       </div>
     </section>
   </div>

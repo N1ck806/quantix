@@ -76,6 +76,107 @@ def _schema_ready(conn, on_postgres):
     return _USERS_COLUMNS.issubset(cols)
 
 
+def _seed_community(conn):
+    """Starter content so a fresh install never shows empty sections.
+
+    Runs on every startup but only inserts when the tables are still
+    empty, and only when a teacher/admin account already exists (the
+    first registered admin). Seeded rows are ordinary rows afterwards:
+    they can be edited or deleted like any other content.
+    """
+    try:
+        teacher = conn.execute(
+            "SELECT id FROM users WHERE role IN ('admin','coder','teacher') ORDER BY id LIMIT 1"
+        ).fetchone()
+        if not teacher:
+            return
+        teacher_id = teacher[0]
+        first_user = conn.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()
+        banner_id = first_user[0] if first_user else teacher_id
+
+        if conn.execute("SELECT COUNT(*) FROM forum_topics").fetchone()[0] == 0:
+            topics = [
+                ("Как лучше готовиться к экзамену по анализу?",
+                 "Сдаю скоро экзамен, в лабораторных не всё получается с пределами. "
+                 "Подскажите, с чего начать повторение?"),
+                ("Обсуждение: определители 3x3 и свойства матриц",
+                 "В тестах по линейной алгебре часто попадаются определители 3x3. "
+                 "Какой способ вычисления надёжнее — разложение по строке или приведение к треугольному виду?"),
+                ("Добро пожаловать на форум Quantix",
+                 "Здесь можно задавать вопросы по темам обучения, делиться решениями "
+                 "и помогать друг другу. Начните с раздела «Официальное» или создайте свою тему."),
+            ]
+            for idx, (title, body) in enumerate(topics):
+                cur_topic = conn.execute(
+                    "INSERT INTO forum_topics (user_id, title, body) VALUES (?,?,?)",
+                    (teacher_id, title, body),
+                )
+                if idx == len(topics) - 1:
+                    conn.execute("UPDATE forum_topics SET is_pinned=1 WHERE id=?", (cur_topic.lastrowid,))
+
+        if conn.execute("SELECT COUNT(*) FROM lms_courses").fetchone()[0] == 0:
+            cur = conn.execute(
+                "INSERT INTO lms_courses (title, description, teacher_id, is_public) VALUES (?,?,?,1)",
+                ("Математика: алгебра и анализ",
+                 "Базовый курс по математике: матрицы, пределы, производные и интегралы "
+                 "с практическими заданиями и проверкой работ преподавателем.",
+                 teacher_id),
+            )
+            cid = cur.lastrowid
+            modules = [
+                ("Линейная алгебра", [
+                    ("Матрицы и операции", "Сложение, умножение матриц и транспонирование. Разберите правила на примерах из лаборатории."),
+                    ("Определители", "Определители 2x2 и 3x3, свойства и приложения."),
+                ]),
+                ("Математический анализ", [
+                    ("Пределы и непрерывность", "Пределы в точке и на бесконечности, замечательные пределы."),
+                    ("Производные и интегралы", "Правила дифференцирования и основные методы интегрирования."),
+                ]),
+            ]
+            for m_title, lessons in modules:
+                mcur = conn.execute(
+                    "INSERT INTO lms_modules (course_id, title, position) VALUES (?,?,?)",
+                    (cid, m_title, modules.index((m_title, lessons)) + 1),
+                )
+                mid = mcur.lastrowid
+                for pos, (l_title, l_content) in enumerate(lessons, start=1):
+                    conn.execute(
+                        "INSERT INTO lms_lessons (module_id, title, content, position) VALUES (?,?,?,?)",
+                        (mid, l_title, l_content, pos),
+                    )
+            conn.execute(
+                "INSERT INTO lms_assignments (course_id, title, description, due_date, max_score, created_by) VALUES (?,?,?,?,?,?)",
+                (cid, "Контрольная работа: матрицы и определители",
+                 "Решите задания по матрицам и определителям из курса и прикрепите ход решения текстом.",
+                 None, 100, teacher_id),
+            )
+            conn.execute(
+                "INSERT INTO lms_schedule (course_id, title, starts_at, ends_at, location) VALUES (?,?,?,?,?)",
+                (cid, "Вводное занятие: матрицы и определители",
+                 "2026-12-20 10:00", "2026-12-20 11:30", "Quantix LMS · онлайн"),
+            )
+
+        if conn.execute("SELECT COUNT(*) FROM learning_materials").fetchone()[0] == 0:
+            conn.execute(
+                "INSERT INTO learning_materials (title, content, is_public, created_by) VALUES (?,?,1,?)",
+                ("Матрицы: краткий конспект",
+                 "Матрица — прямоугольная таблица чисел. Основные операции: сложение, "
+                 "умножение на число, умножение матриц и транспонирование. Определитель "
+                 "квадратной матрицы характеризует её обратимость: матрица обратима тогда и только тогда, когда определитель не равен нулю.",
+                 teacher_id),
+            )
+            conn.execute(
+                "INSERT INTO learning_materials (title, content, is_public, created_by) VALUES (?,?,1,?)",
+                ("Пределы: основные идеи",
+                 "Предел функции в точке описывает, к какому значению стремится функция при приближении аргумента. "
+                 "Для непрерывных функций предел равен значению в точке. Важные инструменты: замена переменной, "
+                 "замечательные пределы и правило Лопиталя.",
+                 teacher_id),
+            )
+    except Exception:
+        pass
+
+
 def init_db():
     from app.db import is_postgres
 
@@ -86,6 +187,8 @@ def init_db():
     conn = db_connect(row_factory=False)
     try:
         if _schema_ready(conn, on_postgres):
+            _seed_community(conn)
+            conn.commit()
             conn.close()
             return
     except Exception:
@@ -754,6 +857,7 @@ def init_db():
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    _seed_community(conn)
     conn.commit()
     conn.close()
 

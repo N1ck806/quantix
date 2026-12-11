@@ -2,6 +2,7 @@
 {% block title %}{{ course.title }} — LMS{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -10,81 +11,111 @@
       <h1>LMS</h1>
       <ul class="nav-tree">
         <li class="nav-group">
-          <button class="nav-chapter active">Разделы</button>
+          <button class="nav-chapter active" data-i18n="lms.sections">Разделы</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
-            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link">Расписание</a></li>
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link" data-i18n="lms.courses">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link" data-i18n="lms.schedule">Расписание</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
+    <section class="workspace lms-shell">
+      <div class="container lms-hero">
         <h1>{{ course.title }}</h1>
-        <p>{{ course.description }}</p>
+        {% if course.description %}<p class="lms-hero__lead">{{ course.description }}</p>{% endif %}
+
         {% if not enrolled %}
         <form method="POST" action="{{ url_for('lms.enroll', cid=course.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" class="btn btn-primary">Записаться на курс</button>
+          <button type="submit" class="btn btn-primary" data-i18n="lms.enroll_course">Записаться на курс</button>
         </form>
         {% endif %}
-        {% if certified %}<p class="flash flash-success">Сертификат выдан</p>{% endif %}
+        {% if certified %}<p class="flash flash-success" data-i18n="lms.certified">Сертификат выдан</p>{% endif %}
 
         {% if g.user and g.user.role in ['admin','coder','teacher'] %}
-        <h2>Добавить модуль</h2>
-        <form method="POST" action="{{ url_for('lms.create_module', cid=course.id) }}">
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.create_module', cid=course.id) }}">
+          <h2 data-i18n="lms.add_module">Добавить модуль</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input name="title" placeholder="Название модуля" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Добавить</button>
+          <div class="qx-field"><input name="title" placeholder="Название модуля" data-i18n-placeholder="lms.module_placeholder" required maxlength="200"></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="common.add">Добавить</button></div>
         </form>
-        <h2>Добавить задание</h2>
-        <form method="POST" action="{{ url_for('lms.create_assignment', cid=course.id) }}">
+
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.create_assignment', cid=course.id) }}">
+          <h2 data-i18n="lms.add_assignment">Добавить задание</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input name="title" placeholder="Название задания" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <textarea name="description" placeholder="Описание" rows="2" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
-          <input name="due_date" placeholder="Дедлайн (YYYY-MM-DD)" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <input name="max_score" type="number" value="100" placeholder="Макс. балл" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать задание</button>
+          <div class="qx-field"><input name="title" placeholder="Название задания" data-i18n-placeholder="lms.assignment_placeholder" required maxlength="200"></div>
+          <div class="qx-field"><textarea name="description" placeholder="Описание" data-i18n-placeholder="lms.desc_placeholder" rows="2"></textarea></div>
+          <div class="qx-field"><label class="qx-meta" for="due">Дедлайн</label><input id="due" name="due_date" type="date"></div>
+          <div class="qx-field"><label class="qx-meta" for="maxscore">Макс. балл</label><input id="maxscore" name="max_score" type="number" value="100" min="1" max="1000"></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="lms.create_assignment">Создать задание</button></div>
         </form>
         {% endif %}
 
-        <h2>Модули</h2>
+        <h2 data-i18n="lms.modules">Модули</h2>
         {% if modules %}
         {% for m in modules %}
-        <div style="padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:12px;">
+        <section class="qx-module">
           <h3>{{ m.title }}</h3>
           {% if g.user and g.user.role in ['admin','coder','teacher'] %}
-          <form method="POST" action="{{ url_for('lms.create_lesson', mid=m.id) }}" style="margin-bottom:8px;">
+          <form class="qx-form-card" method="POST" action="{{ url_for('lms.create_lesson', mid=m.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input name="title" placeholder="Название урока" required style="width:70%;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-            <textarea name="content" placeholder="Содержание" rows="2" style="width:100%;margin-top:4px;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
-            <button type="submit" class="btn btn-sm btn-primary" style="margin-top:4px;">Добавить урок</button>
+            <div class="qx-field"><input name="title" placeholder="Название урока" data-i18n-placeholder="lms.lesson_placeholder" required maxlength="200"></div>
+            <div class="qx-field"><textarea name="content" placeholder="Содержание урока" data-i18n-placeholder="lms.lesson_content_placeholder" rows="2"></textarea></div>
+            <div class="qx-btn-row"><button type="submit" class="btn btn-sm btn-primary" data-i18n="lms.add_lesson">Добавить урок</button></div>
           </form>
           {% endif %}
-          <ul>
+          {% if lessons_map[m.id] %}
           {% for l in lessons_map[m.id] %}
-            <li><strong>{{ l.title }}</strong><p style="margin:4px 0 0;color:var(--text-2);white-space:pre-wrap;">{{ l.content }}</p></li>
+          <div class="qx-lesson">
+            <strong>{{ l.title }}</strong>
+            {% if l.content %}<p>{{ l.content }}</p>{% endif %}
+          </div>
           {% endfor %}
-          </ul>
-        </div>
+          {% else %}
+          <p class="qx-meta" data-i18n="lms.no_lessons">Уроков пока нет.</p>
+          {% endif %}
+        </section>
         {% endfor %}
-        {% else %}<p>Модулей пока нет.</p>{% endif %}
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="lms.no_modules_title">Модулей пока нет</h3>
+          <p data-i18n="lms.no_modules_text">Когда преподаватель добавит модули, они появятся здесь.</p>
+        </div>
+        {% endif %}
 
-        <h2>Задания</h2>
+        <h2 data-i18n="lms.assignments_list">Задания</h2>
         {% if assignments %}
-        <ul>{% for a in assignments %}<li><a href="{{ url_for('lms.assignment', aid=a.id) }}">{{ a.title }}</a> — дедлайн: {{ a.due_date or 'без дедлайна' }} (макс. {{ a.max_score }})</li>{% endfor %}</ul>
-        {% else %}<p>Заданий пока нет.</p>{% endif %}
+        <ul class="qx-list">
+        {% for a in assignments %}
+          <li class="qx-list__item">
+            <h3><a href="{{ url_for('lms.assignment', aid=a.id) }}">{{ a.title }}</a></h3>
+            <div class="qx-meta"><span data-i18n="lms.due">Дедлайн</span>: {{ a.due_date|fmt_dt(10, '—') }} · <span data-i18n="lms.max_score">макс.</span> {{ a.max_score }}</div>
+            {% if a.description %}<p class="qx-body">{{ a.description[:240] }}{% if a.description|length > 240 %}…{% endif %}</p>{% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="lms.no_assignments_title">Заданий пока нет</h3>
+          <p data-i18n="lms.no_assignments_text">Задания появятся здесь, когда их создаст преподаватель.</p>
+        </div>
+        {% endif %}
 
         {% if g.user and g.user.role in ['admin','coder','teacher'] and enrolled %}
-        <h2>Выдать сертификат</h2>
-        <form method="POST" action="{{ url_for('lms.issue_certificate', cid=course.id) }}">
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.issue_certificate', cid=course.id) }}">
+          <h2 data-i18n="lms.issue_cert">Выдать сертификат</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <select name="user_id">
-            {% for e in enrolled_users %}<option value="{{ e.id }}">{{ e.last_name }} {{ e.first_name }}</option>{% endfor %}
-          </select>
-          <button type="submit" class="btn btn-primary">Выдать</button>
+          <div class="qx-field">
+            <select name="user_id" required>
+              <option value="" disabled selected data-i18n="lms.select_student">Выберите ученика</option>
+              {% for e in enrolled_users %}<option value="{{ e.id }}">{{ e.last_name }} {{ e.first_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="lms.issue">Выдать</button></div>
         </form>
         {% endif %}
+
+        <p><a href="{{ url_for('lms.index') }}" data-i18n="lms.back_courses">← Все курсы</a></p>
       </div>
     </section>
   </div>

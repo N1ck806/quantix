@@ -1,78 +1,110 @@
 {% extends "base.html" %}
-{% block title %}Тема — Форум{% endblock %}
+{% block title %}{{ topic.title }} — Форум{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
   <div class="lab learning-lab">
     <aside class="sidebar glass">
-      <h1>Форум</h1>
+      <h1 data-i18n="forum.title">Форум</h1>
       <ul class="nav-tree">
         <li class="nav-group">
           <button class="nav-chapter active">Навигация</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('forum.index') }}" class="nav-link">Темы</a></li>
+            <li><a href="{{ url_for('forum.index') }}" class="nav-link" data-i18n="forum.topics">Темы</a></li>
+            <li><a href="{{ url_for('forum.topic', tid=topic.id) }}" class="nav-link active">{{ topic.title[:40] }}</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
-        <h1>{{ topic.title }} {% if topic.is_locked %}<span style="font-size:12px;color:var(--warn);">(закрыта)</span>{% endif %}</h1>
+    <section class="workspace forum-shell">
+      <div class="container forum-hero">
+        <h1>{{ topic.title }}
+          {% if topic.is_pinned %}<span class="qx-badge qx-badge--accent" data-i18n="forum.pinned">Закреплено</span>{% endif %}
+          {% if topic.is_locked %}<span class="qx-badge qx-badge--warn" data-i18n="forum.locked">Закрыта</span>{% endif %}
+        </h1>
+
         {% if g.user and g.user.role in ['admin','coder'] %}
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <form method="POST" action="{{ url_for('forum.lock_topic', tid=topic.id) }}" style="display:inline;">
+        <div class="qx-actions">
+          <form method="POST" action="{{ url_for('forum.moderate_topic', tid=topic.id, action='pin') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-ghost btn-sm">{{ 'Открыть' if topic.is_locked else 'Закрыть' }}</button>
+            <button type="submit" class="btn btn-ghost btn-sm">{{ 'Открепить' if topic.is_pinned else 'Закрепить' }}</button>
           </form>
-          <form method="POST" action="{{ url_for('forum.delete_topic', tid=topic.id) }}" style="display:inline;" onsubmit="return confirm('Удалить тему?');">
+          <form method="POST" action="{{ url_for('forum.moderate_topic', tid=topic.id, action='lock') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-ghost btn-sm">Удалить тему</button>
+            <button type="submit" class="btn btn-ghost btn-sm">{{ 'Открыть' if topic.is_locked else 'Закрыть тему' }}</button>
+          </form>
+          <form method="POST" action="{{ url_for('forum.delete_topic', tid=topic.id) }}" data-confirm="{{ 'Удалить тему и все ответы?' }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm" data-i18n="forum.delete_topic">Удалить тему</button>
           </form>
         </div>
         {% endif %}
-        <div style="padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:16px;">
-          <strong>{{ topic.first_name }} {{ topic.last_name }}</strong> <small style="color:var(--text-3);">{{ topic.created_at }}</small>
-          <p style="margin:8px 0 0;white-space:pre-wrap;">{{ topic.body }}</p>
-        </div>
-        <h2>Ответы</h2>
-        <ul style="list-style:none;padding:0;">
+
+        <article class="qx-list__item">
+          <strong>{{ topic.first_name }} {{ topic.last_name }}</strong> <span class="qx-meta">{{ topic.created_at|fmt_dt }}</span>
+          <p class="qx-body">{{ topic.body }}</p>
+        </article>
+
+        <h2 data-i18n="forum.replies_title">Ответы</h2>
+        {% if posts %}
+        <ul class="qx-list">
         {% for p in posts %}
-          <li style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;">
-            <strong>{{ p.first_name }} {{ p.last_name }}</strong> <small style="color:var(--text-3);">{{ p.created_at }}</small>
-            <p style="margin:6px 0 0;white-space:pre-wrap;">{{ p.body }}</p>
-            <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
-              <span style="font-weight:700;color:var(--accent);">{{ p.score or 0 }}</span>
-              {% if g.user %}
-              <form method="POST" action="{{ url_for('forum.vote_post', pid=p.id) }}" style="display:inline;">
+          <li class="qx-list__item">
+            <strong>{{ p.first_name }} {{ p.last_name }}</strong> <span class="qx-meta">{{ p.created_at|fmt_dt }}</span>
+            <p class="qx-body">{{ p.body }}</p>
+            <div class="qx-votes">
+              <span class="qx-votes__score">{{ p.score or 0 }}</span>
+              {% if g.user and g.user.id != p.user_id %}
+              <form method="POST" action="{{ url_for('forum.vote_post', pid=p.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="value" value="1">
-                <button type="submit" class="btn btn-ghost btn-sm">▲</button>
+                <button type="submit" class="btn btn-ghost btn-sm" aria-label="Нравится">▲</button>
               </form>
-              <form method="POST" action="{{ url_for('forum.vote_post', pid=p.id) }}" style="display:inline;">
+              <form method="POST" action="{{ url_for('forum.vote_post', pid=p.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="value" value="-1">
-                <button type="submit" class="btn btn-ghost btn-sm">▼</button>
+                <button type="submit" class="btn btn-ghost btn-sm" aria-label="Не нравится">▼</button>
               </form>
               {% endif %}
             </div>
             {% if g.user and (g.user.id == p.user_id or g.user.role in ['admin','coder']) %}
-            <form method="POST" action="{{ url_for('forum.delete_post', pid=p.id) }}" style="display:inline;margin-top:6px;" onsubmit="return confirm('Удалить пост?');">
+            <form method="POST" action="{{ url_for('forum.delete_post', pid=p.id) }}" data-confirm="{{ 'Удалить ответ?' }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
+              <button type="submit" class="btn btn-ghost btn-sm" data-i18n="common.delete">Удалить</button>
             </form>
             {% endif %}
           </li>
         {% endfor %}
         </ul>
-        {% if g.user %}
-        <form method="POST" action="{{ url_for('forum.add_post', tid=topic.id) }}" style="margin-top:16px;">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <textarea name="body" rows="3" required style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Ответить</button>
-        </form>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="forum.no_replies_title">Ответов пока нет</h3>
+          <p data-i18n="forum.no_replies_text">Станьте первым, кто ответит ниже.</p>
+        </div>
         {% endif %}
+
+        {% if g.user and not topic.is_locked %}
+        <form class="qx-form-card" method="POST" action="{{ url_for('forum.add_post', tid=topic.id) }}">
+          <h2 data-i18n="forum.reply">Ваш ответ</h2>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="qx-field"><textarea name="body" rows="3" required maxlength="5000" placeholder="Напишите ответ" data-i18n-placeholder="forum.reply_placeholder"></textarea></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="forum.reply_submit">Ответить</button></div>
+        </form>
+        {% elif topic.is_locked %}
+        <div class="qx-empty">
+          <p data-i18n="forum.locked_text">Тема закрыта. Новые ответы недоступны.</p>
+        </div>
+        {% else %}
+        <div class="qx-empty">
+          <a class="btn btn-primary" href="{{ url_for('auth.login', next=url_for('forum.topic', tid=topic.id)) }}" data-i18n="common.login">Войти</a>
+          <span data-i18n="forum.join_text">чтобы ответить.</span>
+        </div>
+        {% endif %}
+
+        <p><a href="{{ url_for('forum.index') }}" data-i18n="forum.back_topics">← Все темы</a></p>
       </div>
     </section>
   </div>

@@ -2,31 +2,48 @@
 {% block title %}История просмотров — Quantix{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
   <div class="lab learning-lab">
     <aside class="sidebar glass">
       <h1 data-i18n="vh.title">История просмотров</h1>
-        <form method="POST" action="{{ url_for('main.clear_view_history') }}" style="margin-bottom:16px;">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button type="submit" class="btn btn-ghost btn-sm" data-i18n="common.clear">Очистить</button>
-        </form>
       <ul class="nav-tree">
         <li class="nav-group">
           <button class="nav-chapter active">Навигация</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('main.view_history') }}" class="nav-link">Просмотры</a></li>
+            <li><a href="{{ url_for('main.view_history') }}" class="nav-link active" data-i18n="vh.views">Просмотры</a></li>
+            <li><a href="{{ url_for('bookmarks.index') }}" class="nav-link" data-i18n="bm.title">Закладки</a></li>
           </ul>
         </li>
       </ul>
+      <form method="POST" action="{{ url_for('main.clear_view_history') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-ghost btn-sm" data-i18n="common.clear">Очистить</button>
+      </form>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
+    <section class="workspace vh-shell">
+      <div class="container vh-hero">
         <h1 data-i18n="vh.title">История просмотров</h1>
+        <p class="vh-hero__lead" data-i18n="vh.lead">Последние страницы, которые вы открывали в Quantix.</p>
+
         {% if rows %}
-        <ul>{% for r in rows %}<li><a href="{{ r.url }}">{{ r.url }}</a> — {{ r.viewed_at }}</li>{% endfor %}</ul>
-        {% else %}<p>История пуста.</p>{% endif %}
+        <ul class="qx-list">
+          {% for r in rows %}
+          <li class="qx-list__item">
+            <h3><a href="{{ r.url }}">{{ r.url }}</a></h3>
+            <div class="qx-meta">{{ r.viewed_at|fmt_dt }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="vh.empty_title">История пуста</h3>
+          <p data-i18n="vh.empty_text">Откройте любую страницу — она появится здесь.</p>
+          <a class="btn btn-primary" href="{{ url_for('main.index') }}" data-i18n="nav.home">Главная</a>
+        </div>
+        {% endif %}
       </div>
     </section>
   </div>

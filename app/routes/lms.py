@@ -80,19 +80,107 @@ def index():
     if redir:
         return redir
     uid = session.get("user_id")
+    q = (request.args.get("q") or "").strip()
+    scope = (request.args.get("scope") or "all").strip()
+    if scope not in ("all", "mine", "available"):
+        scope = "all"
     conn = _db()
     try:
-        enrolled = conn.execute(
-            """SELECT c.* FROM lms_courses c JOIN lms_enrollments e ON e.course_id=c.id WHERE e.user_id=?""",
-            (uid,),
-        ).fetchall()
-        available = conn.execute(
-            """SELECT c.* FROM lms_courses c WHERE c.is_public=1 AND c.id NOT IN (SELECT course_id FROM lms_enrollments WHERE user_id=?)""",
-            (uid,),
-        ).fetchall()
+        base = """
+            SELECT c.*, u.first_name AS teacher_first, u.last_name AS teacher_last,
+                   (SELECT COUNT(*) FROM lms_enrollments e WHERE e.course_id=c.id) AS students,
+                   (SELECT COUNT(*) FROM lms_modules m WHERE m.course_id=c.id) AS modules,
+                   (SELECT COUNT(*) FROM lms_assignments a WHERE a.course_id=c.id) AS assignments
+            FROM lms_courses c LEFT JOIN users u ON u.id=c.teacher_id
+            WHERE (c.is_public=1 OR c.teacher_id=? OR c.id IN (SELECT course_id FROM lms_enrollments WHERE user_id=?))
+        """
+        params = [uid, uid]
+        if scope == "mine":
+            base += " AND c.id IN (SELECT course_id FROM lms_enrollments WHERE user_id=?)"
+            params.append(uid)
+        elif scope == "available":
+            base += " AND c.is_public=1 AND c.id NOT IN (SELECT course_id FROM lms_enrollments WHERE user_id=?)"
+            params.append(uid)
+        base += " ORDER BY c.created_at DESC"
+        rows = conn.execute(base, params).fetchall()
+        enrolled_ids = {
+            r["id"] for r in conn.execute(
+                "SELECT course_id AS id FROM lms_enrollments WHERE user_id=?", (uid,)
+            ).fetchall()
+        }
     finally:
         conn.close()
-    return render_template("lms/index.html", enrolled=enrolled, available=available)
+    if q:
+        # SQLite LIKE is ASCII-only, so filter in Python for Cyrillic text.
+        needle = q.casefold()
+        rows = [
+            r for r in rows
+            if needle in (r["title"] or "").casefold() or needle in (r["description"] or "").casefold()
+        ]
+    enrolled = [r for r in rows if r["id"] in enrolled_ids]
+    available = [r for r in rows if r["id"] not in enrolled_ids]
+    if scope == "mine":
+        available = []
+    elif scope == "available":
+        enrolled = []
+    return render_template("lms/index.html", enrolled=enrolled, available=available, q=q, scope=scope)
+
+
+@bp.route("/schedule/create", methods=["POST"])
+def create_schedule():
+    redir = _require_login()
+    if redir:
+        return redir
+    if not _is_teacher(g.user):
+        flash("Нет прав", "error")
+        return redirect(url_for("lms.schedule"))
+    cid = _positive_int(request.form.get("course_id"))
+    title = (request.form.get("title") or "").strip()
+    starts = (request.form.get("starts_at") or "").strip()
+    ends = (request.form.get("ends_at") or "").strip() or None
+    location = (request.form.get("location") or "").strip() or None
+    if not cid or not title or not starts:
+        flash("Укажите курс, название и начало занятия", "error")
+        return redirect(url_for("lms.schedule"))
+    conn = _db()
+    try:
+        if not _can_manage_course(conn, cid, g.user):
+            flash("Нет прав", "error")
+            return redirect(url_for("lms.schedule"))
+        conn.execute(
+            "INSERT INTO lms_schedule (course_id, title, starts_at, ends_at, location) VALUES (?,?,?,?,?)",
+            (cid, title, starts, ends, location),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    flash("Событие добавлено в расписание", "success")
+    return redirect(url_for("lms.schedule"))
+
+
+@bp.route("/schedule/<int:sid>/delete", methods=["POST"])
+def delete_schedule(sid):
+    redir = _require_login()
+    if redir:
+        return redir
+    if not _is_teacher(g.user):
+        flash("Нет прав", "error")
+        return redirect(url_for("lms.schedule"))
+    conn = _db()
+    try:
+        row = conn.execute("SELECT course_id FROM lms_schedule WHERE id=?", (sid,)).fetchone()
+        if not row:
+            flash("Событие не найдено", "error")
+            return redirect(url_for("lms.schedule"))
+        if not _can_manage_course(conn, row["course_id"], g.user):
+            flash("Нет прав", "error")
+            return redirect(url_for("lms.schedule"))
+        conn.execute("DELETE FROM lms_schedule WHERE id=?", (sid,))
+        conn.commit()
+    finally:
+        conn.close()
+    flash("Событие удалено", "success")
+    return redirect(url_for("lms.schedule"))
 
 
 @bp.route("/course/<int:cid>")
@@ -401,10 +489,13 @@ def schedule():
         rows = conn.execute(
             """SELECT s.*, c.title AS course_title FROM lms_schedule s
                JOIN lms_courses c ON c.id=s.course_id
-               JOIN lms_enrollments e ON e.course_id=c.id
-               WHERE e.user_id=? ORDER BY s.starts_at""",
-            (uid,),
+               WHERE c.teacher_id=? OR c.id IN (SELECT course_id FROM lms_enrollments WHERE user_id=?)
+               ORDER BY s.starts_at""",
+            (uid, uid),
         ).fetchall()
+        teachable = []
+        if _is_teacher(g.user):
+            teachable = conn.execute("SELECT * FROM lms_courses ORDER BY title").fetchall()
     finally:
         conn.close()
-    return render_template("lms/schedule.html", schedule=rows)
+    return render_template("lms/schedule.html", schedule=rows, teachable=teachable, can_manage=_is_teacher(g.user))

@@ -21,12 +21,22 @@ def index():
     if redir:
         return redir
     uid = session.get("user_id")
+    q = (request.args.get("q") or "").strip()
     conn = _db()
     try:
-        rows = conn.execute("SELECT * FROM bookmarks WHERE user_id = ? ORDER BY created_at DESC", (uid,)).fetchall()
+        rows = conn.execute(
+            "SELECT * FROM bookmarks WHERE user_id = ? ORDER BY created_at DESC", (uid,)
+        ).fetchall()
     finally:
         conn.close()
-    return render_template("bookmarks/index.html", bookmarks=rows)
+    if q:
+        # SQLite LIKE is ASCII-only, so filter in Python for Cyrillic text.
+        needle = q.casefold()
+        rows = [
+            r for r in rows
+            if needle in (r["title"] or "").casefold() or needle in (r["url"] or "").casefold()
+        ]
+    return render_template("bookmarks/index.html", bookmarks=rows, q=q)
 
 
 @bp.route("/add", methods=["POST"])

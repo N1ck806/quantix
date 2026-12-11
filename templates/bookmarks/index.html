@@ -2,38 +2,68 @@
 {% block title %}Закладки — Quantix{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
   <div class="lab learning-lab">
     <aside class="sidebar glass">
-      <h1>Закладки</h1>
+      <h1 data-i18n="bm.title">Закладки</h1>
       <ul class="nav-tree">
         <li class="nav-group">
           <button class="nav-chapter active">Навигация</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('bookmarks.index') }}" class="nav-link">Мои закладки</a></li>
+            <li><a href="{{ url_for('bookmarks.index') }}" class="nav-link active" data-i18n="bm.title">Мои закладки</a></li>
+            <li><a href="{{ url_for('main.view_history') }}" class="nav-link" data-i18n="vh.title">История просмотров</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
+    <section class="workspace bm-shell">
+      <div class="container bm-hero">
         <h1 data-i18n="bm.title">Мои закладки</h1>
+        <p class="bm-hero__lead" data-i18n="bm.lead">Сохраняйте полезные страницы Quantix и внешние ссылки с названием.</p>
+
+        <form class="qx-form-card" method="POST" action="{{ url_for('bookmarks.add') }}">
+          <h2 data-i18n="bm.add_title">Добавить закладку</h2>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="qx-field"><input name="url" type="url" placeholder="https://…" required maxlength="500"></div>
+          <div class="qx-field"><input name="title" placeholder="Название (необязательно)" data-i18n-placeholder="bm.name_placeholder" maxlength="200"></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="common.add">Добавить</button></div>
+        </form>
+
+        <div class="qx-toolbar">
+          <form method="GET" action="{{ url_for('bookmarks.index') }}" role="search">
+            <input type="search" name="q" value="{{ q }}" placeholder="Поиск по закладкам" data-i18n-placeholder="bm.search_placeholder">
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="common.search">Найти</button>
+            {% if q %}<a class="btn btn-ghost btn-sm" href="{{ url_for('bookmarks.index') }}" data-i18n="common.reset">Сбросить</a>{% endif %}
+          </form>
+        </div>
+
         {% if bookmarks %}
-        <ul>
+        <ul class="qx-list">
         {% for b in bookmarks %}
-          <li>
-            <a href="{{ b.url }}">{{ b.title }}</a>
-            <form method="POST" action="{{ url_for('bookmarks.remove', bid=b.id) }}" style="display:inline;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit" class="btn btn-sm btn-ghost" data-i18n="common.delete">Удалить</button>
-            </form>
+          <li class="qx-list__item">
+            <div class="qx-bm-row">
+              <div class="qx-bm-row__main">
+                <h3><a href="{{ b.url }}" rel="noopener">{{ b.title }}</a></h3>
+                <div class="qx-bm-row__url">{{ b.url }}</div>
+                <div class="qx-meta">{{ b.created_at|fmt_dt }}</div>
+              </div>
+              <form method="POST" action="{{ url_for('bookmarks.remove', bid=b.id) }}" data-confirm="{{ 'Удалить закладку?' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-sm btn-ghost" data-i18n="common.delete">Удалить</button>
+              </form>
+            </div>
           </li>
         {% endfor %}
         </ul>
         {% else %}
-        <p>Закладок пока нет.</p>
+        <div class="qx-empty">
+          <h3 data-i18n="bm.empty_title">Закладок пока нет</h3>
+          <p>{% if q %}<span data-i18n="bm.empty_search">Ничего не нашлось по запросу.</span>{% else %}<span data-i18n="bm.empty_text">Добавьте первую ссылку формой выше.</span>{% endif %}</p>
+          {% if q %}<a class="btn btn-ghost" href="{{ url_for('bookmarks.index') }}" data-i18n="common.reset">Сбросить</a>{% endif %}
+        </div>
         {% endif %}
       </div>
     </section>

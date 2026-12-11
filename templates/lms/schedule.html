@@ -2,6 +2,7 @@
 {% block title %}Расписание — LMS{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -10,20 +11,76 @@
       <h1>LMS</h1>
       <ul class="nav-tree">
         <li class="nav-group">
-          <button class="nav-chapter active">Разделы</button>
+          <button class="nav-chapter active" data-i18n="lms.sections">Разделы</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
-            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link">Расписание</a></li>
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link" data-i18n="lms.courses">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link active" data-i18n="lms.schedule">Расписание</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
-        <h1>Расписание</h1>
+    <section class="workspace lms-shell">
+      <div class="container lms-hero">
+        <h1 data-i18n="lms.schedule">Расписание</h1>
+        <p class="lms-hero__lead" data-i18n="lms.schedule_lead">Занятия по курсам, на которые вы записаны.</p>
+
+        {% if can_manage %}
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.create_schedule') }}">
+          <h2 data-i18n="lms.add_event">Добавить занятие</h2>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="qx-field">
+            <select name="course_id" required>
+              <option value="" disabled selected data-i18n="lms.select_course">Выберите курс</option>
+              {% for c in teachable %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="qx-field"><input name="title" placeholder="Название занятия" data-i18n-placeholder="lms.event_placeholder" required maxlength="200"></div>
+          <div class="qx-field"><label class="qx-meta" for="starts">Начало</label><input id="starts" name="starts_at" type="datetime-local" required></div>
+          <div class="qx-field"><label class="qx-meta" for="ends">Конец</label><input id="ends" name="ends_at" type="datetime-local"></div>
+          <div class="qx-field"><input name="location" placeholder="Место" data-i18n-placeholder="lms.location_placeholder" maxlength="200"></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="common.add">Добавить</button></div>
+        </form>
+        {% endif %}
+
         {% if schedule %}
-        <ul>{% for s in schedule %}<li>{{ s.course_title }} — {{ s.title }}: {{ s.starts_at }}{% if s.ends_at %} — {{ s.ends_at }}{% endif %} {% if s.location %}({{ s.location }}){% endif %}</li>{% endfor %}</ul>
-        {% else %}<p>Расписания нет.</p>{% endif %}
+        <table class="qx-schedule">
+          <thead>
+            <tr>
+              <th data-i18n="lms.when">Когда</th>
+              <th data-i18n="lms.event">Занятие</th>
+              <th data-i18n="lms.course_col">Курс</th>
+              <th data-i18n="lms.location_col">Место</th>
+              {% if can_manage %}<th></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+          {% for s in schedule %}
+            <tr>
+              <td>{{ s.starts_at|fmt_dt }}
+                {% if s.ends_at %}<br><span class="qx-meta">— {{ s.ends_at|fmt_dt }}</span>{% endif %}
+              </td>
+              <td>{{ s.title }}</td>
+              <td><a href="{{ url_for('lms.course', cid=s.course_id) }}">{{ s.course_title }}</a></td>
+              <td>{{ s.location or '—' }}</td>
+              {% if can_manage %}
+              <td>
+                <form method="POST" action="{{ url_for('lms.delete_schedule', sid=s.id) }}" data-confirm="{{ 'Удалить событие?' }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" data-i18n="common.delete">Удалить</button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="lms.no_schedule_title">Расписания пока нет</h3>
+          <p>{% if can_manage %}<span data-i18n="lms.no_schedule_teacher">Добавьте занятие формой выше.</span>{% else %}<span data-i18n="lms.schedule_text">Когда вы запишетесь на курс и преподаватель назначит занятия, они появятся здесь.</span>{% endif %}</p>
+          <a class="btn btn-primary" href="{{ url_for('lms.index') }}" data-i18n="lms.courses">Курсы</a>
+        </div>
+        {% endif %}
       </div>
     </section>
   </div>

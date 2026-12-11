@@ -2,7 +2,28 @@
 {% block title %}LMS — Quantix{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
+{% macro course_card(c, enrolled_flag) %}
+<article class="qx-course-card">
+  <h3><a href="{{ url_for('lms.course', cid=c.id) }}">{{ c.title }}</a></h3>
+  <p>{{ (c.description or '')[:220] }}{% if (c.description or '')|length > 220 %}…{% endif %}</p>
+  <div class="qx-meta">
+    {% if c.teacher_first %}{{ c.teacher_first }} {{ c.teacher_last }} · {% endif %}
+    <span data-i18n="lms.students">учеников</span>: {{ c.students or 0 }} ·
+    <span data-i18n="lms.modules">модулей</span>: {{ c.modules or 0 }} ·
+    <span data-i18n="lms.assignments">заданий</span>: {{ c.assignments or 0 }}
+  </div>
+  {% if enrolled_flag %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('lms.course', cid=c.id) }}" data-i18n="lms.open_course">Открыть курс</a>
+  {% else %}
+  <form method="POST" action="{{ url_for('lms.enroll', cid=c.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-primary btn-sm" data-i18n="lms.enroll">Записаться</button>
+  </form>
+  {% endif %}
+</article>
+{% endmacro %}
 {% block content %}
 <div class="learning-page">
   <div class="lab learning-lab">
@@ -10,34 +31,70 @@
       <h1>LMS</h1>
       <ul class="nav-tree">
         <li class="nav-group">
-          <button class="nav-chapter active">Разделы</button>
+          <button class="nav-chapter active" data-i18n="lms.sections">Разделы</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
-            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link">Расписание</a></li>
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link active" data-i18n="lms.courses">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link" data-i18n="lms.schedule">Расписание</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
-        <h1>Курсы</h1>
+    <section class="workspace lms-shell">
+      <div class="container lms-hero">
+        <h1 data-i18n="lms.courses">Курсы</h1>
+        <p class="lms-hero__lead" data-i18n="lms.lead">Курсы с модулями и заданиями: записывайтесь, проходите уроки и сдавайте работы на проверку.</p>
+
+        <div class="qx-toolbar">
+          <form method="GET" action="{{ url_for('lms.index') }}" role="search">
+            <input type="search" name="q" value="{{ q }}" placeholder="Поиск курсов" data-i18n-placeholder="lms.search_placeholder">
+            <select name="scope" aria-label="Фильтр курсов">
+              <option value="all" {{ 'selected' if scope == 'all' }} data-i18n="lms.filter_all">Все курсы</option>
+              <option value="mine" {{ 'selected' if scope == 'mine' }} data-i18n="lms.filter_mine">Мои курсы</option>
+              <option value="available" {{ 'selected' if scope == 'available' }} data-i18n="lms.filter_available">Доступные</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="common.search">Найти</button>
+            {% if q or scope != 'all' %}<a class="btn btn-ghost btn-sm" href="{{ url_for('lms.index') }}" data-i18n="common.reset">Сбросить</a>{% endif %}
+          </form>
+        </div>
+
         {% if g.user and g.user.role in ['admin','coder','teacher'] %}
-        <form method="POST" action="{{ url_for('lms.create_course') }}" style="margin-bottom:24px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);">
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.create_course') }}">
+          <h2 data-i18n="lms.create_course">Новый курс</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input name="title" placeholder="Название курса" required style="width:100%;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <textarea name="description" placeholder="Описание" rows="2" style="width:100%;margin-top:8px;padding:8px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);"></textarea>
-          <label style="display:block;margin-top:8px;"><input type="checkbox" name="is_public" value="1"> Публичный</label>
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать курс</button>
+          <div class="qx-field"><input name="title" placeholder="Название курса" data-i18n-placeholder="lms.title_placeholder" required maxlength="200"></div>
+          <div class="qx-field"><textarea name="description" placeholder="Описание" data-i18n-placeholder="lms.desc_placeholder" rows="2"></textarea></div>
+          <label class="qx-check"><input type="checkbox" name="is_public" value="1"> <span data-i18n="lms.public">Публичный (доступен всем)</span></label>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="common.create">Создать</button></div>
         </form>
         {% endif %}
-        <h2>Мои курсы</h2>
+
+        {% if scope != 'available' %}
+        <h2 data-i18n="lms.my_courses">Мои курсы</h2>
         {% if enrolled %}
-        <ul>{% for c in enrolled %}<li><a href="{{ url_for('lms.course', cid=c.id) }}">{{ c.title }}</a></li>{% endfor %}</ul>
-        {% else %}<p>Вы не записаны на курсы.</p>{% endif %}
-        <h2>Доступные курсы</h2>
+        <div class="qx-course-grid">
+          {% for c in enrolled %}{{ course_card(c, true) }}{% endfor %}
+        </div>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="lms.no_enrolled_title">Вы пока ни на что не записаны</h3>
+          <p data-i18n="lms.no_enrolled_text">Выберите курс ниже и нажмите «Записаться».</p>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if scope != 'mine' %}
+        <h2 data-i18n="lms.available_courses">Доступные курсы</h2>
         {% if available %}
-        <ul>{% for c in available %}<li>{{ c.title }} — {{ c.description }} <form method="POST" action="{{ url_for('lms.enroll', cid=c.id) }}" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="btn btn-sm btn-primary">Записаться</button></form></li>{% endfor %}</ul>
-        {% else %}<p>Нет доступных курсов.</p>{% endif %}
+        <div class="qx-course-grid">
+          {% for c in available %}{{ course_card(c, false) }}{% endfor %}
+        </div>
+        {% else %}
+        <div class="qx-empty">
+          <h3 data-i18n="lms.no_available_title">Доступных курсов нет</h3>
+          <p>{% if q %}<span data-i18n="lms.no_search_text">Ничего не нашлось по запросу.</span>{% else %}<span data-i18n="lms.no_available_text">Преподаватель скоро добавит курсы.</span>{% endif %}</p>
+        </div>
+        {% endif %}
+        {% endif %}
       </div>
     </section>
   </div>

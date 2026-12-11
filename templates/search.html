@@ -2,6 +2,7 @@
 {% block title %}Поиск — Quantix{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -12,29 +13,44 @@
         <li class="nav-group">
           <button class="nav-chapter active">Навигация</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('main.index') }}" class="nav-link">Главная</a></li>
+            <li><a href="{{ url_for('main.index') }}" class="nav-link" data-i18n="nav.home">Главная</a></li>
+            <li><a href="{{ url_for('library.index') }}" class="nav-link" data-i18n="nav.library">Библиотека</a></li>
+            <li><a href="{{ url_for('laboratory.index') }}" class="nav-link" data-i18n="nav.laboratory">Лаборатория</a></li>
+            <li><a href="{{ url_for('learning.index') }}" class="nav-link" data-i18n="nav.learning">Обучение</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
+    <section class="workspace search-shell">
+      <div class="container search-hero">
         <h1 data-i18n="search.title">Поиск</h1>
-        <form method="GET" action="{{ url_for('main.search') }}">
-          <input type="text" name="q" value="{{ q }}" placeholder="Введите запрос" style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Искать</button>
+        <p class="search-hero__lead" data-i18n="search.lead">Ищет по разделам библиотеки, формулам, инструментам лаборатории, материалам, тестам, темам форума и курсам LMS.</p>
+
+        <form class="qx-search-form" method="GET" action="{{ url_for('main.search') }}" role="search">
+          <input type="search" name="q" value="{{ q }}" placeholder="Например: интеграл" data-i18n-placeholder="search.placeholder" aria-label="Поиск">
+          <button type="submit" class="btn btn-primary" data-i18n="common.search">Найти</button>
         </form>
-        {% if q %}
-        <h2>Результаты: {{ results|length }}</h2>
-        {% if results %}
-        <ul>
+
+        {% if not q %}
+        <div class="qx-empty">
+          <h3 data-i18n="search.empty_title">Введите запрос</h3>
+          <p data-i18n="search.empty_text">Например, «матрицы», «предел» или «производная».</p>
+        </div>
+        {% elif results %}
+        <h2><span data-i18n="search.results">Результаты</span>: {{ results|length }}</h2>
+        <ul class="qx-list">
         {% for r in results %}
-          <li><a href="{{ r.url }}">{{ r.title }}</a> <small>({{ r.kind }})</small><br><span style="color:var(--text-3);font-size:12px;">{{ r.snippet }}</span></li>
+          <li class="qx-list__item">
+            <h3><a href="{{ r.url }}">{{ r.title }}</a><span class="qx-kind">{{ r.kind }}</span></h3>
+            {% if r.snippet %}<p class="qx-body">{{ r.snippet }}</p>{% endif %}
+          </li>
         {% endfor %}
         </ul>
         {% else %}
-        <p>Ничего не найдено.</p>
-        {% endif %}
+        <div class="qx-empty">
+          <h3 data-i18n="search.none_title">Ничего не найдено</h3>
+          <p data-i18n="search.none_text">Проверьте написание или попробуйте другое слово.</p>
+        </div>
         {% endif %}
       </div>
     </section>

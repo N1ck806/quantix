@@ -17,15 +17,32 @@ def _require_login():
 
 @bp.route("/")
 def index():
+    q = (request.args.get("q") or "").strip()
+    sort = (request.args.get("sort") or "new").strip()
+    if sort not in ("new", "active", "popular"):
+        sort = "new"
+    order = {
+        "new": "t.is_pinned DESC, t.created_at DESC",
+        "active": "t.is_pinned DESC, last_activity DESC",
+        "popular": "t.is_pinned DESC, replies DESC, t.created_at DESC",
+    }[sort]
     conn = _db()
     try:
         topics = conn.execute(
-            """SELECT t.*, u.first_name, u.last_name, (SELECT COUNT(*) FROM forum_posts p WHERE p.topic_id=t.id) AS replies
-               FROM forum_topics t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC"""
+            f"""SELECT t.*, u.first_name, u.last_name,
+                      (SELECT COUNT(*) FROM forum_posts p WHERE p.topic_id=t.id) AS replies,
+                      COALESCE((SELECT MAX(p.created_at) FROM forum_posts p WHERE p.topic_id=t.id), t.created_at) AS last_activity
+               FROM forum_topics t JOIN users u ON u.id=t.user_id ORDER BY {order}""",
         ).fetchall()
     finally:
         conn.close()
-    return render_template("forum/index.html", topics=topics)
+    if q:
+        needle = q.casefold()
+        topics = [
+            t for t in topics
+            if needle in (t["title"] or "").casefold() or needle in (t["body"] or "").casefold()
+        ]
+    return render_template("forum/index.html", topics=topics, q=q, sort=sort)
 
 
 @bp.route("/topic/<int:tid>")
@@ -104,23 +121,34 @@ def delete_topic(tid):
     flash("Тема удалена", "success")
     return redirect(url_for("forum.index"))
 
-@bp.route("/topic/<int:tid>/lock", methods=["POST"])
-def lock_topic(tid):
+@bp.route("/topic/<int:tid>/<action>", methods=["POST"])
+def moderate_topic(tid, action):
+    if action not in ("lock", "pin"):
+        return redirect(url_for("forum.topic", tid=tid))
     if not session.get("user_id"):
         return redirect(url_for("auth.login"))
     from app.models.user import User
     u = User.get_by_id(session.get("user_id"))
-    if not (u and u.role in ("admin", "coder")):
+    is_admin = u and u.role in ("admin", "coder")
+    if not is_admin:
         flash("Нет прав", "error")
-        return redirect(url_for("forum.index"))
+        return redirect(url_for("forum.topic", tid=tid))
+    col = "is_locked" if action == "lock" else "is_pinned"
     conn = _db()
     try:
-        conn.execute("UPDATE forum_topics SET is_locked = CASE is_locked WHEN 1 THEN 0 ELSE 1 END WHERE id = ?", (tid,))
+        topic = conn.execute("SELECT id FROM forum_topics WHERE id = ?", (tid,)).fetchone()
+        if not topic:
+            flash("Тема не найдена", "error")
+            return redirect(url_for("forum.index"))
+        conn.execute(
+            f"UPDATE forum_topics SET {col} = CASE WHEN {col} = 1 THEN 0 ELSE 1 END WHERE id = ?", (tid,)
+        )
         conn.commit()
     finally:
         conn.close()
     flash("Статус темы изменён", "success")
     return redirect(url_for("forum.topic", tid=tid))
+
 
 @bp.route("/post/<int:pid>/delete", methods=["POST"])
 def delete_post(pid):

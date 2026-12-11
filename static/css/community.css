@@ -1,0 +1,157 @@
+/* Community pages: forum, LMS, bookmarks, search.
+   Appended block after all base styles; class-based instead of inline styles. */
+
+.forum-shell,
+.lms-shell,
+.bm-shell,
+.vh-shell,
+.search-shell { min-width: 0; }
+
+.forum-hero,
+.lms-hero,
+.bm-hero,
+.vh-hero,
+.search-hero { padding-top: 24px; }
+
+.forum-hero h1,
+.lms-hero h1,
+.bm-hero h1,
+.vh-hero h1,
+.search-hero h1 { margin: 0 0 6px; }
+
+.forum-hero__lead,
+.lms-hero__lead,
+.bm-hero__lead,
+.vh-hero__lead,
+.search-hero__lead { color: var(--text-2); margin: 0 0 16px; max-width: 68ch; }
+
+.qx-form-card {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.qx-form-card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+.qx-form-card .qx-field { margin-bottom: 10px; }
+.qx-form-card .qx-field:last-child { margin-bottom: 0; }
+.qx-form-card label.qx-check { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
+.qx-form-card input[type="text"],
+.qx-form-card input[type="number"],
+.qx-form-card input[type="date"],
+.qx-form-card input[type="datetime-local"],
+.qx-form-card input[type="url"],
+.qx-form-card select,
+.qx-form-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+}
+.qx-form-card textarea { resize: vertical; }
+.qx-form-card .qx-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.qx-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+.qx-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.qx-toolbar form { display: contents; }
+.qx-toolbar input[type="search"],
+.qx-toolbar input[type="text"],
+.qx-toolbar select {
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  min-width: 200px;
+}
+
+.qx-list { list-style: none; padding: 0; margin: 0; }
+.qx-list__item {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  background: var(--surface-1);
+}
+.qx-list__item h3 { margin: 0 0 4px; }
+.qx-list__item a { color: var(--text-1); text-decoration: none; }
+.qx-list__item a:hover { color: var(--accent); }
+.qx-meta { font-size: 12px; color: var(--text-3); }
+.qx-body { white-space: pre-wrap; margin: 8px 0 0; color: var(--text-2); line-height: 1.55; }
+
+.qx-empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  text-align: center;
+  background: var(--surface-1);
+}
+.qx-empty h3 { margin: 0 0 6px; color: var(--text-1); }
+.qx-empty p { margin: 0 auto 14px; max-width: 52ch; }
+
+.qx-topic-head { display: flex; flex-direction: column; gap: 4px; }
+.qx-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  vertical-align: middle;
+}
+.qx-badge--warn { color: var(--warn); border-color: var(--warn); }
+.qx-badge--ok { color: var(--ok); border-color: var(--ok); }
+.qx-badge--accent { color: var(--accent); border-color: var(--accent); }
+.qx-badge--muted { color: var(--text-3); }
+
+.qx-votes { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+.qx-votes__score { font-weight: 800; color: var(--accent); min-width: 28px; text-align: center; }
+.qx-votes form { display: inline; }
+
+.qx-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+.qx-actions form { display: inline; }
+
+.qx-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.qx-course-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.qx-course-card h3 { margin: 0; }
+.qx-course-card h3 a { color: var(--text-1); text-decoration: none; }
+.qx-course-card h3 a:hover { color: var(--accent); }
+.qx-course-card p { margin: 0; color: var(--text-2); flex: 1; }
+.qx-course-card .qx-meta { margin-top: auto; }
+
+.qx-module { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 14px; background: var(--surface-1); }
+.qx-module h3 { margin: 0 0 10px; }
+.qx-lesson { padding: 10px 0; border-top: 1px solid var(--border); }
+.qx-lesson:first-of-type { border-top: 0; }
+.qx-lesson strong { color: var(--text-1); }
+.qx-lesson p { margin: 4px 0 0; color: var(--text-2); white-space: pre-wrap; line-height: 1.55; }
+
+.qx-schedule { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.qx-schedule th, .qx-schedule td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.qx-schedule th { color: var(--text-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.qx-schedule tbody tr:hover td { background: var(--surface-2); }
+
+.qx-search-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.qx-search-form input[type="search"] {
+  flex: 1 1 280px; padding: 11px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-1); font: inherit;
+}
+.qx-kind { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; color: var(--text-3); margin-left: 8px; vertical-align: middle; }
+
+.qx-pager { display: flex; gap: 8px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+.qx-pager__info { color: var(--text-3); font-size: 13px; }
+
+.qx-bm-row { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.qx-bm-row__main { min-width: 0; }
+.qx-bm-row__url { font-size: 12px; color: var(--text-3); word-break: break-all; }
+
+@media (max-width: 640px) {
+  .qx-form-card, .qx-list__item, .qx-module { padding: 12px; }
+  .qx-toolbar input[type="search"], .qx-toolbar input[type="text"] { min-width: 0; flex: 1 1 100%; }
+}

@@ -2,6 +2,7 @@
 {% block title %}{{ assignment.title }} — LMS{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/community.css') }}?v=1">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -10,49 +11,69 @@
       <h1>LMS</h1>
       <ul class="nav-tree">
         <li class="nav-group">
-          <button class="nav-chapter active">Разделы</button>
+          <button class="nav-chapter active" data-i18n="lms.sections">Разделы</button>
           <ul class="nav-sub open">
-            <li><a href="{{ url_for('lms.index') }}" class="nav-link">Курсы</a></li>
+            <li><a href="{{ url_for('lms.index') }}" class="nav-link" data-i18n="lms.courses">Курсы</a></li>
+            <li><a href="{{ url_for('lms.schedule') }}" class="nav-link" data-i18n="lms.schedule">Расписание</a></li>
           </ul>
         </li>
       </ul>
     </aside>
-    <section class="workspace">
-      <div class="container" style="padding-top:24px;">
+    <section class="workspace lms-shell">
+      <div class="container lms-hero">
         <h1>{{ assignment.title }}</h1>
-        <p>{{ assignment.description }}</p>
-        <p>Курс: {{ assignment.course_title }} · Дедлайн: {{ assignment.due_date or 'без дедлайна' }} · Макс. балл: {{ assignment.max_score }}</p>
-        {% if submission %}
-        <div style="padding:16px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:16px;">
-          <strong>Ваша работа:</strong>
-          <p style="white-space:pre-wrap;">{{ submission.content }}</p>
-          {% if submission.score is not none %}<p>Оценка: {{ submission.score }}/{{ assignment.max_score }} — {{ submission.feedback }}</p>{% else %}<p>Ожидает оценки</p>{% endif %}
+        <div class="qx-meta">
+          {{ assignment.course_title }} ·
+          <span data-i18n="lms.due">Дедлайн</span>: {{ assignment.due_date|fmt_dt(10, '—') }} ·
+          <span data-i18n="lms.max_score">макс.</span> {{ assignment.max_score }}
         </div>
+        {% if assignment.description %}<p class="qx-body">{{ assignment.description }}</p>{% endif %}
+
+        {% if submission %}
+        <article class="qx-list__item">
+          <strong data-i18n="lms.your_work">Ваша работа</strong>
+          <p class="qx-body">{{ submission.content }}</p>
+          {% if submission.score is not none %}
+          <p><span class="qx-badge qx-badge--ok"><span data-i18n="lms.score">Оценка</span>: {{ submission.score }}/{{ assignment.max_score }}{% if submission.feedback %} — {{ submission.feedback }}{% endif %}</span></p>
+          {% else %}
+          <p><span class="qx-badge" data-i18n="lms.waiting">Ожидает оценки</span></p>
+          {% endif %}
+        </article>
         {% endif %}
-        <form method="POST" action="{{ url_for('lms.submit_assignment', aid=assignment.id) }}">
+
+        <form class="qx-form-card" method="POST" action="{{ url_for('lms.submit_assignment', aid=assignment.id) }}">
+          <h2 data-i18n="lms.submit_title">Сдать работу</h2>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <textarea name="content" rows="6" style="width:100%;padding:10px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);" placeholder="Ваш ответ">{{ submission.content if submission else '' }}</textarea>
-          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Сдать работу</button>
+          <div class="qx-field"><textarea name="content" rows="6" placeholder="Ваш ответ" data-i18n-placeholder="lms.answer_placeholder" required maxlength="10000">{{ submission.content if submission else '' }}</textarea></div>
+          <div class="qx-btn-row"><button type="submit" class="btn btn-primary" data-i18n="lms.submit">Сдать работу</button></div>
         </form>
 
         {% if g.user and g.user.role in ['admin','coder','teacher'] %}
-        <h2 style="margin-top:24px;">Все сдачи</h2>
-        <ul style="list-style:none;padding:0;">
+        <h2 data-i18n="lms.all_submissions">Все сдачи</h2>
+        {% if all_submissions %}
+        <ul class="qx-list">
         {% for s in all_submissions %}
-          <li style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;">
-            <strong>{{ s.first_name }} {{ s.last_name }}</strong> — {{ s.submitted_at }}
-            <p style="margin:6px 0 0;white-space:pre-wrap;">{{ s.content }}</p>
-            {% if s.score is not none %}<p>Оценка: {{ s.score }} — {{ s.feedback }}</p>{% endif %}
-            <form method="POST" action="{{ url_for('lms.grade_assignment', aid=assignment.id, uid=s.user_id) }}" style="margin-top:8px;display:flex;gap:8px;">
+          <li class="qx-list__item">
+            <strong>{{ s.first_name }} {{ s.last_name }}</strong> <span class="qx-meta">{{ s.submitted_at|fmt_dt }}</span>
+            <p class="qx-body">{{ s.content }}</p>
+            {% if s.score is not none %}<p class="qx-meta"><span data-i18n="lms.score">Оценка</span>: {{ s.score }}{% if s.feedback %} — {{ s.feedback }}{% endif %}</p>{% endif %}
+            <form class="qx-row" method="POST" action="{{ url_for('lms.grade_assignment', aid=assignment.id, uid=s.user_id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <input name="score" type="number" value="{{ s.score or '' }}" placeholder="Балл" style="width:80px;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-              <input name="feedback" value="{{ s.feedback or '' }}" placeholder="Комментарий" style="flex:1;padding:6px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);">
-              <button type="submit" class="btn btn-sm btn-primary">Оценить</button>
+              <input name="score" type="number" value="{{ s.score or '' }}" placeholder="Балл" data-i18n-placeholder="lms.score_placeholder" min="0" max="{{ assignment.max_score }}">
+              <input name="feedback" value="{{ s.feedback or '' }}" placeholder="Комментарий" data-i18n-placeholder="lms.feedback_placeholder">
+              <button type="submit" class="btn btn-sm btn-primary" data-i18n="lms.grade">Оценить</button>
             </form>
           </li>
         {% endfor %}
         </ul>
+        {% else %}
+        <div class="qx-empty">
+          <p data-i18n="lms.no_submissions">Сдач пока нет.</p>
+        </div>
         {% endif %}
+        {% endif %}
+
+        <p><a href="{{ url_for('lms.index') }}" data-i18n="lms.back_courses">← Все курсы</a></p>
       </div>
     </section>
   </div>
