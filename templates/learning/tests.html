@@ -2,7 +2,7 @@
 {% from "learning/_rail.html" import rail %}
 {% block title %}Тесты — Обучение{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=10">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 {% endblock %}
@@ -11,15 +11,30 @@
   <div class="lab learning-lab">
     {{ rail('tests') }}
     <section class="workspace">
-      <section class="hero reveal-on-scroll" style="padding-top:24px;">
-        <div class="container hero-grid" style="grid-template-columns:1fr;">
-          <div class="hero-text">
-            <span class="hero-eyebrow">Quantix · Обучение</span>
-            <h1>Тесты по разделам</h1>
-            <p>Выберите раздел и тему. Вопросы генерируются новые при каждом заходе, ответы — готовые варианты, писать руками ничего не нужно.</p>
-          </div>
+      {% set ns = namespace(topic_count=0) %}
+      {% for group in gen_groups %}{% set ns.topic_count = ns.topic_count + group.topics | length %}{% endfor %}
+
+      <header class="lt-hero">
+        <div class="lt-hero__main">
+          <p class="lt-eyebrow">Обучение · Проверка знаний</p>
+          <h1>Тесты по математике</h1>
+          <p class="lt-hero__lead">Выберите раздел и тему, затем уровень сложности.
+          Каждый тест содержит 8 заданий с готовыми вариантами ответа.
+          Вопросы формируются заново при каждом запуске, результат сохраняется в истории.</p>
+          <ol class="lt-steps" aria-label="Как пройти тест">
+            <li><b>1</b><span>Раздел и тема</span></li>
+            <li><b>2</b><span>Уровень сложности</span></li>
+            <li><b>3</b><span>8 заданий</span></li>
+            <li><b>4</b><span>Результат в истории</span></li>
+          </ol>
         </div>
-      </section>
+        <dl class="lt-hero__stats" aria-label="Сводка по тестам">
+          <div><dt>Разделов</dt><dd>{{ gen_groups | length }}</dd></div>
+          <div><dt>Тем</dt><dd>{{ ns.topic_count }}</dd></div>
+          <div><dt>Вопросов в тесте</dt><dd>8</dd></div>
+          <div><dt>Уровней</dt><dd>{{ levels | length }}</dd></div>
+        </dl>
+      </header>
 
       <div class="container lt-page">
       {% for group in gen_groups %}
@@ -37,15 +52,26 @@
             <article class="lt-card">
               <div class="lt-card__head">
                 <span class="lt-card__icon" aria-hidden="true">{{ topic.icon }}</span>
-                <h3><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}">{{ topic.title }}</a></h3>
+                <div class="lt-card__heading">
+                  <p class="lt-card__group">{{ group.title }}</p>
+                  <h3><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}">{{ topic.title }}</a></h3>
+                </div>
               </div>
               <p class="lt-card__desc">{{ topic.desc }}</p>
+              <dl class="lt-card__meta">
+                <div><dt>Вопросы</dt><dd>8</dd></div>
+                <div><dt>Время</dt><dd>~3 мин</dd></div>
+                <div><dt>Ответы</dt><dd>4 варианта</dd></div>
+              </dl>
               <div class="lt-card__levels">
-                {% for lev in levels %}
-                <a class="lt-lvl lt-lvl--{{ lev }}" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</a>
-                {% endfor %}
+                <p class="lt-card__levels-title">Начать тест</p>
+                <div class="lt-levels">
+                  {% for lev in levels %}
+                  <a class="lt-lvl lt-lvl--{{ lev }}" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</a>
+                  {% endfor %}
+                </div>
               </div>
-              <p class="lt-card__meta">8 вопросов · ~3 мин · вопросы меняются</p>
+              <a class="lt-card__more" href="{{ url_for('learning.generated_topic', slug=topic.slug) }}">Подробнее о теме <span aria-hidden="true">→</span></a>
             </article>
             {% endfor %}
           </div>
@@ -58,7 +84,7 @@
             <span class="lt-sec__num lt-sec__num--ghost" aria-hidden="true">§</span>
             <div class="lt-sec__titles">
               <h2 id="lt-teachers-title">Тесты преподавателей и групп</h2>
-              <p>Авторские тесты с проходным баллом и лимитом времени.</p>
+              <p>Авторские тесты с проходным баллом и, если задан, лимитом времени.</p>
             </div>
             <span class="lt-sec__count">{{ tests | length }} {{ 'тест' if tests | length == 1 else 'теста' if tests | length in [2,3,4] else 'тестов' }}</span>
           </header>
@@ -67,11 +93,17 @@
             <article class="lt-card lt-card--teacher">
               <div class="lt-card__head">
                 <span class="lt-card__icon lt-card__icon--teacher" aria-hidden="true">§</span>
-                <h3><a href="{{ url_for('learning.take_test', test_id=t.id) }}">{{ t.title }}</a></h3>
+                <div class="lt-card__heading">
+                  <p class="lt-card__group">Авторский тест</p>
+                  <h3><a href="{{ url_for('learning.take_test', test_id=t.id) }}">{{ t.title }}</a></h3>
+                </div>
               </div>
-              <p class="lt-card__desc">Проходной балл: {{ t.pass_score }}%{% if t.time_limit %} · Лимит: {{ t.time_limit }} мин{% endif %}</p>
+              <dl class="lt-card__meta">
+                <div><dt>Проходной балл</dt><dd>{{ t.pass_score }}%</dd></div>
+                {% if t.time_limit %}<div><dt>Лимит времени</dt><dd>{{ t.time_limit }} мин</dd></div>{% endif %}
+              </dl>
               <div class="lt-card__levels">
-                <a class="lt-lvl lt-lvl--start" href="{{ url_for('learning.take_test', test_id=t.id) }}">Начать</a>
+                <a class="lt-lvl lt-lvl--start" href="{{ url_for('learning.take_test', test_id=t.id) }}">Начать тест</a>
               </div>
             </article>
             {% endfor %}
@@ -82,5 +114,4 @@
     </section>
   </div>
 </div>
-<script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
 {% endblock %}
