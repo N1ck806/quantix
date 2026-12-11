@@ -538,7 +538,9 @@ def train(slug):
 
         if task is None:
             # Не даём таблице временных заданий расти бесконечно.
-            conn.execute("DELETE FROM learn_pending WHERE created_at < datetime('now', '-1 day')")
+            conn.execute(
+                "DELETE FROM learn_pending WHERE created_at < datetime('now', '-1 day')"
+            )
             requested = (request.args.get("level") or "").strip()
             difficulty = int(requested) if requested.isdigit() else progress["level"]
             task = lp.generate_task(

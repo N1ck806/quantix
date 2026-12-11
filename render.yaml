@@ -1,9 +1,7 @@
 # Render Blueprint — deploy from GitHub: render.com -> New -> Blueprint
-# Free web service. The filesystem is ephemeral: SQLite data in
-# instance/ is lost on redeploy/restart. For permanent accounts on
-# all devices, attach a persistent disk (paid) or move the app to
-# PostgreSQL later. Login/register works on the live server while
-# the instance runs.
+# Free web service. The database lives in Supabase (PostgreSQL), so
+# accounts and progress survive restarts and work from every device;
+# the service filesystem itself is ephemeral.
 services:
   - type: web
     name: quantix
@@ -21,3 +19,7 @@ services:
         value: "True"
       - key: CSRF_ENABLED
         value: "True"
+      # Supabase PostgreSQL. Set this in the Render dashboard (Environment);
+      # never commit the real password to git.
+      - key: DATABASE_URL
+        sync: false

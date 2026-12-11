@@ -24,12 +24,17 @@ from app.services.security import get_csrf_token, validate_csrf, wants_json
 
 
 def init_db():
+    from app.db import is_postgres
+
+    on_postgres = is_postgres()
     db_path = get_db_path()
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    if not on_postgres:
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
     conn = db_connect(row_factory=False)
-    conn.execute("PRAGMA busy_timeout = 10000")
-    conn.execute("PRAGMA journal_mode = WAL")
-    conn.execute("PRAGMA synchronous = NORMAL")
+    if not on_postgres:
+        conn.execute("PRAGMA busy_timeout = 10000")
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -865,7 +870,7 @@ def create_app(config=None):
                 return
             conn.execute(
                 "INSERT INTO view_history (user_id, url, title, viewed_at) "
-                "VALUES (?,?,?,datetime('now'))",
+                "VALUES (?,?,?,CURRENT_TIMESTAMP)",
                 (uid, request.path, request.path),
             )
             conn.commit()

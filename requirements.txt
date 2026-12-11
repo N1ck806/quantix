@@ -1,4 +1,4 @@
-# Runtime dependencies (Python 3.14).
+# Runtime dependencies (Python 3.14 locally, 3.12 on Render).
 # Install with:  pip install -r requirements.txt
 Flask==3.1.3
 Werkzeug==3.1.9
@@ -18,3 +18,5 @@ reportlab>=4.0
 Pillow>=10.0
 # Production server on free hosting (Render/Railway/Fly): gunicorn wsgi:app
 gunicorn>=22,<24; sys_platform != "win32"
+# PostgreSQL driver for Supabase (DATABASE_URL); SQLite stays the local fallback.
+psycopg[binary]>=3.2,<4

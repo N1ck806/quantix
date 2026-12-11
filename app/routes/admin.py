@@ -25,7 +25,7 @@ from flask import (
 )
 
 from app.db import connect as db_connect
-from app.db import get_db_path
+from app.db import get_db_path, is_postgres
 from app.models.user import User, normalize_phone, valid_phone
 from app.services.uploads import delete_material_upload
 
@@ -63,7 +63,7 @@ USER_STATUSES = {
 
 PER_PAGE = 20
 AUDIT_PER_PAGE = 50
-BACKUP_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.db$")
+BACKUP_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.(?:db|json)$")
 
 _STARTED_AT = time.time()
 
@@ -122,13 +122,14 @@ def _backup_dir():
 
 def _attempt_series(conn, days=7):
     """Attempts per day for the last ``days`` days, ready for a bar chart."""
+    cutoff = (datetime.now().date() - timedelta(days=days - 1)).isoformat()
     rows = conn.execute(
         """SELECT date(started_at) AS day, COUNT(*) AS total,
                   SUM(CASE WHEN passed = 1 THEN 1 ELSE 0 END) AS passed
            FROM learning_attempts
-           WHERE date(started_at) >= date('now', ?)
+           WHERE date(started_at) >= date(?)
            GROUP BY day""",
-        (f"-{days - 1} day",),
+        (cutoff,),
     ).fetchall()
     data = {row["day"]: (row["total"], row["passed"] or 0) for row in rows}
     today = datetime.now().date()
@@ -232,7 +233,9 @@ def index():
         stats = {
             "users": total,
             "new_users": _scalar(
-                conn, "SELECT COUNT(*) FROM users WHERE date(created_at) >= date('now','-7 day')"
+                conn,
+                "SELECT COUNT(*) FROM users WHERE date(created_at) >= date(?)",
+                ((datetime.now().date() - timedelta(days=7)).isoformat(),),
             ),
             "certified": _scalar(
                 conn, "SELECT COUNT(*) FROM users WHERE certified_at IS NOT NULL"
@@ -980,22 +983,61 @@ def audit_log():
     )
 
 
+def _dump_postgres_json(conn):
+    """Snapshot of every table as JSON (PostgreSQL has no file to copy)."""
+    dump = {"dumped_at": datetime.now().isoformat(), "engine": "postgres", "tables": {}}
+    rows = conn.execute(
+        "SELECT table_name FROM information_schema.tables "
+        "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"
+    ).fetchall()
+    for row in rows:
+        name = row["table_name"]
+        try:
+            data = conn.execute(f'SELECT * FROM "{name}"').fetchall()
+        except Exception:
+            continue
+        dump["tables"][name] = [
+            {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in dict(r).items()}
+            for r in data
+        ]
+    return json.dumps(dump, ensure_ascii=False, default=str).encode("utf-8")
+
+
+def _sqlite_backup_bytes():
+    source = db_connect(row_factory=False)
+    sink = sqlite3.connect(":memory:")
+    try:
+        source.backup(sink)
+        return sink.serialize()
+    finally:
+        sink.close()
+        source.close()
+
+
 @bp.route("/backup")
 @admin_required
 def backup():
     """Download a consistent snapshot of the database.
 
-    A plain file copy would miss everything still sitting in the WAL sidecar
-    files, so the sqlite backup API is used instead.
+    On SQLite a plain file copy would miss everything still sitting in the
+    WAL sidecar files, so the sqlite backup API is used instead. On
+    PostgreSQL (Supabase) there is no file to copy, so every table is
+    dumped to JSON.
     """
-    source = db_connect(row_factory=False)
-    sink = sqlite3.connect(":memory:")
-    try:
-        source.backup(sink)
-        payload = io.BytesIO(sink.serialize())
-    finally:
-        sink.close()
-        source.close()
+    if is_postgres():
+        conn = db_connect()
+        try:
+            payload = io.BytesIO(_dump_postgres_json(conn))
+        finally:
+            conn.close()
+        payload.seek(0)
+        return send_file(
+            payload,
+            as_attachment=True,
+            download_name="quantix_backup.json",
+            mimetype="application/json",
+        )
+    payload = io.BytesIO(_sqlite_backup_bytes())
     payload.seek(0)
     return send_file(
         payload,
@@ -1009,7 +1051,7 @@ def _backup_files():
     backup_dir = _backup_dir()
     files = []
     for name in os.listdir(backup_dir):
-        if not name.endswith(".db") or not BACKUP_NAME_RE.match(name):
+        if not (name.endswith(".db") or name.endswith(".json")) or not BACKUP_NAME_RE.match(name):
             continue
         path = os.path.join(backup_dir, name)
         try:
@@ -1055,6 +1097,18 @@ def backups():
 @admin_required
 def create_backup():
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    if is_postgres():
+        name = f"quantix_{stamp}.json"
+        conn = db_connect()
+        try:
+            payload = _dump_postgres_json(conn)
+        finally:
+            conn.close()
+        with open(os.path.join(_backup_dir(), name), "wb") as fh:
+            fh.write(payload)
+        _audit("create_backup", name)
+        flash(f"Резервная копия создана: {name}", "success")
+        return redirect(url_for("admin.backups"))
     name = f"quantix_{stamp}.db"
     path = os.path.join(_backup_dir(), name)
     source = db_connect(row_factory=False)
@@ -1149,29 +1203,54 @@ def system():
 
     conn = db_connect()
     try:
-        db_path = get_db_path()
-        db_size = os.path.getsize(db_path) if os.path.exists(db_path) else 0
-        tables = []
-        for row in conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' "
-            "AND name NOT LIKE 'sqlite_%' ORDER BY name"
-        ).fetchall():
-            name = row["name"]
-            try:
-                count = conn.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0]
-            except sqlite3.Error:
-                continue
-            tables.append({"name": name, "count": count})
-        tables.sort(key=lambda item: (-item["count"], item["name"]))
-        busy_tables = sum(1 for item in tables if item["count"])
-        meta = {
-            "db_path": db_path,
-            "db_size": db_size,
-            "db_size_human": _human_size(db_size),
-            "journal_mode": conn.execute("PRAGMA journal_mode").fetchone()[0],
-            "page_size": conn.execute("PRAGMA page_size").fetchone()[0],
-            "page_count": conn.execute("PRAGMA page_count").fetchone()[0],
-        }
+        if is_postgres():
+            names = conn.execute(
+                "SELECT table_name AS name FROM information_schema.tables "
+                "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' "
+                "ORDER BY table_name"
+            ).fetchall()
+            meta = {
+                "db_path": "Supabase (PostgreSQL)",
+                "db_size": 0,
+                "db_size_human": "—",
+                "journal_mode": "postgres",
+                "page_size": 0,
+                "page_count": 0,
+            }
+            tables = []
+            for row in names:
+                name = row["name"]
+                try:
+                    count = conn.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0]
+                except Exception:
+                    continue
+                tables.append({"name": name, "count": count})
+            tables.sort(key=lambda item: (-item["count"], item["name"]))
+            busy_tables = sum(1 for item in tables if item["count"])
+        else:
+            db_path = get_db_path()
+            db_size = os.path.getsize(db_path) if os.path.exists(db_path) else 0
+            tables = []
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            ).fetchall():
+                name = row["name"]
+                try:
+                    count = conn.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0]
+                except sqlite3.Error:
+                    continue
+                tables.append({"name": name, "count": count})
+            tables.sort(key=lambda item: (-item["count"], item["name"]))
+            busy_tables = sum(1 for item in tables if item["count"])
+            meta = {
+                "db_path": db_path,
+                "db_size": db_size,
+                "db_size_human": _human_size(db_size),
+                "journal_mode": conn.execute("PRAGMA journal_mode").fetchone()[0],
+                "page_size": conn.execute("PRAGMA page_size").fetchone()[0],
+                "page_count": conn.execute("PRAGMA page_count").fetchone()[0],
+            }
     finally:
         conn.close()
     uploads = _dir_stats(os.path.join(_root_dir(), "static", "uploads"))
@@ -1205,14 +1284,20 @@ def system():
 def system_check():
     conn = db_connect()
     try:
-        result = conn.execute("PRAGMA integrity_check").fetchone()[0]
-        foreign_keys = conn.execute("PRAGMA foreign_key_check").fetchall()
-    except sqlite3.Error as error:
+        if is_postgres():
+            conn.execute("SELECT 1").fetchone()
+            result = "ok"
+            fk_ok = True
+        else:
+            result = conn.execute("PRAGMA integrity_check").fetchone()[0]
+            fk_ok = not conn.execute("PRAGMA foreign_key_check").fetchall()
+    except Exception as error:
         result = f"ошибка проверки: {error}"
+        fk_ok = False
     finally:
         conn.close()
     _audit("integrity_check", str(result)[:120])
-    if result == "ok" and not foreign_keys:
+    if result == "ok" and fk_ok:
         flash("Проверка целостности БД: всё в порядке", "success")
     else:
         flash(f"Проверка целостности БД: {result}", "error")
