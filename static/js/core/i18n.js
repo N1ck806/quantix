@@ -175,38 +175,37 @@
       const root = document.getElementById('lang-switch');
       if (root) {
         const btn = root.querySelector('.lang-switch__btn');
-        let openTimer = null;
         let closeTimer = null;
         const setOpen = (open) => {
           root.classList.toggle('open', open);
           if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         };
         const close = () => setOpen(false);
-        const scheduleOpen = () => {
+        /* Open once, right on entry: the class is the single trigger for the
+           slide-out in CSS. No timer, so the menu can never open twice. */
+        const openNow = () => {
           if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-          if (!root.classList.contains('open') && !openTimer) {
-            openTimer = window.setTimeout(() => { openTimer = null; setOpen(true); }, 110);
-          }
+          if (!root.classList.contains('open')) setOpen(true);
         };
+        /* Close after a short grace (crossing the gap to the menu), then
+           the CSS transition fades the menu out neatly. */
         const scheduleClose = () => {
-          if (openTimer) { clearTimeout(openTimer); openTimer = null; }
           if (!closeTimer) {
-            closeTimer = window.setTimeout(() => { closeTimer = null; close(); }, 240);
+            closeTimer = window.setTimeout(() => { closeTimer = null; close(); }, 160);
           }
         };
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
         if (finePointer) {
-          root.addEventListener('mouseenter', scheduleOpen);
+          root.addEventListener('mouseenter', openNow);
           root.addEventListener('mouseleave', scheduleClose);
         }
-        root.addEventListener('focusin', scheduleOpen);
+        root.addEventListener('focusin', openNow);
         root.addEventListener('focusout', (event) => {
           if (!root.contains(event.relatedTarget)) scheduleClose();
         });
         if (btn) {
           btn.addEventListener('click', (event) => {
             event.stopPropagation();
-            if (openTimer) { clearTimeout(openTimer); openTimer = null; }
             if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
             // With a mouse the menu already opens on hover; a click after
             // that selects nothing and must not fight the hover state.

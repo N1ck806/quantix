@@ -269,8 +269,10 @@ html[data-lang="uz"] .lang-switch__code { color: #8b7cff; }
 }
 .lang-switch__chev { transition: transform var(--dur-med) var(--ease); }
 .lang-switch.open .lang-switch__chev { transform: rotate(180deg); }
-.lang-switch__menu { position: absolute; top: calc(100% + 8px); right: 0; list-style: none; margin: 0; padding: 6px; min-width: 180px; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); backdrop-filter: blur(14px); transform-origin: top right; transform: scale(0.92) translateY(-6px); opacity: 0; pointer-events: none; transition: transform var(--dur-med) var(--ease), opacity var(--dur-med) var(--ease); z-index: 100; }
-.lang-switch.open .lang-switch__menu { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
+.lang-switch__menu { position: absolute; top: calc(100% + 8px); right: 0; list-style: none; margin: 0; padding: 6px; min-width: 180px; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); backdrop-filter: blur(14px); transform-origin: top right; transform: scale(0.97) translateY(-8px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0s linear 0.34s; z-index: 100; }
+/* Invisible bridge over the 8px gap, so moving to the menu never leaves the switch. */
+.lang-switch__menu::before { content: ''; position: absolute; top: -8px; left: 0; right: 0; height: 8px; }
+.lang-switch.open .lang-switch__menu { transform: scale(1) translateY(0); opacity: 1; visibility: visible; pointer-events: auto; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0s; }
 .lang-switch__menu li { padding: 8px 12px; border-radius: 8px; color: var(--text-2); font-size: 14px; cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast); }
 .lang-switch__menu li:hover { background: var(--surface-2); color: var(--text-1); transform: translateX(2px); }
 .lang-switch__menu li.is-active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
@@ -1410,24 +1412,9 @@ aside.sidebar,
 }
 
 
-/* Language menu opens on hover (and keyboard focus). Click still works
-   for touch screens; pointer fine devices never need it. */
-@media (hover: hover) and (pointer: fine) {
-  .lang-switch:hover .lang-switch__menu,
-  .lang-switch:focus-within .lang-switch__menu {
-    transform: translateX(0) translateY(0) scale(1);
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .lang-switch:hover .lang-switch__chev,
-  .lang-switch:focus-within .lang-switch__chev { transform: rotate(180deg); }
-}
-.lang-switch:focus-within .lang-switch__menu {
-  transform: translateX(0) translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-}
-.lang-switch:focus-within .lang-switch__chev { transform: rotate(180deg); }
+/* The language menu is opened only by the .open class (i18n.js, once on
+   hover/focus). CSS :hover rules used to open it too, which made it open
+   twice: once instantly, then again with the slide animation. */
 
 /* ===== Language button/menu must stay inside the header capsule =====
    The menu appears from above, without a horizontal shift: a
@@ -1447,8 +1434,7 @@ aside.sidebar,
   box-sizing: border-box;
   transform: translateY(-6px) scale(0.97);
 }
-.lang-switch.open .lang-switch__menu,
-.lang-switch:focus-within .lang-switch__menu {
+.lang-switch.open .lang-switch__menu {
   transform: translateX(0) translateY(0) scale(1);
 }
 .site-header .lang-switch__menu {
