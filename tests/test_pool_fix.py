@@ -70,3 +70,12 @@ def test_init_db_early_exit_closes_connection():
     assert "conn.close()" in body.split("except")[0], (
         "init_db early return must close the connection"
     )
+
+def test_blob_translates_to_bytea():
+    from app.db import _translate_from_sqlite
+
+    assert _translate_from_sqlite("ALTER TABLE users ADD COLUMN avatar_data BLOB") ==         "ALTER TABLE users ADD COLUMN avatar_data BYTEA"
+    assert "blob" not in _translate_from_sqlite(
+        "CREATE TABLE user_avatars (data BLOB NOT NULL)").lower()
+    assert "BLOB" not in _translate_from_sqlite(
+        "CREATE TABLE user_avatars (data BLOB NOT NULL)")

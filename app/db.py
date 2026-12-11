@@ -118,6 +118,11 @@ def _translate_from_sqlite(sql):
     # is close enough for a sort dropdown.
     sql = re.sub(r"\s+COLLATE\s+NOCASE\b", "", sql, flags=re.I)
 
+    # BLOB -> BYTEA: PostgreSQL has no BLOB type. Without this the
+    # ALTER TABLE users ADD COLUMN avatar_data BLOB in init_db fails on
+    # the live database and the app cannot start at all.
+    sql = re.sub(r"\bBLOB\b", "BYTEA", sql, flags=re.I)
+
     # AUTOINCREMENT -> identity column.
     sql = re.sub(
         r"(\w+)\s+INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT",
