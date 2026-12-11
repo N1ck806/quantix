@@ -232,7 +232,9 @@ def profile():
     if not g.user:
         flash("Требуется вход в систему", "error")
         return redirect(url_for("auth.login"))
-    user = User.get_by_id(g.user["id"])
+    # load_user already fetched this row for the current request; reusing
+    # it saves a second full SELECT on the hottest page in the app.
+    user = getattr(g, "_current_user_obj", None) or User.get_by_id(g.user["id"])
     if not user:
         session.clear()
         flash("Пользователь не найден", "error")

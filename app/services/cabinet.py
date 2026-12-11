@@ -923,25 +923,27 @@ def build_cabinet(user_id, user=None):
             "ORDER BY id DESC LIMIT 80",
             (user_id,),
         )
-        due_reviews = _scalar(
-            conn,
-            "SELECT COUNT(*) FROM srs_cards WHERE user_id = ? AND next_review <= ?",
-            (user_id, date.today().isoformat()),
-        )
-        bookmarks_count = _scalar(
-            conn, "SELECT COUNT(*) FROM bookmarks WHERE user_id = ?", (user_id,)
-        )
-        materials_read = _scalar(
-            conn,
-            "SELECT COUNT(DISTINCT material_id) FROM learning_material_access WHERE user_id = ?",
-            (user_id,),
-        )
-        comments_count = _scalar(
-            conn, "SELECT COUNT(*) FROM learning_comments WHERE user_id = ?", (user_id,)
-        )
-        forum_count = _scalar(
-            conn, "SELECT COUNT(*) FROM forum_posts WHERE user_id = ?", (user_id,)
-        )
+        # One round-trip for all five counters instead of five SELECTs.
+        counts = conn.execute(
+            """SELECT
+                   (SELECT COUNT(*) FROM srs_cards
+                     WHERE user_id = ? AND next_review <= ?) AS due_reviews,
+                   (SELECT COUNT(*) FROM bookmarks
+                     WHERE user_id = ?) AS bookmarks_count,
+                   (SELECT COUNT(DISTINCT material_id)
+                      FROM learning_material_access
+                     WHERE user_id = ?) AS materials_read,
+                   (SELECT COUNT(*) FROM learning_comments
+                     WHERE user_id = ?) AS comments_count,
+                   (SELECT COUNT(*) FROM forum_posts
+                     WHERE user_id = ?) AS forum_count""",
+            (user_id, date.today().isoformat(), user_id, user_id, user_id, user_id),
+        ).fetchone()
+        due_reviews = counts["due_reviews"] if counts else 0
+        bookmarks_count = counts["bookmarks_count"] if counts else 0
+        materials_read = counts["materials_read"] if counts else 0
+        comments_count = counts["comments_count"] if counts else 0
+        forum_count = counts["forum_count"] if counts else 0
         daily_today = _query(
             conn,
             "SELECT * FROM daily_attempts WHERE user_id = ? AND day = ?",

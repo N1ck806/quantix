@@ -928,18 +928,42 @@ def all_progress(conn, user_id):
     rows = {r["topic_slug"]: r for r in conn.execute(
         "SELECT * FROM learn_topic_progress WHERE user_id = ?", (user_id,)
     ).fetchall()}
+    # One query for every topic's recent answers instead of one per topic.
+    # The old loop issued up to len(TOPICS) SELECTs on this page. The
+    # per-topic LIMIT 12 is kept on the server side with ROW_NUMBER() so
+    # large logs are not shipped to the app just to be cut down again.
+    recent = {}
+    for r in conn.execute(
+        "SELECT topic_slug, is_correct FROM ("
+        "SELECT topic_slug, is_correct, "
+        "ROW_NUMBER() OVER (PARTITION BY topic_slug ORDER BY id DESC) AS rn "
+        "FROM learn_task_log WHERE user_id = ?"
+        ") ranked WHERE rn <= 12", (user_id,)
+    ).fetchall():
+        recent.setdefault(r["topic_slug"], []).append(r)
     out = {}
     for topic in TOPICS:
         slug = topic["slug"]
         row = rows.get(slug)
         if not row:
-            out[slug] = get_topic_progress(conn, user_id, slug)
+            # get_topic_progress() would run two more SELECTs for this
+            # topic; the recent-answers query above already has the data.
+            last = recent.get(slug, [])
+            mastery = round(sum(1 for r in last if r["is_correct"]) / len(last) * 100) if last else 0
+            out[slug] = {
+                "level": 1,
+                "level_label": LEVELS[1],
+                "mastery": mastery,
+                "attempts": 0,
+                "solved": 0,
+                "streak": 0,
+                "correct_streak": 0,
+                "wrong_streak": 0,
+                "last_day": None,
+                "next_level_in": 3,
+            }
             continue
-        last = conn.execute(
-            "SELECT is_correct FROM learn_task_log WHERE user_id = ? AND topic_slug = ? "
-            "ORDER BY id DESC LIMIT 12",
-            (user_id, slug),
-        ).fetchall()
+        last = recent.get(slug, [])
         mastery = round(sum(1 for r in last if r["is_correct"]) / len(last) * 100) if last else 0
         level = row["level"] or 1
         out[slug] = {

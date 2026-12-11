@@ -335,6 +335,105 @@ class _Connection:
         return False
 
 
+def _pool_url():
+    url = get_database_url()
+    # The Supabase transaction pooler (port 6543) cannot keep prepared
+    # statements alive between clients, so ask it not to prepare.
+    if "statement_cache_size" not in url:
+        sep = "&" if "?" in url else "?"
+        url = f"{url}{sep}options=-c%20statement_cache_size%3D0"
+    return url
+
+
+# One process-level pool, re-used for every request. Without it each
+# connect() pays a full TLS + auth handshake to Supabase (measured at
+# ~1.2 s from this machine); with it the checkout is local.
+_pool = None
+
+
+def _get_pool():
+    global _pool
+    if _pool is None:
+        from psycopg_pool import ConnectionPool
+
+        # min_size=1: hold one warm connection open. max_size stays small
+        # because the service runs only 2 gunicorn workers and the
+        # Supabase transaction pooler caps concurrent clients.
+        _pool = ConnectionPool(
+            _pool_url(),
+            min_size=1,
+            max_size=4,
+            kwargs={"autocommit": True},
+            open=True,
+        )
+    return _pool
+
+
+class _PooledConnection:
+    """A checked-out pool connection wrapped as a _Connection.
+
+    close() returns the connection to the pool instead of closing the
+    socket, so the hundreds of ``conn.close()`` call sites keep working
+    unchanged. commit()/rollback() are safe no-ops in autocommit mode;
+    returning the connection also discards any leftover state.
+
+    When ``shared`` is true the connection is the per-request one stored
+    on ``flask.g``. Helpers that receive it mid-request call close() in
+    their finally blocks; for the shared case close() must NOT return it
+    to the pool, or the next helper gets a dead wrapper. The real return
+    happens once, at teardown_appcontext (see app/__init__.py).
+    """
+
+    def __init__(self, raw, pool, shared=False):
+        self._inner = _Connection(raw)
+        self._pool = pool
+        self._returned = False
+        self._shared = shared
+
+    def execute(self, sql, params=()):
+        return self._inner.execute(sql, params)
+
+    def executemany(self, sql, seq):
+        return self._inner.executemany(sql, seq)
+
+    def executescript(self, script):
+        return self._inner.executescript(script)
+
+    def commit(self):
+        return self._inner.commit()
+
+    def rollback(self):
+        return self._inner.rollback()
+
+    def close(self):
+        if self._shared:
+            return
+        if self._returned:
+            return
+        self._returned = True
+        try:
+            self._pool.putconn(self._inner._raw)
+        except Exception:
+            pass
+
+    def release(self):
+        """Return the connection to the pool (teardown path for shared)."""
+        if self._returned:
+            return
+        self._returned = True
+        try:
+            self._pool.putconn(self._inner._raw)
+        except Exception:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+        return False
+
+
 def connect(timeout=10, row_factory=True):
     """Open a connection to the active database.
 
@@ -343,20 +442,41 @@ def connect(timeout=10, row_factory=True):
     failed statement cannot roll back earlier writes, and no transaction
     is held open across requests. Handlers that call ``conn.commit()``
     keep working — in autocommit it is a no-op.
+    Connections come from a process-level pool (see ``_get_pool``), so
+    repeat requests do not pay a new TLS handshake each time.
     Otherwise it is the local SQLite file. ``row_factory`` is accepted
     for compatibility — PostgreSQL rows are always dict-like.
     """
     url = get_database_url()
     if url.lower().startswith(("postgres://", "postgresql://")):
-        import psycopg
+        # Inside a request, reuse the single connection that the request
+        # already opened (see app/__init__.py). Flask's ``g`` is
+        # app-context local, so a plain module global would leak
+        # connections across threads. The setup is explicit: the first
+        # connect() inside a request registers the checkout as shared so
+        # helper close() calls do not hand it back early; teardown
+        # releases it once via release().
+        pooled = None
+        shared = False
+        try:
+            from flask import g, has_app_context
 
-        # The Supabase transaction pooler (port 6543) cannot keep prepared
-        # statements alive between clients, so ask it not to prepare.
-        if "statement_cache_size" not in url:
-            sep = "&" if "?" in url else "?"
-            url = f"{url}{sep}options=-c%20statement_cache_size%3D0"
-        raw = psycopg.connect(url, connect_timeout=timeout, autocommit=True)
-        return _Connection(raw)
+            if has_app_context():
+                cached = g.get("_db_conn")
+                if cached is not None:
+                    return cached
+                shared = True
+        except Exception:
+            pass
+        pool = _get_pool()
+        raw = pool.getconn(timeout=timeout)
+        pooled = _PooledConnection(raw, pool, shared=shared)
+        if shared:
+            try:
+                g._db_conn = pooled
+            except Exception:
+                pass
+        return pooled
 
     path = get_db_path()
     parent = os.path.dirname(path)

@@ -903,11 +903,17 @@ def create_app(config=None):
 
     @app.before_request
     def load_user():
+        if request.path.startswith("/static/"):
+            g.user = None
+            return
         user_id = session.get("user_id")
         if user_id:
             from app.models.user import User
             user = User.get_by_id(int(user_id))
             g.user = user.to_dict() if user else None
+            # Keep the loaded object so routes reuse it instead of a
+            # second identical SELECT (auth.profile did exactly that).
+            g._current_user_obj = user
         else:
             g.user = None
 
@@ -916,6 +922,8 @@ def create_app(config=None):
         if request.method != "GET":
             return
         if request.path.startswith(("/static", "/api", "/health")):
+            return
+        if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return
         uid = session.get("user_id")
         if not uid:
@@ -976,5 +984,29 @@ def create_app(config=None):
         if _wants_json():
             return jsonify({"ok": False, "error": "server_error"}), 500
         return render_template("errors/500.html"), 500
+
+    # One database connection per request for PostgreSQL. Every helper that
+    # calls connect() reuses g._db_conn, so a page pays one pool checkout
+    # instead of one per service function. The connection goes back to the
+    # pool at teardown (and on error), never closed mid-request. SQLite
+    # keeps its per-call connections; tests and the bot rely on that.
+    @app.teardown_appcontext
+    def _close_request_db(exc=None):
+        conn = g.pop("_db_conn", None)
+        if conn is not None:
+            try:
+                release = getattr(conn, "release", None)
+                if release is not None:
+                    release()
+                else:
+                    conn.close()
+            except Exception:
+                pass
+
+    def get_request_db():
+        """Return the shared per-request PostgreSQL connection."""
+        return db_connect()
+
+    app.extensions["get_request_db"] = get_request_db
 
     return app

@@ -20,3 +20,4 @@ Pillow>=10.0
 gunicorn>=22,<24; sys_platform != "win32"
 # PostgreSQL driver for Supabase (DATABASE_URL); SQLite stays the local fallback.
 psycopg[binary]>=3.2,<4
+psycopg-pool>=3.2,<4
