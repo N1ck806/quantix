@@ -23,6 +23,57 @@ from app.routes.telegram import bp as telegram_bp
 from app.services.security import get_csrf_token, validate_csrf, wants_json
 
 
+# Tables the app needs before the first request. After the first run these
+# all exist, so init_db() can skip ~150 DDL round-trips to Supabase.
+_REQUIRED_TABLES = {
+    "users", "telegram_bot_users", "telegram_link_requests",
+    "telegram_login_tokens", "telegram_miniapp_sessions",
+    "learning_groups", "learning_group_members", "learning_tests",
+    "learning_questions", "learning_materials", "learning_material_access",
+    "learning_attempts", "learning_attempt_answers", "bookmarks",
+    "daily_challenges", "daily_attempts", "achievements",
+    "user_achievements", "learn_topic_progress", "learn_task_log",
+    "learn_pending", "learn_daily", "srs_cards", "learning_comments",
+    "audit_log", "user_preferences", "view_history", "forum_topics",
+    "forum_posts", "user_reputation", "lms_courses", "lms_modules",
+    "lms_lessons", "lms_enrollments", "lms_assignments", "lms_submissions",
+    "lms_schedule", "lms_certificates", "forum_votes", "totp_backup_codes",
+}
+
+_USERS_COLUMNS = {
+    "id", "first_name", "last_name", "patronymic", "phone", "password_hash",
+    "role", "created_at", "email", "email_verified_at", "pending_email",
+    "email_code_hash", "email_code_expires_at", "telegram_chat_id",
+    "telegram_username", "telegram_linked_at", "telegram_link_code_hash",
+    "telegram_link_expires_at", "bio", "city", "birth_date",
+    "last_login_at", "login_count", "password_set",
+    "telegram_phone_verified_at", "avatar", "certified_at", "certified_by",
+    "totp_secret", "totp_enabled",
+}
+
+
+def _schema_ready(conn, on_postgres):
+    """True when every table exists (one query in Postgres, one in SQLite)."""
+    if on_postgres:
+        rows = conn.execute(
+            "SELECT table_name FROM information_schema.tables "
+            "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'"
+        ).fetchall()
+        have = {row[0] for row in rows}
+        if not _REQUIRED_TABLES.issubset(have):
+            return False
+    else:
+        rows = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+        have = {row[0] for row in rows}
+        if not _REQUIRED_TABLES.issubset(have):
+            return False
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+    return _USERS_COLUMNS.issubset(cols)
+
+
 def init_db():
     from app.db import is_postgres
 
@@ -31,6 +82,11 @@ def init_db():
     if not on_postgres:
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
     conn = db_connect(row_factory=False)
+    try:
+        if _schema_ready(conn, on_postgres):
+            return
+    except Exception:
+        pass
     if not on_postgres:
         conn.execute("PRAGMA busy_timeout = 10000")
         conn.execute("PRAGMA journal_mode = WAL")
@@ -345,10 +401,15 @@ def init_db():
         ("path_level_3", "Продвинутый уровень", "Достичь третьего уровня сложности в теме"),
         ("path_topic_80", "Тема освоена", "Довести освоение темы до 80%"),
     ]
-    for code, title, desc in achievements:
-        conn.execute("INSERT OR IGNORE INTO achievements (code,title,description) VALUES (?,?,?)", (code, title, desc))
-    conn.execute("INSERT OR IGNORE INTO achievements (code,title,description) VALUES (?,?,?)",
-                ("certified", "Сертифицирован", "Получить сертификат"))
+    _seed = list(achievements) + [
+        ("certified", "Сертифицирован", "Получить сертификат"),
+    ]
+    _ph = ",".join("(?,?,?)" for _ in _seed)
+    _params = [value for row in _seed for value in row]
+    conn.execute(
+        f"INSERT OR IGNORE INTO achievements (code,title,description) VALUES {_ph}",
+        _params,
+    )
 
     # ---- Migrations for learning_tests (generated tests) -------------------
     try:

@@ -295,6 +295,7 @@ class _Connection:
             except Exception:
                 pass
             _reraise_as_integrity(exc)
+        if want_returning:
             row = cur._cur.fetchone()
             if row is not None:
                 cur.lastrowid = row[0]
