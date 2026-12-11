@@ -745,7 +745,7 @@ def tests():
     finally:
         conn.close()
     return render_template(
-        "learning/tests.html", tests=tests, gen_topics=gtests.TOPICS, levels=gtests.LEVELS
+        "learning/tests.html", tests=tests, gen_topics=gtests.TOPICS, gen_groups=gtests.grouped_topics(), levels=gtests.LEVELS
     )
 
 

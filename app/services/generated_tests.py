@@ -185,15 +185,19 @@ def _t_deriv_product(diff, rng):
 
 
 def _t_deriv_exp(diff, rng):
-    a = rng.randint(1, 8)
+    a = rng.randint(1, 9)
+    b = rng.randint(-3, 3)
     x = rng.randint(0, 3)
-    ans = a * math.exp(a * x)
-    text = f"f(x) = e^({a}x). Производная в точке x = {x} равна {a}·e^({a * x}) — выберите значение при x = {x}:"
-    if diff == "easy" and x == 0:
-        return (text, *_text_options(_F(ans), [_F(a + 1), _F(a * 2), "1"], rng))
-    correct = f"{a}·e^{a * x}" if a * x else str(a)
-    wrongs = [f"{a}·x·e^{a * x}", f"e^{a * x}", f"{a}·e^{a * x + 1}"]
-    return (f"f(x) = e^({a}x). Какая формула у f'(x)?", *_text_options(correct, wrongs, rng))
+    sign = f"+{b}" if b > 0 else f"{b}" if b < 0 else ""
+    exp_at = a * x + b
+    correct = f"{a}·e^({a}x{sign})"
+    wrongs = [
+        f"e^({a}x{sign})",
+        f"{a}·x·e^({a}x{sign})",
+        f"{a}·e^({a}x{sign}+1)",
+    ]
+    text = f"f(x) = e^({a}x{sign}). Какая формула у f'(x)?"
+    return (text, *_text_options(correct, wrongs, rng))
 
 
 def _t_integral(diff, rng):
@@ -376,39 +380,59 @@ def _t_continuity(diff, rng):
 
 
 TOPICS = [
-    {"slug": "determinants", "title": "Определители и свойства матриц", "icon": "∑",
+    {"slug": "determinants", "title": "Определители и свойства матриц", "icon": "∑", "group": "Линейная алгебра",
      "desc": "det 2×2 и 3×3, след, обратная матрица, ранг, собственные значения.",
      "tasks": {"easy": _t_det2, "medium": _t_det3, "hard": _t_rank3}},
-    {"slug": "linear-systems", "title": "Системы линейных уравнений", "icon": "≡",
+    {"slug": "linear-systems", "title": "Системы линейных уравнений", "icon": "≡", "group": "Линейная алгебра",
      "desc": "Решения 2×2 по Крамеру, единственность, ранг системы.",
      "tasks": {"easy": _t_solve2, "medium": _t_solve2, "hard": _t_rank2}},
-    {"slug": "vectors", "title": "Векторы и геометрия", "icon": "→",
+    {"slug": "vectors", "title": "Векторы и геометрия", "icon": "→", "group": "Аналитическая геометрия",
      "desc": "Скалярное и векторное произведение, расстояния, углы.",
      "tasks": {"easy": _t_dist, "medium": _t_dot, "hard": _t_cross_z}},
-    {"slug": "limits", "title": "Пределы и непрерывность", "icon": "lim",
+    {"slug": "limits", "title": "Пределы и непрерывность", "icon": "lim", "group": "Математический анализ",
      "desc": "Пределы в точке и на бесконечности, непрерывность.",
      "tasks": {"easy": _t_limit, "medium": _t_limit_inf, "hard": _t_continuity}},
-    {"slug": "derivatives", "title": "Производные", "icon": "ƒ′",
+    {"slug": "derivatives", "title": "Производные", "icon": "ƒ′", "group": "Математический анализ",
      "desc": "Степенные функции, полиномы, произведение, eˣ и другие правила.",
      "tasks": {"easy": _t_deriv, "medium": _t_deriv_poly, "hard": _t_deriv_exp}},
-    {"slug": "integrals", "title": "Интегралы", "icon": "∫",
+    {"slug": "integrals", "title": "Интегралы", "icon": "∫", "group": "Математический анализ",
      "desc": "Определённые интегралы степенных функций и полиномов.",
      "tasks": {"easy": _t_integral, "medium": _t_integral_pow, "hard": _t_integral_bounds}},
-    {"slug": "functions-analysis", "title": "Исследование функций и ряды", "icon": "ƒ",
+    {"slug": "functions-analysis", "title": "Исследование функций и ряды", "icon": "ƒ", "group": "Математический анализ",
      "desc": "Экстремумы, касательные, сходимость рядов.",
      "tasks": {"easy": _t_extremum, "medium": _t_tangent, "hard": _t_series}},
-    {"slug": "probability", "title": "Комбинаторика и вероятность", "icon": "P",
+    {"slug": "probability", "title": "Комбинаторика и вероятность", "icon": "P", "group": "Вероятность и случайность",
      "desc": "Биномиальные коэффициенты, перестановки, монета, матожидание.",
      "tasks": {"easy": _t_binom, "medium": _t_prob, "hard": _t_expect}},
-    {"slug": "numerical", "title": "Численные методы", "icon": "≈",
+    {"slug": "numerical", "title": "Численные методы", "icon": "≈", "group": "Анализ данных",
      "desc": "Шаг Эйлера, трапеции, метод Ньютона.",
      "tasks": {"easy": _t_euler, "medium": _t_trapezoid, "hard": _t_newton}},
-    {"slug": "complex", "title": "Комплексные числа", "icon": "i",
+    {"slug": "complex", "title": "Комплексные числа", "icon": "i", "group": "Линейная алгебра",
      "desc": "Действительная часть, модуль, простые действия с i.",
      "tasks": {"easy": _t_complex_easy, "medium": _t_modulus, "hard": _t_complex}},
 ]
 
 TOPIC_BY_SLUG = {t["slug"]: t for t in TOPICS}
+
+# Разделы для страницы тестов: порядок и подписи секций.
+GROUPS = [
+    {"title": "Линейная алгебра", "desc": "Матрицы, определители, системы уравнений и комплексные числа."},
+    {"title": "Аналитическая геометрия", "desc": "Векторы, углы и расстояния в пространстве."},
+    {"title": "Математический анализ", "desc": "Пределы, производные, интегралы и исследование функций."},
+    {"title": "Вероятность и случайность", "desc": "Комбинаторика, монета и математическое ожидание."},
+    {"title": "Анализ данных", "desc": "Численные методы: шаг Эйлера, трапеции, метод Ньютона."},
+]
+
+
+def grouped_topics():
+    """TOPICS, разбитые по разделам GROUPS (порядок разделов сохраняется)."""
+    out = []
+    for g in GROUPS:
+        topics = [t for t in TOPICS if t.get("group") == g["title"]]
+        if topics:
+            out.append({**g, "topics": topics})
+    return out
+
 
 
 def generate(slug, level, count=8, seed=None):

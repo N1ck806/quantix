@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% from "learning/_rail.html" import rail %}
-{% block title %}Тесты — Обучение
-{% endblock %}
+{% block title %}Тесты — Обучение{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 {% endblock %}
@@ -16,44 +15,69 @@
         <div class="container hero-grid" style="grid-template-columns:1fr;">
           <div class="hero-text">
             <span class="hero-eyebrow">Quantix · Обучение</span>
-            <h1>Доступные тесты</h1>
-            <p>Проверяйте знания по темам и отслеживайте прогресс.</p>
+            <h1>Тесты по разделам</h1>
+            <p>Выберите раздел и тему. Вопросы генерируются новые при каждом заходе, ответы — готовые варианты, писать руками ничего не нужно.</p>
           </div>
         </div>
       </section>
-      <div class="container" style="padding-top:24px;">
-        <h2 style="margin:8px 0 4px;">Автоматически генерируемые тесты</h2>
-        <p style="color:var(--text-3);margin:0 0 16px;">Выберите тему и уровень. Вопросы генерируются новые при каждом заходе, ответы — готовые варианты, писать руками ничего не нужно.</p>
-        {% if gen_topics %}
-        <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr);">
-          {% for topic in gen_topics %}
-          <div class="feature-card">
-            <h3><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}" style="color:var(--text-1);">{{ topic.icon }} {{ topic.title }}</a></h3>
-            <p>{{ topic.desc }}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-              {% for lev in levels %}
-              <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</a>
-              {% endfor %}
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
-        <h2 style="margin:28px 0 4px;">Тесты преподавателей и групп</h2>
 
-        {% if tests %}
-        <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr);">
-          {% for t in tests %}
-          <div class="feature-card">
-            <h3><a href="{{ url_for('learning.take_test', test_id=t.id) }}" style="color:var(--text-1);">{{ t.title }}</a></h3>
-            <p>Проходной балл: {{ t.pass_score }}%{% if t.time_limit %} · Лимит: {{ t.time_limit }} мин{% endif %}</p>
-            <div style="margin-top:10px;"><a class="btn btn-primary btn-sm" href="{{ url_for('learning.take_test', test_id=t.id) }}">Начать</a></div>
+      <div class="container lt-page">
+      {% for group in gen_groups %}
+        <section class="lt-sec" aria-labelledby="lt-sec-{{ loop.index }}">
+          <header class="lt-sec__head">
+            <span class="lt-sec__num">{{ '%02d' | format(loop.index) }}</span>
+            <div class="lt-sec__titles">
+              <h2 id="lt-sec-{{ loop.index }}">{{ group.title }}</h2>
+              <p>{{ group.desc }}</p>
+            </div>
+            <span class="lt-sec__count">{{ group.topics | length }} {{ 'тема' if group.topics | length == 1 else 'темы' if group.topics | length in [2,3,4] else 'тем' }}</span>
+          </header>
+          <div class="lt-grid">
+            {% for topic in group.topics %}
+            <article class="lt-card">
+              <div class="lt-card__head">
+                <span class="lt-card__icon" aria-hidden="true">{{ topic.icon }}</span>
+                <h3><a href="{{ url_for('learning.generated_topic', slug=topic.slug) }}">{{ topic.title }}</a></h3>
+              </div>
+              <p class="lt-card__desc">{{ topic.desc }}</p>
+              <div class="lt-card__levels">
+                {% for lev in levels %}
+                <a class="lt-lvl lt-lvl--{{ lev }}" href="{{ url_for('learning.generated_take', slug=topic.slug, level=lev) }}">{{ 'Лёгкий' if lev=='easy' else 'Средний' if lev=='medium' else 'Сложный' }}</a>
+                {% endfor %}
+              </div>
+              <p class="lt-card__meta">8 вопросов · ~3 мин · вопросы меняются</p>
+            </article>
+            {% endfor %}
           </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <p style="color:var(--text-3);">Нет доступных тестов.</p>
-        {% endif %}
+        </section>
+      {% endfor %}
+
+      {% if tests %}
+        <section class="lt-sec lt-sec--teachers" aria-labelledby="lt-teachers-title">
+          <header class="lt-sec__head">
+            <span class="lt-sec__num lt-sec__num--ghost" aria-hidden="true">§</span>
+            <div class="lt-sec__titles">
+              <h2 id="lt-teachers-title">Тесты преподавателей и групп</h2>
+              <p>Авторские тесты с проходным баллом и лимитом времени.</p>
+            </div>
+            <span class="lt-sec__count">{{ tests | length }} {{ 'тест' if tests | length == 1 else 'теста' if tests | length in [2,3,4] else 'тестов' }}</span>
+          </header>
+          <div class="lt-grid">
+            {% for t in tests %}
+            <article class="lt-card lt-card--teacher">
+              <div class="lt-card__head">
+                <span class="lt-card__icon lt-card__icon--teacher" aria-hidden="true">§</span>
+                <h3><a href="{{ url_for('learning.take_test', test_id=t.id) }}">{{ t.title }}</a></h3>
+              </div>
+              <p class="lt-card__desc">Проходной балл: {{ t.pass_score }}%{% if t.time_limit %} · Лимит: {{ t.time_limit }} мин{% endif %}</p>
+              <div class="lt-card__levels">
+                <a class="lt-lvl lt-lvl--start" href="{{ url_for('learning.take_test', test_id=t.id) }}">Начать</a>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
       </div>
     </section>
   </div>

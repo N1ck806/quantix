@@ -1281,3 +1281,56 @@ html[data-theme="light"] .site-header {
   .lang-switch__menu li:hover .lang-switch__flag svg,
   .lang-switch.lang-changing .lang-switch__flag.is-on svg { animation: none !important; transition: none !important; transform: none !important; }
 }
+
+/* ==========================================================================
+   Fixed side nav: sticks from just below the floating header to the bottom
+   of the viewport, scrolls on its own under the mouse wheel.
+   ========================================================================== */
+aside.sidebar,
+.library-sidebar,
+.lab-sidebar,
+.st-nav {
+  position: sticky;
+  top: 76px;
+  height: calc(100dvh - 76px);
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.admin-sidebar {
+  position: sticky;
+  top: 76px;
+  height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.settings-lab .sidebar {
+  position: sticky;
+  top: 76px;
+  height: calc(100dvh - 76px);
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+.library-aside {
+  top: 76px;
+  height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  aside.sidebar, .library-sidebar, .lab-sidebar, .st-nav,
+  .settings-lab .sidebar, .library-aside {
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+@media (max-width: 1100px) {
+  .admin-sidebar { position: static; height: auto; overflow-y: visible; }
+}
