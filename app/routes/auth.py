@@ -241,13 +241,15 @@ def profile():
         return redirect(url_for("auth.login"))
     data = user.to_dict()
     from app.services.cabinet import build_cabinet
-    from app.services.reputation import get as get_rep
-    data["reputation"] = get_rep(user.id)
+    cabinet = build_cabinet(user.id, data)
+    # Reputation rides along in the cabinet counters query, so the
+    # profile page does not spend a separate round-trip on it.
+    data["reputation"] = cabinet.get("reputation", 0)
     return render_template(
         "auth/profile.html",
         user=data,
         profile=build_profile_view(data),
-        cabinet=build_cabinet(user.id, data),
+        cabinet=cabinet,
         is_own=True,
     )
 

@@ -1157,7 +1157,7 @@ def _daily_payload(conn, user_id, day, progress):
     return {"day": day, "overall": overall, "tasks": picks}
 
 
-def get_daily(conn, user_id, day=None):
+def get_daily(conn, user_id, day=None, progress=None):
     day = day or date.today().isoformat()
     row = conn.execute(
         "SELECT * FROM learn_daily WHERE user_id = ? AND day = ?", (user_id, day)
@@ -1167,7 +1167,7 @@ def get_daily(conn, user_id, day=None):
             return json.loads(row["payload_json"])
         except (TypeError, ValueError):
             pass
-    progress = all_progress(conn, user_id)
+    progress = progress if progress is not None else all_progress(conn, user_id)
     payload = _daily_payload(conn, user_id, day, progress)
     conn.execute(
         "INSERT OR REPLACE INTO learn_daily (user_id, day, payload_json, created_at) VALUES (?,?,?,?)",
@@ -1185,8 +1185,8 @@ def save_daily(conn, user_id, day, payload):
     conn.commit()
 
 
-def daily_summary(conn, user_id):
-    payload = get_daily(conn, user_id)
+def daily_summary(conn, user_id, progress=None):
+    payload = get_daily(conn, user_id, progress=progress)
     tasks = payload.get("tasks", [])
     return {
         "day": payload["day"],
@@ -1293,7 +1293,7 @@ def report_data(conn, user_id):
         (user_id,),
     ).fetchone()[0]
     cert = conn.execute("SELECT certified_at FROM users WHERE id = ?", (user_id,)).fetchone()
-    daily = daily_summary(conn, user_id)
+    daily = daily_summary(conn, user_id, progress)
     return {
         "overall": overall,
         "topics": topics,

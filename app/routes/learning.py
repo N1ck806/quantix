@@ -431,6 +431,14 @@ def _award_path(conn, user_id, progress):
         pass
 
 
+def _certified_row():
+    """certified_at is already on the user load_user fetched for this
+    request (g.user); a per-route SELECT of the same column is a wasted
+    round-trip to Supabase on every learning page."""
+    user = g.get("user") or {}
+    return {"certified_at": user.get("certified_at")}
+
+
 @bp.route("/path")
 def path():
     redir = _require_login()
@@ -440,11 +448,11 @@ def path():
     conn = _db()
     try:
         progress = lp.all_progress(conn, user_id)
-        daily = lp.daily_summary(conn, user_id)
+        daily = lp.daily_summary(conn, user_id, progress)
         streak = lp.overall_streak(conn, user_id)
         due_cards = lp.due_review_count(conn, user_id)
         recent = lp.recent_tasks(conn, user_id)
-        certified = conn.execute("SELECT certified_at FROM users WHERE id = ?", (user_id,)).fetchone()
+        certified = _certified_row()
     finally:
         conn.close()
     overall = round(sum(p["mastery"] for p in progress.values()) / len(progress)) if progress else 0
@@ -569,8 +577,8 @@ def daily():
     user_id = _user_id()
     conn = _db()
     try:
-        plan = lp.get_daily(conn, user_id)
         progress = lp.all_progress(conn, user_id)
+        plan = lp.get_daily(conn, user_id, progress=progress)
     finally:
         conn.close()
     done = sum(1 for t in plan["tasks"] if t.get("done"))
@@ -648,9 +656,9 @@ def index():
                WHERE a.user_id = ? ORDER BY a.started_at DESC LIMIT 10""",
             (user_id,),
         ).fetchall()
-        certified = conn.execute("SELECT certified_at FROM users WHERE id = ?", (user_id,)).fetchone()
-        daily = lp.daily_summary(conn, user_id)
+        certified = _certified_row()
         path_progress = lp.all_progress(conn, user_id)
+        daily = lp.daily_summary(conn, user_id, path_progress)
     finally:
         conn.close()
     overall = round(sum(p["mastery"] for p in path_progress.values()) / len(path_progress)) if path_progress else 0
@@ -850,7 +858,7 @@ def progress():
                GROUP BY t.id ORDER BY t.title""",
             (user_id, user_id),
         ).fetchall()
-        certified = conn.execute("SELECT certified_at FROM users WHERE id = ?", (user_id,)).fetchone()
+        certified = _certified_row()
         path_progress = lp.all_progress(conn, user_id)
         solved_tasks = conn.execute(
             "SELECT COUNT(*) FROM learn_task_log WHERE user_id = ? AND is_correct = 1", (user_id,)
@@ -1125,7 +1133,7 @@ def certificate():
     user_id = _user_id()
     conn = _db()
     try:
-        row = conn.execute("SELECT certified_at FROM users WHERE id = ?", (user_id,)).fetchone()
+        row = _certified_row()
         progress = lp.all_progress(conn, user_id)
         tests_passed = conn.execute(
             "SELECT COUNT(DISTINCT test_id) FROM learning_attempts WHERE user_id = ? AND passed = 1",

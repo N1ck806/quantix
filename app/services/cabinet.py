@@ -874,18 +874,14 @@ def build_cabinet(user_id, user=None):
             JOIN learning_tests t ON t.id = a.test_id
             WHERE a.user_id = ?
             ORDER BY a.id DESC
+            LIMIT 100
             """,
             (user_id,),
         )
         task_rows = _query(
             conn,
-            "SELECT * FROM learn_task_log WHERE user_id = ? ORDER BY id DESC LIMIT 60",
-            (user_id,),
-        )
-        task_totals = _query(
-            conn,
-            "SELECT COUNT(*) AS total, COALESCE(SUM(is_correct), 0) AS solved "
-            "FROM learn_task_log WHERE user_id = ?",
+            "SELECT day, created_at, topic_slug, prompt, is_correct "
+            "FROM learn_task_log WHERE user_id = ? ORDER BY id DESC LIMIT 60",
             (user_id,),
         )
         daily_rows = _query(
@@ -920,7 +916,7 @@ def build_cabinet(user_id, user=None):
         view_rows = _query(
             conn,
             "SELECT url, title, viewed_at FROM view_history WHERE user_id = ? "
-            "ORDER BY id DESC LIMIT 80",
+            "ORDER BY id DESC LIMIT 40",
             (user_id,),
         )
         # One round-trip for all five counters instead of five SELECTs.
@@ -936,18 +932,49 @@ def build_cabinet(user_id, user=None):
                    (SELECT COUNT(*) FROM learning_comments
                      WHERE user_id = ?) AS comments_count,
                    (SELECT COUNT(*) FROM forum_posts
-                     WHERE user_id = ?) AS forum_count""",
-            (user_id, date.today().isoformat(), user_id, user_id, user_id, user_id),
+                     WHERE user_id = ?) AS forum_count,
+                   (SELECT COUNT(*) FROM learn_task_log
+                     WHERE user_id = ?) AS tasks_total,
+                   (SELECT COALESCE(SUM(is_correct), 0) FROM learn_task_log
+                     WHERE user_id = ?) AS tasks_solved,
+                   (SELECT COUNT(*) FROM learning_attempts
+                     WHERE user_id = ?) AS attempts_total,
+                   (SELECT COUNT(DISTINCT test_id) FROM learning_attempts
+                     WHERE user_id = ? AND passed = 1) AS tests_passed_count,
+                   (SELECT COUNT(*) FROM learning_attempts a
+                     WHERE a.user_id = ? AND a.max_score > 0
+                       AND a.score >= a.max_score) AS perfect_count_all,
+                   (SELECT COALESCE(MAX(a.score * 100.0 / a.max_score), 0)
+                      FROM learning_attempts a
+                     WHERE a.user_id = ? AND a.max_score > 0) AS best_percent_all,
+                   (SELECT COALESCE(AVG(a.score * 100.0 / a.max_score), 0)
+                      FROM learning_attempts a
+                     WHERE a.user_id = ? AND a.max_score > 0) AS avg_percent_all,
+                   (SELECT COALESCE(r.points, 0) FROM user_reputation r
+                     WHERE r.user_id = ?) AS reputation_points""",
+            (user_id, date.today().isoformat(), user_id, user_id, user_id,
+             user_id, user_id, user_id, user_id, user_id, user_id, user_id,
+             user_id, user_id),
         ).fetchone()
         due_reviews = counts["due_reviews"] if counts else 0
         bookmarks_count = counts["bookmarks_count"] if counts else 0
         materials_read = counts["materials_read"] if counts else 0
         comments_count = counts["comments_count"] if counts else 0
         forum_count = counts["forum_count"] if counts else 0
-        daily_today = _query(
-            conn,
-            "SELECT * FROM daily_attempts WHERE user_id = ? AND day = ?",
-            (user_id, date.today().isoformat()),
+        tasks_total_count = counts["tasks_total"] if counts else 0
+        tasks_solved_count = counts["tasks_solved"] if counts else 0
+        attempts_total_count = counts["attempts_total"] if counts else 0
+        tests_passed_count = counts["tests_passed_count"] if counts else 0
+        perfect_count_all = counts["perfect_count_all"] if counts else 0
+        best_percent_all = counts["best_percent_all"] if counts else 0
+        avg_percent_all = counts["avg_percent_all"] if counts else 0
+        reputation_points = counts["reputation_points"] if counts else 0
+        # daily_rows is already LIMIT 40 newest-first, so today's row (if
+        # any) is in there; a dedicated SELECT only repeated the same data.
+        today_iso = date.today().isoformat()
+        daily_today = next(
+            (row for row in daily_rows if (row["day"] or "")[:10] == today_iso),
+            None,
         )
     finally:
         conn.close()
@@ -977,11 +1004,11 @@ def build_cabinet(user_id, user=None):
     chart = _build_chart(attempts)
     donut = _build_donut(attempts)
 
-    total_tasks = int(task_totals[0]["total"]) if task_totals else 0
-    solved_tasks = int(task_totals[0]["solved"]) if task_totals else 0
+    total_tasks = int(tasks_total_count or 0)
+    solved_tasks = int(tasks_solved_count or 0)
     accuracy = round(solved_tasks / total_tasks * 100) if total_tasks else 0
     pcts = [attempt["pct"] for attempt in attempts]
-    average_score = round(sum(pcts) / len(pcts)) if pcts else 0
+    average_score = round(float(avg_percent_all or 0)) if attempts_total_count else 0
     recent = pcts[:3]
     previous = pcts[3:6]
     trend_delta = 0
@@ -989,10 +1016,10 @@ def build_cabinet(user_id, user=None):
         trend_delta = round(sum(recent) / len(recent) - sum(previous) / len(previous))
     elif len(pcts) >= 2:
         trend_delta = pcts[0] - pcts[1]
-    tests_passed = len({attempt["test_id"] for attempt in attempts if attempt["passed"]})
-    tests_total = len(attempts)
-    perfect_count = sum(1 for pct in pcts if pct >= 100)
-    best_percent = max(pcts) if pcts else 0
+    tests_passed = int(tests_passed_count or 0)
+    tests_total = int(attempts_total_count or 0)
+    perfect_count = int(perfect_count_all or 0)
+    best_percent = int(round(float(best_percent_all or 0))) if attempts_total_count else 0
 
     topics_started = sum(1 for topic in topics if topic["attempts"] > 0)
     topics_mastered = sum(1 for topic in topics if topic["mastery"] >= 80)
@@ -1052,7 +1079,7 @@ def build_cabinet(user_id, user=None):
         "comments": int(comments_count or 0),
         "forum_posts": int(forum_count or 0),
         "daily_done": bool(daily_today),
-        "daily_correct": bool(daily_today and daily_today[0]["is_correct"]),
+        "daily_correct": bool(daily_today and daily_today["is_correct"]),
     }
 
     continue_topics = sorted(
@@ -1109,6 +1136,7 @@ def build_cabinet(user_id, user=None):
         history_counts[event["kind"]] = history_counts.get(event["kind"], 0) + 1
 
     return {
+        "reputation": int(reputation_points or 0),
         "summary": summary,
         "attempts": attempts[:12],
         "attempts_total": tests_total,

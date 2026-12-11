@@ -799,17 +799,23 @@ def create_app(config=None):
         # the saved copy. preferences.js applies it before the first paint.
         qx_prefs = None
         if g.get("user"):
-            from app.services.preferences import load as load_preferences
+            # One preferences SELECT per request, even if a template (or an
+            # error handler rendering a second template) asks twice.
+            if not g.get("_qx_prefs_loaded"):
+                g._qx_prefs_loaded = True
+                from app.services.preferences import load as load_preferences
 
-            try:
-                stored, revision = load_preferences(g.user["id"])
-                qx_prefs = {
-                    "preferences": stored,
-                    "rev": revision,
-                    "userId": g.user["id"],
-                }
-            except Exception:
-                app.logger.debug("preferences preload failed", exc_info=True)
+                try:
+                    stored, revision = load_preferences(g.user["id"])
+                    g._qx_prefs_cached = {
+                        "preferences": stored,
+                        "rev": revision,
+                        "userId": g.user["id"],
+                    }
+                except Exception:
+                    g._qx_prefs_cached = None
+                    app.logger.debug("preferences preload failed", exc_info=True)
+            qx_prefs = g.get("_qx_prefs_cached")
         return {
             "now": datetime.datetime.now(),
             "csrf_token": get_csrf_token(),
@@ -931,16 +937,15 @@ def create_app(config=None):
         conn = None
         try:
             conn = db_connect(timeout=5)
-            last = conn.execute(
-                "SELECT url FROM view_history WHERE user_id = ? ORDER BY id DESC LIMIT 1",
-                (uid,),
-            ).fetchone()
-            if last and last[0] == request.path:
-                return
+            # One statement instead of SELECT-then-INSERT: insert only when
+            # the most recent recorded view is not this same path (no
+            # consecutive duplicates in the history feed).
             conn.execute(
                 "INSERT INTO view_history (user_id, url, title, viewed_at) "
-                "VALUES (?,?,?,CURRENT_TIMESTAMP)",
-                (uid, request.path, request.path),
+                "SELECT ?, ?, ?, CURRENT_TIMESTAMP "
+                "WHERE COALESCE((SELECT url FROM view_history "
+                "WHERE user_id = ? ORDER BY id DESC LIMIT 1), '') <> ?",
+                (uid, request.path, request.path, uid, request.path),
             )
             conn.commit()
         except Exception:
