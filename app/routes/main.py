@@ -81,12 +81,19 @@ def search():
             })
 
     like = "%" + q + "%"
+    uid = session.get("user_id")
     conn = db_connect()
     try:
+        # Same visibility rule as the learning pages: public, own, group member
+        # or granted access. Anonymous search must never leak private rows;
+        # uid=None simply matches nothing in the OR branches below.
         for row in conn.execute(
-            "SELECT id,title,content FROM learning_materials "
-            "WHERE title LIKE ? OR content LIKE ? LIMIT ?",
-            (like, like, SEARCH_LIMIT_PER_KIND),
+            """SELECT id,title,content FROM learning_materials
+               WHERE (is_public = 1 OR created_by = ?
+                      OR group_id IN (SELECT group_id FROM learning_group_members WHERE user_id = ?)
+                      OR id IN (SELECT material_id FROM learning_material_access WHERE user_id = ?))
+                 AND (title LIKE ? OR content LIKE ?) LIMIT ?""",
+            (uid, uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
         ):
             results.append({
                 "kind": "material",
@@ -95,9 +102,11 @@ def search():
                 "snippet": (row["content"] or "")[:120],
             })
         for row in conn.execute(
-            "SELECT id,title,description FROM learning_tests "
-            "WHERE title LIKE ? OR description LIKE ? LIMIT ?",
-            (like, like, SEARCH_LIMIT_PER_KIND),
+            """SELECT id,title,description FROM learning_tests
+               WHERE (is_public = 1 OR created_by = ?
+                      OR group_id IN (SELECT group_id FROM learning_group_members WHERE user_id = ?))
+                 AND (title LIKE ? OR description LIKE ?) LIMIT ?""",
+            (uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
         ):
             results.append({
                 "kind": "test",
@@ -105,6 +114,47 @@ def search():
                 "url": "/learning/test/" + str(row["id"]),
                 "snippet": (row["description"] or "")[:120],
             })
+        # Formulas and tools from the static library (no DB rows involved).
+        from app.library import FORMULA_GROUPS
+
+        def _ru(value):
+            if isinstance(value, dict):
+                return str(value.get("ru") or "")
+            return str(value or "")
+
+        for group in FORMULA_GROUPS:
+            for item in group.get("items", []):
+                name = _ru(item.get("name"))
+                expr = _ru(item.get("expr"))
+                if needle in (name + " " + expr).lower():
+                    results.append({"kind": "formula", "title": name,
+                                    "url": "/library/formulas", "snippet": expr[:120]})
+        for sec in SECTIONS:
+            for tool in sec.get("tools", []):
+                label = _ru(tool.get("label"))
+                desc = _ru(tool.get("desc"))
+                if needle in (label + " " + desc).lower():
+                    results.append({"kind": "tool", "title": label,
+                                    "url": "/laboratory/#" + str(tool.get("id", "")),
+                                    "snippet": desc[:120]})
+        # Forum topics (public by design) and LMS courses (public or enrolled/own).
+        for row in conn.execute(
+            "SELECT id,title,body FROM forum_topics WHERE title LIKE ? OR body LIKE ? LIMIT ?",
+            (like, like, SEARCH_LIMIT_PER_KIND),
+        ):
+            results.append({"kind": "forum", "title": row["title"],
+                            "url": "/forum/topic/" + str(row["id"]),
+                            "snippet": (row["body"] or "")[:120]})
+        for row in conn.execute(
+            """SELECT id,title,description FROM lms_courses
+               WHERE (is_public = 1 OR teacher_id = ?
+                      OR id IN (SELECT course_id FROM lms_enrollments WHERE user_id = ?))
+                 AND (title LIKE ? OR description LIKE ?) LIMIT ?""",
+            (uid, uid, like, like, SEARCH_LIMIT_PER_KIND),
+        ):
+            results.append({"kind": "course", "title": row["title"],
+                            "url": "/lms/course/" + str(row["id"]),
+                            "snippet": (row["description"] or "")[:120]})
     finally:
         conn.close()
     return render_template("search.html", q=q, results=results)
@@ -154,33 +204,11 @@ def _current_streak(conn, uid):
 
 @bp.route("/daily", methods=["GET", "POST"])
 def daily():
-    uid = session.get("user_id")
-    if not uid:
-        return redirect(url_for("auth.login"))
-    today = datetime.date.today().isoformat()
-    conn = db_connect()
-    try:
-        row = _today_challenge(conn, today)
-        attempt = conn.execute(
-            "SELECT * FROM daily_attempts WHERE user_id = ? AND day = ?", (uid, today)
-        ).fetchone()
-        if request.method == "POST" and not attempt:
-            user_ans = (request.form.get("answer") or "").strip()
-            correct = user_ans == row["answer"]
-            conn.execute(
-                "INSERT INTO daily_attempts (user_id, day, answer, is_correct) VALUES (?,?,?,?)",
-                (uid, today, user_ans, 1 if correct else 0),
-            )
-            conn.commit()
-            attempt = conn.execute(
-                "SELECT * FROM daily_attempts WHERE user_id = ? AND day = ?", (uid, today)
-            ).fetchone()
-            if correct:
-                _award_daily_awards(conn, uid)
-        streak = _current_streak(conn, uid)
-    finally:
-        conn.close()
-    return render_template("daily.html", challenge=row, attempt=attempt, streak=streak)
+    # Canonical daily task lives in the trainer (/learning/daily).
+    # Keep this URL as a redirect so old links/bookmarks still work.
+    if request.method == "POST":
+        return redirect(url_for("learning.daily"))
+    return redirect(url_for("learning.daily"))
 
 
 def _award_daily_awards(conn, uid):

@@ -39,6 +39,20 @@ def _can_manage_course(conn, course_id, user):
     return bool(row) and row["teacher_id"] == user.get("id")
 
 
+def _can_view_course(conn, course, user):
+    """Read access: public course, enrolled student, author, teacher/admin."""
+    if not user or not course:
+        return False
+    if _is_admin(user) or _can_manage_course(conn, course["id"], user):
+        return True
+    if course["is_public"] == 1:
+        return True
+    return bool(conn.execute(
+        "SELECT 1 FROM lms_enrollments WHERE course_id=? AND user_id=?",
+        (course["id"], user.get("id")),
+    ).fetchone())
+
+
 def _course_of_module(conn, module_id):
     row = conn.execute("SELECT course_id FROM lms_modules WHERE id=?", (module_id,)).fetchone()
     return row["course_id"] if row else None
@@ -93,6 +107,9 @@ def course(cid):
         if not c:
             flash("Курс не найден", "error")
             return redirect(url_for("lms.index"))
+        if not _can_view_course(conn, c, g.get("user")):
+            flash("Курс недоступен", "error")
+            return redirect(url_for("lms.index"))
         modules = conn.execute("SELECT * FROM lms_modules WHERE course_id=? ORDER BY position", (cid,)).fetchall()
         lessons_map = {}
         for m in modules:
@@ -140,6 +157,13 @@ def enroll(cid):
     uid = session.get("user_id")
     conn = _db()
     try:
+        course = conn.execute("SELECT * FROM lms_courses WHERE id=?", (cid,)).fetchone()
+        if not course:
+            flash("Курс не найден", "error")
+            return redirect(url_for("lms.index"))
+        if course["is_public"] != 1 and not _can_view_course(conn, course, g.get("user")):
+            flash("Курс недоступен", "error")
+            return redirect(url_for("lms.index"))
         conn.execute("INSERT OR IGNORE INTO lms_enrollments (course_id, user_id) VALUES (?,?)", (cid, uid))
         conn.commit()
     finally:
@@ -258,6 +282,10 @@ def assignment(aid):
         if not a:
             flash("Задание не найдено", "error")
             return redirect(url_for("lms.index"))
+        course = conn.execute("SELECT * FROM lms_courses WHERE id=?", (a["course_id"],)).fetchone()
+        if not _can_view_course(conn, course, g.get("user")):
+            flash("Задание недоступно", "error")
+            return redirect(url_for("lms.index"))
         sub = conn.execute("SELECT * FROM lms_submissions WHERE assignment_id=? AND user_id=?", (aid, uid)).fetchone()
         all_subs = []
         if _is_teacher(g.user):
@@ -286,6 +314,16 @@ def submit_assignment(aid):
         return redirect(url_for("lms.assignment", aid=aid))
     conn = _db()
     try:
+        course_id = _course_of_assignment(conn, aid)
+        if course_id is None:
+            flash("Задание не найдено", "error")
+            return redirect(url_for("lms.index"))
+        course = conn.execute("SELECT * FROM lms_courses WHERE id=?", (course_id,)).fetchone()
+        if not _can_view_course(conn, course, g.get("user")) or not conn.execute(
+            "SELECT 1 FROM lms_enrollments WHERE course_id=? AND user_id=?", (course_id, uid)
+        ).fetchone() and not _can_manage_course(conn, course_id, g.get("user")):
+            flash("Нет прав", "error")
+            return redirect(url_for("lms.index"))
         conn.execute(
             "INSERT INTO lms_submissions (assignment_id, user_id, content) VALUES (?,?,?) ON CONFLICT(assignment_id, user_id) DO UPDATE SET content=excluded.content, submitted_at=CURRENT_TIMESTAMP",
             (aid, uid, content),

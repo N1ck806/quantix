@@ -15,32 +15,44 @@ auth_login_rl = _RL()
 
 
 def _rate_limited(bucket_name, key, limit=5, window_seconds=300):
-    """In-memory attempt counter shared by the login and 2FA forms.
+    """DB-backed attempt counter shared by login and 2FA forms.
 
-    Returns True when the caller has already burned ``limit`` attempts inside
-    the window. The single-process store is deliberate: the project runs one
-    worker, and it stops the 6-digit TOTP from being brute-forced.
+    Returns True when caller already burned ``limit`` attempts in window.
     """
-    import time as _time
-
-    bucket = getattr(auth_login_rl, bucket_name, None)
-    if bucket is None:
-        bucket = {}
-        setattr(auth_login_rl, bucket_name, bucket)
-    now = _time.time()
-    attempts = [stamp for stamp in bucket.get(key, []) if now - stamp < window_seconds]
-    if len(attempts) >= limit:
-        bucket[key] = attempts
-        return True
-    attempts.append(now)
-    bucket[key] = attempts
-    return False
+    from datetime import datetime, timedelta
+    now = datetime.now()
+    cutoff = (now - timedelta(seconds=window_seconds)).strftime("%Y-%m-%d %H:%M:%S")
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    conn = None
+    try:
+        conn = db_connect()
+        n = conn.execute("SELECT COUNT(*) AS c FROM login_attempts WHERE bucket=? AND key=? AND created_at >= ?", (bucket_name, str(key), cutoff)).fetchone()
+        if (n["c"] if n else 0) >= limit:
+            return True
+        conn.execute("INSERT INTO login_attempts (bucket, key, created_at) VALUES (?, ?, ?)", (bucket_name, str(key), stamp))
+        conn.commit()
+        return False
+    except Exception:
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _reset_rate_limit(bucket_name, key):
     bucket = getattr(auth_login_rl, bucket_name, None)
     if bucket:
         bucket.pop(key, None)
+    conn = None
+    try:
+        conn = db_connect()
+        conn.execute("DELETE FROM login_attempts WHERE bucket=? AND key=?", (bucket_name, str(key)))
+        conn.commit()
+    except Exception:
+        pass
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -70,8 +82,8 @@ def register():
         phone = normalize_phone(phone_raw)
         if not phone:
             errors.append("Укажите номер в формате +998 XX XXX XX XX")
-        if len(password) < 6:
-            errors.append("Пароль должен быть не короче 6 символов")
+        if len(password) < 8:
+            errors.append("Пароль должен быть не короче 8 символов")
         if password != password2:
             errors.append("Пароли не совпадают")
 
@@ -148,7 +160,7 @@ def two_factor():
     if not uid:
         return redirect(url_for("auth.login"))
     from app.models.user import User
-    from app.services.totp import verify
+    from app.services.totp import verify, verify_backup_code
     user = User.get_by_id(int(uid))
     if not user:
         session.pop("pending_2fa_user_id", None)
@@ -159,7 +171,12 @@ def two_factor():
             return redirect(url_for("auth.login"))
         code = request.form.get("code") or ""
         data = user.to_dict()
-        if verify(data.get("totp_secret"), code):
+        conn = db_connect()
+        try:
+            backup_ok = verify_backup_code(conn, user.id, code)
+        finally:
+            conn.close()
+        if backup_ok or verify(data.get("totp_secret"), code):
             _reset_rate_limit("totp", str(uid))
             session.pop("pending_2fa_user_id", None)
             session.clear()

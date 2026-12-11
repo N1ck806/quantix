@@ -46,9 +46,9 @@ def test_small_upload_succeeds_and_stores_file(auth_client):
     response = _upload(auth_client, token, TINY_PNG)
     assert response.status_code == 200
     body = response.get_json()
-    assert body["ok"] is True and body["avatar_url"].startswith("/static/avatars/")
-    name = body["avatar_url"].split("?")[0].rsplit("/", 1)[1]
-    assert os.path.isfile(os.path.join(_avatars_dir(), name))
+    assert body["ok"] is True and body["avatar_url"].startswith("/account/avatar_file/")
+    served = auth_client.get(body["avatar_url"])
+    assert served.status_code == 200 and served.data == TINY_PNG
 
 
 def test_upload_at_the_advertised_2mb_limit_succeeds(auth_client):
@@ -115,22 +115,17 @@ def test_anonymous_upload_returns_json_401(app):
 def test_remove_deletes_the_file_from_disk(auth_client):
     token = csrf_token_for(auth_client)
     uploaded = _upload(auth_client, token, TINY_PNG).get_json()
-    name = uploaded["avatar_url"].split("?")[0].rsplit("/", 1)[1]
-    path = os.path.join(_avatars_dir(), name)
-    assert os.path.isfile(path)
-
+    assert auth_client.get(uploaded["avatar_url"]).status_code == 200
     response = auth_client.post("/account/avatar/remove", headers={"X-CSRF-Token": token})
     assert response.status_code == 200
     assert response.get_json()["ok"] is True
-    assert not os.path.exists(path), "the ?v= cache-buster used to orphan the file"
+    assert auth_client.get(uploaded["avatar_url"]).status_code == 404
 
 
 def test_switching_extension_removes_the_previous_file(auth_client):
     token = csrf_token_for(auth_client)
     first = _upload(auth_client, token, TINY_PNG, filename="a.png").get_json()
-    old_name = first["avatar_url"].split("?")[0].rsplit("/", 1)[1]
+    assert auth_client.get(first["avatar_url"]).mimetype == "image/png"
     second = _upload(auth_client, token, TINY_PNG, filename="a.webp").get_json()
-    new_name = second["avatar_url"].split("?")[0].rsplit("/", 1)[1]
-    assert old_name != new_name
-    assert not os.path.exists(os.path.join(_avatars_dir(), old_name))
-    assert os.path.isfile(os.path.join(_avatars_dir(), new_name))
+    # Same DB row replaced: content-type follows the newest upload.
+    assert auth_client.get(second["avatar_url"]).mimetype == "image/webp"

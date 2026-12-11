@@ -290,7 +290,23 @@ def _card(c, x, y, w, h, fill=WHITE, stroke=LINE, radius=7):
 def _avatar_reader(avatar_url):
     if not avatar_url:
         return None
-    relative = str(avatar_url).split("?", 1)[0].lstrip("/")
+    url = str(avatar_url)
+    if url.startswith("/account/avatar_file/"):
+        try:
+            import io as _io
+            from app.db import connect as _db_connect
+            uid = int(url.rsplit("/", 1)[1].split("?")[0])
+            conn = _db_connect()
+            try:
+                row = conn.execute("SELECT data FROM user_avatars WHERE user_id=?", (uid,)).fetchone()
+            finally:
+                conn.close()
+            if row and row[0]:
+                return ImageReader(_io.BytesIO(bytes(row[0])))
+        except Exception:
+            return None
+        return None
+    relative = url.split("?", 1)[0].lstrip("/")
     if not relative.startswith("static/"):
         return None
     static_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

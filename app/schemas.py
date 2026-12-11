@@ -7,7 +7,7 @@ class RegisterSchema(BaseModel):
     first_name: str = Field(min_length=1, max_length=60)
     last_name: str = Field(min_length=1, max_length=60)
     phone: str = Field(min_length=5, max_length=32)
-    password: str = Field(min_length=6, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
     @field_validator("first_name", "last_name")
     @classmethod

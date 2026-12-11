@@ -72,6 +72,20 @@
       </section>
 
       <section class="lpanel">
+        <h2>Связанные инструменты и материалы</h2>
+        {% if related %}
+        <ul class="lobjectives">
+          {% for tool in related %}
+          <li><a href="{{ url_for('laboratory.index') }}#{{ tool.id }}">{{ tool.label }}</a> <span style="color:var(--text-3)">({{ tool.section }})</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="lpanel__note">Инструменты по этой теме появятся в лаборатории.</p>
+        {% endif %}
+        <p class="lpanel__note"><a href="{{ url_for('learning.materials') }}">Учебные материалы</a> · <a href="{{ url_for('laboratory.index') }}">Лаборатория</a></p>
+      </section>
+
+      <section class="lpanel">
         <h2>Последние попытки</h2>
         {% if stats %}
         <table class="lhistory">

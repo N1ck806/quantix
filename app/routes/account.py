@@ -14,6 +14,7 @@ from flask import (
     jsonify,
     redirect,
     request,
+    send_file,
     session,
     url_for,
 )
@@ -47,6 +48,14 @@ MAX_AVATAR_SIZE = 2 * 1024 * 1024  # 2 MB
 
 def _allowed_avatar(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_AVATAR_EXTENSIONS
+
+
+AVATAR_CONTENT_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+}
 
 
 def login_required(view):
@@ -465,6 +474,21 @@ def telegram_webhook():
 
 # ============ Avatar upload ============
 
+@bp.route("/account/avatar_file/<int:user_id>")
+def avatar_file(user_id):
+    from app.db import connect as _db_connect
+    import io
+    conn = _db_connect()
+    try:
+        row = conn.execute("SELECT data, content_type FROM user_avatars WHERE user_id=?", (user_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return ("Not found", 404)
+    data, content_type = row[0], row[1]
+    return send_file(io.BytesIO(bytes(data)), mimetype=content_type or "application/octet-stream")
+
+
 @bp.route("/account/avatar", methods=["POST"])
 @login_required
 def upload_avatar():
@@ -492,31 +516,27 @@ def upload_avatar():
     if size > MAX_AVATAR_SIZE:
         return jsonify({"ok": False, "error": "file_too_large"}), 400
 
-    upload_dir = os.path.join(static_dir(), "avatars")
-    os.makedirs(upload_dir, exist_ok=True)
-
     ext = file.filename.rsplit(".", 1)[1].lower()
-    filename = f"user_{user.id}.{ext}"
-    filepath = os.path.join(upload_dir, filename)
-    # A user switching png -> webp would otherwise leave the old file behind.
-    for old_ext in ALLOWED_AVATAR_EXTENSIONS:
-        old_path = os.path.join(upload_dir, f"user_{user.id}.{old_ext}")
-        if old_path != filepath and os.path.isfile(old_path):
-            try:
-                os.remove(old_path)
-            except OSError:
-                current_app.logger.warning("could not remove old avatar %s", old_path)
-    file.save(filepath)
-
-    avatar_url = f"/static/avatars/{filename}?v={int(os.path.getmtime(filepath))}"
+    content_type = AVATAR_CONTENT_TYPES.get(ext, file.mimetype or "application/octet-stream")
+    file.stream.seek(0)
+    data = file.stream.read()
+    # Store in DB (survives ephemeral FS on Render); serve via /account/avatar_file
+    from app.db import connect as _db_connect
+    avatar_url = f"/account/avatar_file/{user.id}"
     try:
+        conn = _db_connect()
+        try:
+            exists = conn.execute("SELECT 1 FROM user_avatars WHERE user_id=?", (user.id,)).fetchone()
+            if exists:
+                conn.execute("UPDATE user_avatars SET data=?, content_type=? WHERE user_id=?", (data, content_type, user.id))
+            else:
+                conn.execute("INSERT INTO user_avatars (user_id, data, content_type) VALUES (?, ?, ?)", (user.id, data, content_type))
+            conn.commit()
+        finally:
+            conn.close()
         user.update_avatar(avatar_url)
     except Exception as exc:
         current_app.logger.error("Avatar save failed: %s", exc)
-        try:
-            os.remove(filepath)
-        except OSError:
-            pass
         return jsonify({"ok": False, "error": "upload_error"}), 500
 
     return jsonify({"ok": True, "avatar_url": avatar_url})
@@ -532,11 +552,19 @@ def remove_avatar():
     if not user:
         return jsonify({"ok": False, "error": "auth_required"}), 401
 
-    if user.avatar:
+    try:
+        from app.db import connect as _db_connect
+        conn = _db_connect()
         try:
-            # The stored URL carries a ?v= cache-buster and a "static/" prefix;
-            # neither belongs to the path inside the static root. The old code
-            # kept both, so isfile() always missed and files were orphaned.
+            conn.execute("DELETE FROM user_avatars WHERE user_id=?", (user.id,))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass
+    # Legacy file cleanup (avatars uploaded before DB storage)
+    if user.avatar and user.avatar.startswith("/static/avatars/"):
+        try:
             relative = user.avatar.split("?", 1)[0].lstrip("/")
             if relative.startswith("static/"):
                 relative = relative[len("static/"):]

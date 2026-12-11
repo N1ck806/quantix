@@ -22,7 +22,8 @@ def test_search(client):
 
 def test_daily(client):
     _login(client)
-    assert client.get('/daily').status_code == 200
+    r = client.get('/daily', follow_redirects=True)
+    assert r.status_code == 200
 
 
 def test_achievements(client):

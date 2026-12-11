@@ -75,8 +75,8 @@ def _make_options(correct):
     return opts[:4]
 
 
-def _gen_one(difficulty):
-    # returns (text, answer)
+def _gen_one(difficulty, gen_min=1, gen_max=20, gen_ops="+,-"):
+    # returns (text, answer); gen_* bound the arithmetic kinds when set
     if difficulty == "easy":
         kind = random.choice(["arith", "linear", "distance", "deriv_simple"])
     elif difficulty == "medium":
@@ -85,9 +85,14 @@ def _gen_one(difficulty):
         kind = random.choice(["matrix3", "integral_cubic", "deriv_point", "probability", "system"])
 
     if kind == "arith":
-        a = random.randint(1, 20)
-        b = random.randint(1, 20)
-        op = random.choice(["+", "-", "*"])
+        lo = int(gen_min) if gen_min is not None else 1
+        hi = int(gen_max) if gen_max is not None else 20
+        if hi < lo:
+            lo, hi = hi, lo
+        ops = [o.strip() for o in str(gen_ops or "+,-").split(",") if o.strip() in ("+", "-", "*")]
+        a = random.randint(lo, hi)
+        b = random.randint(lo, hi)
+        op = random.choice(ops) if ops else random.choice(["+", "-", "*"])
         if op == "+":
             return f"{a} + {b} = ?", a + b
         if op == "-":
@@ -215,7 +220,7 @@ def _gen_questions(test, difficulty="easy"):
     count = test["gen_count"] or 5
     qs = []
     for i in range(count):
-        text, ans = _gen_one(difficulty)
+        text, ans = _gen_one(difficulty, test["gen_min"], test["gen_max"], test["gen_ops"])
         qs.append({"idx": i, "text": text, "answer": str(ans), "options": _make_options(ans), "points": 1})
     return qs
 
@@ -422,6 +427,22 @@ def _award_path(conn, user_id, progress):
             award(user_id, "path_level_3")
         if (progress or {}).get("mastery", 0) >= 80:
             award(user_id, "path_topic_80")
+        _r = conn.execute("SELECT topic_slug FROM learn_task_log WHERE user_id=? ORDER BY id DESC LIMIT 1", (user_id,)).fetchone()
+        slug = (_r["topic_slug"] if _r else None) or (progress or {}).get("slug")
+        mastery = (progress or {}).get("mastery", 0)
+        if mastery >= 50:
+            if slug == "matrices":
+                award(user_id, "matrix_master")
+            elif slug in ("derivatives", "integrals"):
+                award(user_id, "calculus_wiz")
+            elif slug == "probability":
+                award(user_id, "probability_ace")
+            elif slug == "vectors":
+                award(user_id, "geometry_pro")
+            elif slug == "statistics":
+                award(user_id, "numerical_ninja")
+        if solved >= 3:
+            award(user_id, "speedster")
         streak = lp.overall_streak(conn, user_id)
         if streak >= 3:
             award(user_id, "streak_3")
@@ -463,6 +484,33 @@ def path():
     )
 
 
+
+def _related_tools(topic_slug):
+    """Map trainer topic -> library/laboratory tools by section slug."""
+    mapping = {
+        "matrices": ["linear-algebra"],
+        "systems": ["linear-algebra"],
+        "vectors": ["linear-algebra", "geometry"],
+        "derivatives": ["calculus"],
+        "integrals": ["calculus", "numerical-methods"],
+        "probability": ["probability"],
+        "statistics": ["regression", "probability"],
+    }
+    try:
+        from app.library import SECTION_MAP
+    except Exception:
+        return []
+    out = []
+    for sec_slug in mapping.get(topic_slug, []):
+        sec = SECTION_MAP.get(sec_slug)
+        if not sec:
+            continue
+        for tool in sec.get("tools", []):
+            label = tool.get("label")
+            label = label.get("ru") if isinstance(label, dict) else label
+            out.append({"id": tool.get("id"), "label": label, "section": sec_slug})
+    return out
+
 @bp.route("/topic/<slug>")
 def topic(slug):
     redir = _require_login()
@@ -479,9 +527,10 @@ def topic(slug):
         daily = lp.daily_summary(conn, user_id)
     finally:
         conn.close()
+    related = _related_tools(slug)
     return render_template(
         "learning/topic.html", topic=topic_data, progress=progress, stats=stats,
-        daily=daily, active="path",
+        daily=daily, active="path", related=related,
     )
 
 
@@ -546,8 +595,12 @@ def train(slug):
 
         if task is None:
             # Не даём таблице временных заданий расти бесконечно.
+            # Порог считаем в Python: datetime('now',...) — SQLite-диалект,
+            # адаптер для PostgreSQL такой DELETE не переводит.
+            from datetime import timedelta
+            cutoff = (datetime.now(UTC) - timedelta(days=1)).replace(tzinfo=None).isoformat()
             conn.execute(
-                "DELETE FROM learn_pending WHERE created_at < datetime('now', '-1 day')"
+                "DELETE FROM learn_pending WHERE created_at < ?", (cutoff,)
             )
             requested = (request.args.get("level") or "").strip()
             difficulty = int(requested) if requested.isdigit() else progress["level"]
@@ -779,6 +832,17 @@ def take_test(test_id):
                     diff = session.get(f"difficulty_{test_id}", "easy")
                     if diff == "hard":
                         award(user_id, "hard_solver")
+                    _title = (test["title"] or "").lower()
+                    if any(w in _title for w in ("матриц", "линейн", "matrix")):
+                        award(user_id, "matrix_master")
+                    if any(w in _title for w in ("производн", "интеграл", "анализ", "calculus", "deriv")):
+                        award(user_id, "calculus_wiz")
+                    if any(w in _title for w in ("геометр", "вектор", "geometry", "vector")):
+                        award(user_id, "geometry_pro")
+                    if any(w in _title for w in ("вероятност", "probability")):
+                        award(user_id, "probability_ace")
+                    if any(w in _title for w in ("численн", "numerical")):
+                        award(user_id, "numerical_ninja")
                     # master counts
                     try:
                         cnt = conn.execute("SELECT COUNT(*) FROM learning_attempts WHERE user_id = ? AND passed = 1", (user_id,)).fetchone()[0]

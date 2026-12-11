@@ -37,6 +37,8 @@ class Config:
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "")
     MAIL_TIMEOUT = int(os.environ.get("MAIL_TIMEOUT", "10") or 10)
+    # When True, missing SMTP is a loud startup error (email confirm required).
+    REQUIRE_VERIFIED_EMAIL = _env_bool("REQUIRE_VERIFIED_EMAIL", False)
 
     # Telegram bot linking
     TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")

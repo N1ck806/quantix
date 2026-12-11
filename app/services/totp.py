@@ -35,3 +35,20 @@ def verify(secret, code, window=1, step=30, digits=6):
         if _hotp(secret, int(now) // step + w, digits) == code:
             return True
     return False
+
+
+def verify_backup_code(conn, user_id, code):
+    """Accept a one-time backup code. Matching code is marked used."""
+    code = (code or "").strip().upper()
+    if not code:
+        return False
+    digest = hashlib.sha256(code.encode()).hexdigest()
+    row = conn.execute(
+        "SELECT id FROM totp_backup_codes WHERE user_id=? AND code_hash=? AND used_at IS NULL",
+        (user_id, digest),
+    ).fetchone()
+    if not row:
+        return False
+    conn.execute("UPDATE totp_backup_codes SET used_at=CURRENT_TIMESTAMP WHERE id=?", (row[0],))
+    conn.commit()
+    return True

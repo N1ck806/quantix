@@ -161,6 +161,9 @@ def vote_post(pid):
         if not post:
             flash("Пост не найден", "error")
             return redirect(url_for("forum.index"))
+        if post["user_id"] == session.get("user_id"):
+            flash("Нельзя голосовать за свой пост", "error")
+            return redirect(request.referrer or url_for("forum.index"))
         existing = conn.execute("SELECT value FROM forum_votes WHERE post_id=? AND user_id=?", (pid, session.get("user_id"))).fetchone()
         if existing:
             if existing["value"] == val:
@@ -182,7 +185,10 @@ def add_post(tid):
     conn = _db()
     try:
         topic = conn.execute("SELECT * FROM forum_topics WHERE id = ?", (tid,)).fetchone()
-        if topic and topic["is_locked"]:
+        if not topic:
+            flash("Тема не найдена", "error")
+            return redirect(url_for("forum.index"))
+        if topic["is_locked"]:
             flash("Тема закрыта", "error")
             return redirect(url_for("forum.topic", tid=tid))
     finally:

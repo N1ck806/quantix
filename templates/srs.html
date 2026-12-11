@@ -40,7 +40,8 @@
               <button type="submit" class="btn btn-primary">Помню</button>
             </form>
           </div>
-          <p style="margin-top:12px;color:var(--text-3);font-size:12px;">Осталось карточек: {{ cards|length }}</p>
+          <p style="margin-top:12px;color:var(--text-3);font-size:12px;">Карточка 1 из {{ cards|length }} · осталось сегодня: {{ cards|length }}</p>
+          <p style="margin-top:4px;color:var(--text-3);font-size:12px;">После ответа карточка уйдёт из очереди, следующая подтянется автоматически.</p>
         </div>
         {% else %}
         <p>На сегодня карточек нет. Отличная работа!</p>

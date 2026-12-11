@@ -38,6 +38,7 @@ _REQUIRED_TABLES = {
     "forum_posts", "user_reputation", "lms_courses", "lms_modules",
     "lms_lessons", "lms_enrollments", "lms_assignments", "lms_submissions",
     "lms_schedule", "lms_certificates", "forum_votes", "totp_backup_codes",
+    "login_attempts", "user_avatars",
 }
 
 _USERS_COLUMNS = {
@@ -48,7 +49,7 @@ _USERS_COLUMNS = {
     "telegram_link_expires_at", "bio", "city", "birth_date",
     "last_login_at", "login_count", "password_set",
     "telegram_phone_verified_at", "avatar", "certified_at", "certified_by",
-    "totp_secret", "totp_enabled",
+    "totp_secret", "totp_enabled", "avatar_data", "avatar_content_type",
 }
 
 
@@ -133,6 +134,8 @@ def init_db():
         "certified_by": "INTEGER",
         "totp_secret": "TEXT",
         "totp_enabled": "INTEGER DEFAULT 0",
+        "avatar_data": "BLOB",
+        "avatar_content_type": "TEXT",
     }
     for name, ddl in additions.items():
         if name not in columns:
@@ -332,14 +335,17 @@ def init_db():
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON bookmarks(user_id)")
     # ---- Search (FTS5) -----------------------------------------------------
-    try:
-        conn.execute("""
-            CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
-                kind, title, body, url, tokenize='unicode61'
-            )
-        """)
-    except Exception:
-        pass
+    # SQLite only; on PostgreSQL the adapter cannot translate FTS5 and the
+    # /search route uses LIKE with visibility filters instead.
+    if not is_postgres():
+        try:
+            conn.execute("""
+                CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
+                    kind, title, body, url, tokenize='unicode61'
+                )
+            """)
+        except Exception:
+            pass
 
     # ---- Daily challenge ----------------------------------------------------
     conn.execute("""
@@ -727,7 +733,24 @@ def init_db():
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_backup_user ON totp_backup_codes(user_id)")
-
+    # Login attempts (shared across workers/restarts) and avatars in DB.
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS login_attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            bucket TEXT NOT NULL,
+            key TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_login_attempts_bucket_key ON login_attempts(bucket, key, created_at)")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS user_avatars (
+            user_id INTEGER PRIMARY KEY,
+            data BLOB NOT NULL,
+            content_type TEXT NOT NULL,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -738,6 +761,12 @@ def create_app(config=None):
     base = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     app = Flask(__name__, template_folder=os.path.join(base, "templates"), static_folder=os.path.join(base, "static"))
     app.config.from_object(config or Config)
+    if not app.config.get("TESTING"):
+        _mail_ok = bool(app.config.get("MAIL_SERVER"))
+        if app.config.get("REQUIRE_VERIFIED_EMAIL") and not _mail_ok:
+            app.logger.error("SMTP not configured (MAIL_SERVER empty) but REQUIRE_VERIFIED_EMAIL=True: email confirmation/password reset will not work")
+        elif not _mail_ok:
+            app.logger.warning("SMTP not configured: email confirmation/password reset emails will not be sent (set MAIL_SERVER etc.)")
 
     app.secret_key = app.config.get("SECRET_KEY", "dev-secret-key-change-in-prod")
 

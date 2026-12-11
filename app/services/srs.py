@@ -20,6 +20,15 @@ def due_cards(user_id, limit=20):
 
 
 def seed_cards(user_id):
+    conn0 = _db()
+    try:
+        n = conn0.execute("SELECT COUNT(*) AS c FROM srs_cards WHERE user_id=?", (user_id,)).fetchone()
+        if n and n["c"]:
+            return
+    except Exception:
+        pass
+    finally:
+        conn0.close()
     # seed from library formulas (simple)
     try:
         from app.library import FORMULA_GROUPS
@@ -28,10 +37,18 @@ def seed_cards(user_id):
     conn = _db()
     try:
         for group in FORMULA_GROUPS:
-            for f in getattr(group, "formulas", []):
-                key = getattr(f, "id", None) or getattr(f, "name", str(f))
-                front = getattr(f, "name", str(f))
-                back = getattr(f, "expr", "")
+            items = group.get("items", []) if isinstance(group, dict) else getattr(group, "formulas", [])
+            for f in items:
+                if isinstance(f, dict):
+                    def _v(v):
+                        return v.get("ru") if isinstance(v, dict) else v
+                    key = f.get("id") or _v(f.get("name")) or str(f)
+                    front = _v(f.get("name")) or str(f)
+                    back = _v(f.get("expr")) or ""
+                else:
+                    key = getattr(f, "id", None) or getattr(f, "name", str(f))
+                    front = getattr(f, "name", str(f))
+                    back = getattr(f, "expr", "")
                 try:
                     conn.execute(
                         "INSERT OR IGNORE INTO srs_cards (user_id, item_key, front, back, next_review) VALUES (?,?,?,?,?)",

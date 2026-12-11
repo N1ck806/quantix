@@ -775,8 +775,8 @@ def _gen_probability(rnd, d):
         n = rnd.randint(4, 7)
         k = rnd.randint(1, min(3, n))
         total = math.comb(n, k)
-        bad = math.comb(n, 0)
-        p = (total - bad) / total if total else 0
+        without_special = math.comb(n - 1, k) if n - 1 >= k else 0
+        p = 1 - (without_special / total) if total else 0
         return _task(
             "probability", "number", 2,
             f"Из {n} деталей выбирают {k}. Найдите вероятность, что среди выбранных есть хотя бы одна "
@@ -785,8 +785,8 @@ def _gen_probability(rnd, d):
             round(p, 4),
             [
                 f"Всего способов выбрать {k} из {n}: C({n}, {k}) = {total}.",
-                "Способов выбрать только неособые детали: C(" + str(n - 1) + ", " + str(k) + ").",
-                "Искомая вероятность = 1 − (способы без особой)/(все способы).",
+                f"Способов выбрать только неособые детали: C({n - 1}, {k}) = {without_special}.",
+                f"Искомая вероятность = 1 − {without_special}/{total} = {round(p, 4)}.",
             ],
             "Считайте через противоположное событие: «особой нет».",
         )

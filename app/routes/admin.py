@@ -983,6 +983,9 @@ def audit_log():
     )
 
 
+BACKUP_EXCLUDED_COLUMNS = {"password_hash", "totp_secret", "code_hash", "email_code_hash", "telegram_link_code_hash"}
+
+
 def _dump_postgres_json(conn):
     """Snapshot of every table as JSON (PostgreSQL has no file to copy)."""
     dump = {"dumped_at": datetime.now().isoformat(), "engine": "postgres", "tables": {}}
@@ -997,7 +1000,8 @@ def _dump_postgres_json(conn):
         except Exception:
             continue
         dump["tables"][name] = [
-            {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in dict(r).items()}
+            {k: (v.isoformat() if hasattr(v, "isoformat") else v)
+             for k, v in dict(r).items() if k not in BACKUP_EXCLUDED_COLUMNS}
             for r in data
         ]
     return json.dumps(dump, ensure_ascii=False, default=str).encode("utf-8")
