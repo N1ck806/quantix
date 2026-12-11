@@ -179,7 +179,7 @@
 }
 .cab-avatar-btn:hover .cab-avatar,
 .cab-avatar-btn:focus-visible .cab-avatar {
-  filter: blur(7px) brightness(0.72);
+  filter: blur(3px) saturate(1.08);
   transform: scale(1.02);
 }
 .cab-avatar__veil {
@@ -230,21 +230,66 @@
   opacity: 1;
 }
 [data-avatar-root].is-uploading .cab-avatar {
-  filter: blur(7px) brightness(0.72);
+  filter: blur(3px) saturate(1.08);
   pointer-events: none;
 }
 [data-avatar-root].is-uploading .cab-avatar__veil { opacity: 1; transform: none; }
 .cab-page .account-avatar-wrap::after { display: none; }
-.cab-avatar-wrap::before {
+/* Thin animated outline: the gradient travels along the frame itself.
+   No blur halo and the picture never rotates. */
+@property --cab-avatar-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn {
+  overflow: hidden;
+}
+.cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn::after {
   content: "";
   position: absolute;
-  inset: -4px;
-  border-radius: 42px;
-  background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
-  filter: blur(9px);
-  opacity: 0.55;
-  animation: cabSpin 14s linear infinite;
-  z-index: 0;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--cab-avatar-angle),
+    color-mix(in srgb, var(--accent) 20%, transparent) 0deg,
+    var(--accent) 55deg,
+    var(--accent-2) 125deg,
+    var(--accent-3) 195deg,
+    color-mix(in srgb, var(--accent) 20%, transparent) 270deg,
+    color-mix(in srgb, var(--accent) 20%, transparent) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: cabAvatarRing 7s linear infinite;
+}
+@keyframes cabAvatarRing {
+  to { --cab-avatar-angle: 360deg; }
+}
+/* Gloss: a soft diagonal sheen stays inside the picture by design. */
+.cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, transparent 32%, color-mix(in srgb, #ffffff 16%, transparent) 45%, transparent 62%),
+    radial-gradient(90% 55% at 18% 0%, color-mix(in srgb, #ffffff 13%, transparent), transparent 55%);
+  transform: translateX(-55%);
+  opacity: 0.75;
+  pointer-events: none;
+  transition: transform 0.85s var(--ease, ease);
+}
+.cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn:hover::before,
+.cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn:focus-visible::before {
+  transform: translateX(55%);
 }
 .cab-avatar-wrap .cab-avatar {
   position: relative;
@@ -1373,7 +1418,6 @@
   62% { transform: translateX(70%); opacity: 0; }
   100% { transform: translateX(70%); opacity: 0; }
 }
-@keyframes cabSpin { to { transform: rotate(360deg); } }
 @keyframes cabPulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
   70% { box-shadow: 0 0 0 8px transparent; }
@@ -1439,7 +1483,6 @@
   .cab-hero__identity { flex-direction: column; gap: 14px; }
   .cab-avatar-wrap { align-self: flex-start; }
   .cab-avatar-wrap .cab-avatar { width: 92px; height: 92px; border-radius: 28px; }
-  .cab-avatar-wrap::before { border-radius: 34px; }
   .cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn { width: auto; height: auto; }
   .cab-meta { gap: 5px; }
   .cab-meta > span { font-size: 10px; }
@@ -1520,6 +1563,7 @@
 
 @media (hover: none) {
   .cab-avatar-btn .cab-avatar { filter: none; }
+  .cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cab-avatar-btn .cab-avatar,
@@ -1531,7 +1575,7 @@
   .cab-gear:focus-visible { transform: none; }
   .cab-hero__orb,
   .cab-hero__scan,
-  .cab-avatar-wrap::before,
+  .cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn::after,
   .cab-kicker__pulse,
   .cab-ach.is-earned .cab-ach__medal,
   .cab-btn-glow::after { animation: none !important; }
@@ -1549,7 +1593,7 @@
 
 html[data-animations-off="1"] .cab-hero__orb,
 html[data-animations-off="1"] .cab-hero__scan,
-html[data-animations-off="1"] .cab-avatar-wrap::before,
+html[data-animations-off="1"] .cab-avatar-wrap .cab-avatar-btn.avatar-edit-btn::after,
 html[data-animations-off="1"] .cab-kicker__pulse,
 html[data-animations-off="1"] .cab-ach.is-earned .cab-ach__medal,
 html[data-animations-off="1"] .cab-btn-glow::after { animation: none !important; }
@@ -1571,27 +1615,6 @@ html[data-theme="light"] .cab-hero__glyph { color: color-mix(in srgb, var(--text
 html[data-theme="light"] .cab-level { background: color-mix(in srgb, #ffffff 76%, transparent); }
 html[data-theme="light"] .cab-donut__hole,
 html[data-theme="light"] .cab-goal__hole { background: #ffffff; }
-
-/* Avatar easter egg: five quick taps spin the whole avatar once. */
-[data-avatar-root].is-spin .cab-avatar-btn {
-  animation: cabAvatarSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-[data-avatar-root].is-spin .cab-avatar__status {
-  animation: cabStatusPulse 0.85s var(--ease, ease);
-}
-@keyframes cabAvatarSpin {
-  from { transform: rotate(0deg) scale(1); }
-  60% { transform: rotate(348deg) scale(1.06); }
-  to { transform: rotate(360deg) scale(1); }
-}
-@keyframes cabStatusPulse {
-  0%, 100% { box-shadow: 0 0 16px color-mix(in srgb, var(--success) 70%, transparent); }
-  50% { box-shadow: 0 0 28px color-mix(in srgb, var(--success) 95%, transparent), 0 0 0 6px color-mix(in srgb, var(--success) 25%, transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-avatar-root].is-spin .cab-avatar-btn,
-  [data-avatar-root].is-spin .cab-avatar__status { animation: none; }
-}
 
 /* Linked accounts: tidy line icons inside the square chips. */
 .cab-profile-grid .account-link__icon svg { display: block; }

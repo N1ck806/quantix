@@ -33,8 +33,6 @@
       document.querySelectorAll('[data-cab-panel]')
     );
 
-    initAvatarEasterEgg();
-
     // -----------------------------------------------------------------
     // Reveal on scroll
     // -----------------------------------------------------------------
@@ -603,37 +601,6 @@
       }
       window.addEventListener('resize', hideTip);
     }
-  }
-
-  function initAvatarEasterEgg() {
-    var root = document.querySelector('[data-avatar-root]');
-    var trigger = root ? root.querySelector('[data-avatar-trigger]') : null;
-    if (!trigger) return;
-
-    // Konami-style easter egg: tapping the avatar five times in a row makes
-    // it do a full spin and the status dot pulses once. Honest, harmless
-    // fun — the upload click is untouched (this only adds a class).
-    var taps = 0;
-    var lastTap = 0;
-    var spinTimer = null;
-
-    trigger.addEventListener('click', function () {
-      var now = Date.now();
-      if (now - lastTap > 1200) taps = 0;
-      lastTap = now;
-      taps += 1;
-      if (taps >= 5) {
-        taps = 0;
-        root.classList.remove('is-spin');
-        // Restart the transition if the class was already applied.
-        void root.offsetWidth;
-        root.classList.add('is-spin');
-        window.clearTimeout(spinTimer);
-        spinTimer = window.setTimeout(function () {
-          root.classList.remove('is-spin');
-        }, 900);
-      }
-    });
   }
 
   function failSafe() {

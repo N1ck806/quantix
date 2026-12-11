@@ -798,13 +798,13 @@
   "profile.avatar_change": "Change avatar",
   "profile.avatar_change_short": "Change",
   "profile.avatar_remove": "Remove avatar",
-  "profile.avatar_hint": "JPG, PNG or WEBP up to 2 MB",
+  "profile.avatar_hint": "Any phone or computer photo",
   "profile.avatar_uploaded": "Avatar updated",
   "profile.avatar_session_expired": "Your session expired. Sign in again and retry the upload.",
   "profile.avatar_upload_error": "Failed to upload avatar",
   "profile.avatar_delete_error": "Failed to remove avatar",
-  "profile.avatar_file_too_large": "File is too large. Maximum size is 2 MB",
-  "profile.avatar_invalid_type": "Only JPG, PNG and WEBP images are allowed",
+  "profile.avatar_file_too_large": "File is too large. Maximum size is 20 MB",
+  "profile.avatar_invalid_type": "This file is not an image",
   "profile.edit_avatar": "Edit avatar",
   "profile.choose_file": "Choose file",
   "profile.tab_overview": "Overview",
@@ -1024,5 +1024,5 @@
   "home.qs_title": "Start in 30 seconds",
   "home.qs_text": "Open the lab, pick a tool, enter data — get a result and a chart.",
   "error.413_title": "File is too large",
-  "error.413_text": "The uploaded file exceeds the allowed size. Shrink it and try again — avatars accept up to 2 MB."
+  "error.413_text": "The uploaded file exceeds the allowed size. Shrink it and try again — avatars accept up to 20 MB."
 }

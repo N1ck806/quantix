@@ -1,7 +1,9 @@
 """Personal cabinet: profile editing, email and Telegram linking."""
+import io
 import json
 import os
 import sqlite3
+import time
 from functools import wraps
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -39,11 +41,32 @@ from app.services.security import (
 )
 from app.services.uploads import static_dir
 
+try:
+    from PIL import Image, ImageOps
+except Exception:  # pragma: no cover - Pillow is a declared dependency
+    Image = None
+    ImageOps = None
+
+try:  # iPhone photos (HEIC/HEIF) need this plugin; optional on other installs.
+    import pillow_heif
+
+    pillow_heif.register_heif_opener()
+except Exception:
+    pass
+
 bp = Blueprint("account", __name__)
 
 
 ALLOWED_AVATAR_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-MAX_AVATAR_SIZE = 2 * 1024 * 1024  # 2 MB
+# The stored avatar is tiny (see _normalize_avatar), but the source photo
+# from a phone camera is routinely 3-8 MB. The old 2 MB source limit was the
+# main reason uploads failed with "Не удалось загрузить аватар": the browser
+# rejected almost every real camera photo before the request even started.
+MAX_AVATAR_SIZE = 2 * 1024 * 1024  # 2 MB, the size of the stored copy
+MAX_AVATAR_SOURCE_SIZE = 20 * 1024 * 1024  # generous input bound, still < transport
+AVATAR_MAX_DIMENSION = 640
+# ~8K pixels; guards Pillow against decompression-bomb images.
+_MAX_IMAGE_PIXELS = 50_000_000
 
 
 def _allowed_avatar(filename):
@@ -56,6 +79,66 @@ AVATAR_CONTENT_TYPES = {
     "jpeg": "image/jpeg",
     "webp": "image/webp",
 }
+
+# Raster formats Pillow can decode. The *contents* decide, never the file
+# name or the MIME type the browser guessed: phones hand us files named
+# IMG_1234.HEIC, screenshots without an extension, GIFs and photos whose
+# declared type is empty. Anything decodable here becomes a small
+# PNG/JPEG avatar; anything else is not an image at all.
+_AVATAR_SOURCE_FORMATS = {"PNG", "JPEG", "WEBP", "GIF", "BMP", "AVIF", "TIFF"}
+
+
+def _normalize_avatar(data):
+    """Decode any uploaded image, strip metadata, shrink it, re-encode.
+
+    Returns ``(bytes, content_type)`` ready to store. Raises ValueError when
+    the payload is not a decodable raster image. Re-encoding also removes
+    EXIF/GPS data from phone photos and guarantees the stored copy fits
+    MAX_AVATAR_SIZE no matter how large the source was.
+    """
+    try:
+        image = Image.open(io.BytesIO(data))
+        image.load()
+    except Exception as exc:
+        raise ValueError("not an image") from exc
+    if image.format not in _AVATAR_SOURCE_FORMATS:
+        raise ValueError(f"unsupported image format: {image.format}")
+    if image.width * image.height > _MAX_IMAGE_PIXELS:
+        raise ValueError("image too large")
+
+    # Animated images (GIF/WebP) become their first frame.
+    if getattr(image, "n_frames", 1) > 1:
+        image.seek(0)
+    image = ImageOps.exif_transpose(image)
+    image.thumbnail((AVATAR_MAX_DIMENSION, AVATAR_MAX_DIMENSION), Image.LANCZOS)
+
+    has_alpha = image.mode in ("RGBA", "LA") or (
+        image.mode == "P" and "transparency" in image.info
+    )
+    if has_alpha:
+        converted = image.convert("RGBA")
+        out = io.BytesIO()
+        converted.save(out, format="PNG", optimize=True)
+        payload = out.getvalue()
+        if len(payload) <= MAX_AVATAR_SIZE:
+            return payload, "image/png"
+        image = converted.convert("RGB")
+        has_alpha = False
+    else:
+        image = image.convert("RGB")
+
+    # JPEG: drop quality (then size) until the stored copy fits the limit.
+    payload = b""
+    for quality in (88, 80, 72, 64):
+        out = io.BytesIO()
+        image.save(out, format="JPEG", quality=quality, optimize=True)
+        payload = out.getvalue()
+        if len(payload) <= MAX_AVATAR_SIZE:
+            break
+        smaller = image.copy()
+        smaller.thumbnail((smaller.width // 2, smaller.height // 2), Image.LANCZOS)
+        image = smaller
+    return payload, "image/jpeg"
 
 
 def login_required(view):
@@ -477,16 +560,25 @@ def telegram_webhook():
 @bp.route("/account/avatar_file/<int:user_id>")
 def avatar_file(user_id):
     from app.db import connect as _db_connect
-    import io
     conn = _db_connect()
     try:
-        row = conn.execute("SELECT data, content_type FROM user_avatars WHERE user_id=?", (user_id,)).fetchone()
+        row = conn.execute(
+            "SELECT data, content_type FROM user_avatars WHERE user_id=?", (user_id,)
+        ).fetchone()
     finally:
         conn.close()
     if not row:
         return ("Not found", 404)
     data, content_type = row[0], row[1]
-    return send_file(io.BytesIO(bytes(data)), mimetype=content_type or "application/octet-stream")
+    response = send_file(
+        io.BytesIO(bytes(data)), mimetype=content_type or "application/octet-stream"
+    )
+    # Avatars are replaced in place under one URL, so a browser cache would
+    # keep showing the previous picture after a successful upload.
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 @bp.route("/account/avatar", methods=["POST"])
@@ -503,40 +595,51 @@ def upload_avatar():
         return jsonify({"ok": False, "error": "no_file"}), 400
 
     file = request.files["avatar"]
-    if not file.filename or file.filename == "":
-        return jsonify({"ok": False, "error": "no_filename"}), 400
+    if not file.filename:
+        return jsonify({"ok": False, "error": "no_file"}), 400
 
-    if not _allowed_avatar(file.filename):
-        return jsonify({"ok": False, "error": "invalid_type"}), 400
-
-    # Read and check size
-    file.stream.seek(0, os.SEEK_END)
-    size = file.stream.tell()
-    file.stream.seek(0)
-    if size > MAX_AVATAR_SIZE:
+    # Judge the bytes, not the name: camera photos arrive as .heic, .gif or
+    # without an extension, and a .png name over HTML was never an image.
+    raw = file.stream.read(MAX_AVATAR_SOURCE_SIZE + 1)
+    if not raw:
+        return jsonify({"ok": False, "error": "no_file"}), 400
+    if len(raw) > MAX_AVATAR_SOURCE_SIZE:
         return jsonify({"ok": False, "error": "file_too_large"}), 400
 
-    ext = file.filename.rsplit(".", 1)[1].lower()
-    content_type = AVATAR_CONTENT_TYPES.get(ext, file.mimetype or "application/octet-stream")
-    file.stream.seek(0)
-    data = file.stream.read()
-    # Store in DB (survives ephemeral FS on Render); serve via /account/avatar_file
+    if Image is None:
+        # Pillow missing (should not happen): fall back to the old rules.
+        if not _allowed_avatar(file.filename):
+            return jsonify({"ok": False, "error": "invalid_type"}), 400
+        if len(raw) > MAX_AVATAR_SIZE:
+            return jsonify({"ok": False, "error": "file_too_large"}), 400
+        ext = file.filename.rsplit(".", 1)[1].lower() if "." in file.filename else ""
+        content_type = AVATAR_CONTENT_TYPES.get(ext, file.mimetype or "image/png")
+        data = raw
+    else:
+        try:
+            data, content_type = _normalize_avatar(raw)
+        except ValueError:
+            return jsonify({"ok": False, "error": "invalid_type"}), 400
+
+    # Store in DB (survives ephemeral FS on Render). One upsert, no prior
+    # SELECT, so SQLite and PostgreSQL take the same single path.
     from app.db import connect as _db_connect
-    avatar_url = f"/account/avatar_file/{user.id}"
+
+    avatar_url = f"/account/avatar_file/{user.id}?v={int(time.time())}"
     try:
         conn = _db_connect()
         try:
-            exists = conn.execute("SELECT 1 FROM user_avatars WHERE user_id=?", (user.id,)).fetchone()
-            if exists:
-                conn.execute("UPDATE user_avatars SET data=?, content_type=? WHERE user_id=?", (data, content_type, user.id))
-            else:
-                conn.execute("INSERT INTO user_avatars (user_id, data, content_type) VALUES (?, ?, ?)", (user.id, data, content_type))
+            conn.execute(
+                "INSERT OR REPLACE INTO user_avatars (user_id, data, content_type) "
+                "VALUES (?, ?, ?)",
+                (user.id, data, content_type),
+            )
             conn.commit()
         finally:
             conn.close()
         user.update_avatar(avatar_url)
     except Exception as exc:
-        current_app.logger.error("Avatar save failed: %s", exc)
+        current_app.logger.error("Avatar save failed: %s", exc, exc_info=True)
         return jsonify({"ok": False, "error": "upload_error"}), 500
 
     return jsonify({"ok": True, "avatar_url": avatar_url})

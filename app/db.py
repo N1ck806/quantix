@@ -137,12 +137,13 @@ _NO_ID_TABLES = {
     "learning_material_access", "lms_enrollments", "lms_certificates",
     "telegram_bot_users", "daily_challenges", "learn_topic_progress",
     "learn_pending", "user_preferences", "user_reputation", "forum_votes",
-    "quantix",
+    "quantix", "user_avatars",
 }
 
 # INSERT OR REPLACE upserts: table -> conflict columns.
 _REPLACE_CONFLICTS = {
     "learn_daily": ("user_id", "day"),
+    "user_avatars": ("user_id",),
 }
 
 

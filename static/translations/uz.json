@@ -798,13 +798,13 @@
   "profile.avatar_change": "Avatarni o'zgartirish",
   "profile.avatar_change_short": "O'zgartirish",
   "profile.avatar_remove": "Avatarni o'chirish",
-  "profile.avatar_hint": "JPG, PNG yoki WEBP 2 MB gacha",
+  "profile.avatar_hint": "Telefon yoki kompyuterdagi har qanday foto",
   "profile.avatar_uploaded": "Avatar yangilandi",
   "profile.avatar_session_expired": "Sessiya tugadi. Qayta kirib, yuklashni takrorlang.",
   "profile.avatar_upload_error": "Avatarni yuklab bo'lmadi",
   "profile.avatar_delete_error": "Avatarni o'chirib bo'lmadi",
-  "profile.avatar_file_too_large": "Fayl juda katta. Maksimal hajm 2 MB",
-  "profile.avatar_invalid_type": "Faqat JPG, PNG va WEBP rasimlar ruxsat etiladi",
+  "profile.avatar_file_too_large": "Fayl juda katta. Maksimal hajm 20 MB",
+  "profile.avatar_invalid_type": "Bu fayl rasm emas",
   "profile.edit_avatar": "Avatarni tahrirlash",
   "profile.choose_file": "Faylni tanlash",
   "profile.tab_overview": "Umumiy",
@@ -1024,5 +1024,5 @@
   "home.qs_title": "30 soniyada boshlang",
   "home.qs_text": "Laboratoriyani oching, vositani tanlang, ma'lumot kiriting — natija va grafik oling.",
   "error.413_title": "Fayl juda katta",
-  "error.413_text": "Yuklangan fayl ruxsat etilgan hajmdan oshib ketdi. Kichraytirib qayta urinib ko‘ring — avatarlar 2 MB gacha qabul qilinadi."
+  "error.413_text": "Yuklangan fayl ruxsat etilgan hajmdan oshib ketdi. Kichraytirib qayta urinib ko‘ring — avatarlar 20 MB gacha qabul qilinadi."
 }

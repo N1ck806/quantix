@@ -16,6 +16,7 @@ aiogram>=3.13,<4
 # Branded PDF report (/report/quantix.pdf) — pdf_report.py
 reportlab>=4.0
 Pillow>=10.0
+pillow-heif>=0.18,<2
 # Production server on free hosting (Render/Railway/Fly): gunicorn wsgi:app
 gunicorn>=22,<24; sys_platform != "win32"
 # PostgreSQL driver for Supabase (DATABASE_URL); SQLite stays the local fallback.

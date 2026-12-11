@@ -210,8 +210,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const avatarEditBtn = document.querySelector('.avatar-edit-btn');
   const avatarChangeBtn = document.querySelector('.avatar-change-btn');
 
-  const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
-  const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+  const AVATAR_MAX_BYTES = 20 * 1024 * 1024;
+  const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/tiff', 'image/heic', 'image/heif', ''];
+  const AVATAR_TARGET_DIMENSION = 640;
+  const AVATAR_TARGET_BYTES = 900 * 1024;
 
   // The token lives in a hidden form field on the profile page and in the
   // shared <meta> everywhere else; read whichever exists so the cabinet and
@@ -257,8 +259,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const avatarErrorMessage = (code) => {
-    if (code === 'file_too_large') return t('profile.avatar_file_too_large', 'Файл слишком большой. Максимальный размер 2 МБ');
-    if (code === 'invalid_type') return t('profile.avatar_invalid_type', 'Разрешены только JPG, PNG и WEBP');
+    if (code === 'file_too_large') return t('profile.avatar_file_too_large', 'Файл слишком большой. Максимальный размер 20 МБ');
+    if (code === 'invalid_type') return t('profile.avatar_invalid_type', 'Этот файл не является изображением');
     if (code === 'auth_required') return t('profile.avatar_session_expired', 'Сессия истекла. Войдите снова и повторите загрузку.');
     if (code === 'csrf_failed') return t('profile.avatar_session_expired', 'Сессия истекла. Войдите снова и повторите загрузку.');
     return t('profile.avatar_upload_error', 'Не удалось загрузить аватар');
@@ -273,13 +275,70 @@ document.addEventListener('DOMContentLoaded', () => {
         node.src = src;
       } else {
         const img = document.createElement('img');
-        img.className = 'account-avatar';
+        img.className = node.classList.contains('cab-avatar') ? 'account-avatar cab-avatar' : 'account-avatar';
         img.src = src;
         img.alt = 'Avatar';
         img.draggable = false;
         node.parentNode.replaceChild(img, node);
       }
     });
+  };
+
+  // The server judges the image bytes and shrinks them; the browser only
+  // has to avoid the old stupid mistakes: empty MIME types from phones,
+  // 8 MB camera originals, and a duplicate request after a network hiccup
+  // (Render cold start answers slowly or drops the first try).
+  const prepareAvatarFile = async (file) => {
+    try {
+      if (file.size <= AVATAR_TARGET_BYTES) return file;
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, AVATAR_TARGET_DIMENSION / Math.max(bitmap.width, bitmap.height));
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+      let quality = 0.88;
+      let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      while (blob && blob.size > AVATAR_TARGET_BYTES && quality > 0.45) {
+        quality -= 0.12;
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      }
+      if (!blob) return file;
+      return new File([blob], 'avatar.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+    } catch (error) {
+      return file;
+    }
+  };
+
+  const sendAvatar = async (file, token, attempt = 0) => {
+    const formData = new FormData();
+    formData.append('csrf_token', token);
+    formData.append('avatar', file, file.name || 'avatar');
+    try {
+      const resp = await fetch('/account/avatar', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': token },
+        body: formData,
+        credentials: 'same-origin',
+      });
+      const data = await readAvatarResponse(resp);
+      // A waking free server often answers 502/503 to the first request.
+      if (attempt === 0 && (resp.status === 502 || resp.status === 503 || resp.status === 504)) {
+        await new Promise((resolve) => setTimeout(resolve, 3500));
+        return sendAvatar(file, token, 1);
+      }
+      return { resp, data };
+    } catch (error) {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 3500));
+        return sendAvatar(file, token, 1);
+      }
+      throw error;
+    }
   };
 
   if (avatarFileInput && (avatarEditBtn || avatarChangeBtn)) {
@@ -297,9 +356,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const file = avatarFileInput.files[0];
       if (!file) return;
 
-      // Validate before spending a request: the old code uploaded anything and
-      // only then learned the type or size was wrong.
-      if (!AVATAR_TYPES.includes(file.type)) {
+      // Do not judge a phone photo by the MIME label the browser guessed.
+      // The server opens the real bytes; here we only stop absurd inputs.
+      if (file.type && !file.type.toLowerCase().startsWith('image/')) {
         showToast(avatarErrorMessage('invalid_type'), 'error');
         avatarFileInput.value = '';
         return;
@@ -310,22 +369,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const formData = new FormData();
-      formData.append('avatar', file);
-
-      const btn = avatarEditBtn || avatarChangeBtn;
       const avatarRoot = document.querySelector('[data-avatar-root]');
-      const originalHTML = btn ? btn.innerHTML : '';
-      if (btn) btn.disabled = true;
       if (avatarRoot) avatarRoot.classList.add('is-uploading');
 
       try {
-        const resp = await fetch('/account/avatar', {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': avatarCsrf() },
-          body: formData,
-        });
-        const data = await readAvatarResponse(resp);
+        const preparedFile = await prepareAvatarFile(file);
+        const { resp, data } = await sendAvatar(preparedFile, avatarCsrf());
         if (resp.ok && data.ok && data.avatar_url) {
           setAvatarEverywhere(data.avatar_url);
           showToast(t('profile.avatar_uploaded', 'Аватар обновлён'), 'success');
@@ -335,7 +384,6 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (error) {
         showToast(t('profile.avatar_upload_error', 'Не удалось загрузить аватар'), 'error');
       } finally {
-        if (btn) btn.disabled = false;
         if (avatarRoot) avatarRoot.classList.remove('is-uploading');
         avatarFileInput.value = '';
       }

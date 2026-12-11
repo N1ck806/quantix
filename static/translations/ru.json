@@ -798,13 +798,13 @@
   "profile.avatar_change": "Сменить аватар",
   "profile.avatar_change_short": "Сменить",
   "profile.avatar_remove": "Удалить аватар",
-  "profile.avatar_hint": "JPG, PNG или WEBP до 2 МБ",
+  "profile.avatar_hint": "Любое фото с телефона или компьютера",
   "profile.avatar_uploaded": "Аватар обновлён",
   "profile.avatar_session_expired": "Сессия истекла. Войдите снова и повторите загрузку.",
   "profile.avatar_upload_error": "Не удалось загрузить аватар",
   "profile.avatar_delete_error": "Не удалось удалить аватар",
-  "profile.avatar_file_too_large": "Файл слишком большой. Максимальный размер 2 МБ",
-  "profile.avatar_invalid_type": "Разрешены только JPG, PNG и WEBP",
+  "profile.avatar_file_too_large": "Файл слишком большой. Максимальный размер 20 МБ",
+  "profile.avatar_invalid_type": "Этот файл не является изображением",
   "profile.edit_avatar": "Редактировать аватар",
   "profile.choose_file": "Выбрать файл",
   "profile.tab_overview": "Обзор",
@@ -1024,5 +1024,5 @@
   "home.qs_title": "Начните за 30 секунд",
   "home.qs_text": "Откройте лабораторию, выберите инструмент, введите данные — получите результат и график.",
   "error.413_title": "Файл слишком большой",
-  "error.413_text": "Загруженный файл превышает допустимый размер. Уменьшите его и попробуйте снова — аватары принимаются до 2 МБ."
+  "error.413_text": "Загруженный файл превышает допустимый размер. Уменьшите его и попробуйте снова — аватары принимаются до 20 МБ."
 }

@@ -3,11 +3,11 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cabinet.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cabinet.css') }}?v=8">
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/pages/account.js') }}"></script>
-<script src="{{ url_for('static', filename='js/pages/cabinet.js') }}?v=7"></script>
+<script src="{{ url_for('static', filename='js/pages/cabinet.js') }}?v=8"></script>
 {% endblock %}
 {% block content %}
 <div class="account-page cab-page">
@@ -51,7 +51,7 @@
           <span class="cab-avatar__status" title="Аккаунт активен"></span>
           <form class="avatar-upload-form" id="avatarUploadForm" method="POST" enctype="multipart/form-data" style="display:none;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="file" name="avatar" id="avatarFileInput" accept="image/png,image/jpeg,image/jpg,image/webp">
+            <input type="file" name="avatar" id="avatarFileInput" accept="image/*,.heic,.heif">
           </form>
           {% if user.avatar %}
             <button class="cab-avatar-remove avatar-remove-btn" type="button" data-i18n="profile.avatar_remove">Удалить аватар</button>
