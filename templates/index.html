@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Quantix — математическая платформа{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=9">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=2">
 {% endblock %}
 {% block content %}
@@ -100,7 +100,6 @@
   <section id="features" class="qx-section qx-modules reveal-on-scroll">
     <div class="container">
       <header class="qx-head">
-        <span class="qx-head__index">01</span>
         <div class="qx-head__text">
           <h2 data-i18n="home.features_title">Всё, что нужно для математики</h2>
           <p data-i18n="home.features_sub">Выжимка возможностей платформы — от теории до вычислений и визуализаций.</p>
@@ -110,7 +109,7 @@
 
       <div class="qx-bento">
         <article class="qx-mod qx-mod--wide qx-reveal-item">
-          <span class="qx-mod__no">01</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 3h6M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">∫ f(x) dx</span>
           <h3 data-i18n="home.p_lab_title">Лаборатория</h3>
@@ -119,7 +118,7 @@
         </article>
 
         <article class="qx-mod qx-mod--wide qx-reveal-item">
-          <span class="qx-mod__no">02</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">∑ xᵢ</span>
           <h3 data-i18n="home.p_lib_title">Библиотека</h3>
@@ -128,7 +127,7 @@
         </article>
 
         <article class="qx-mod qx-reveal-item">
-          <span class="qx-mod__no">03</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M22 10v6M2 10l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">f(x) → y</span>
           <h3 data-i18n="home.p_learn_title">Обучение</h3>
@@ -137,7 +136,7 @@
         </article>
 
         <article class="qx-mod qx-reveal-item">
-          <span class="qx-mod__no">04</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">z = f(x, y)</span>
           <h3 data-i18n="home.p_3d_title">3D-визуализации</h3>
@@ -146,7 +145,7 @@
         </article>
 
         <article class="qx-mod qx-reveal-item">
-          <span class="qx-mod__no">05</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">√2 ≈ 1.414</span>
           <h3 data-i18n="home.p_daily_title">Ежедневная практика</h3>
@@ -155,7 +154,7 @@
         </article>
 
         <article class="qx-mod qx-reveal-item">
-          <span class="qx-mod__no">06</span>
+          
           <span class="qx-mod__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="13.5" cy="6.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 10.5c1.5 0 2.5 1 2.5 2.5v6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 19l4-4 3 3 4-6 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="qx-mod__formula" aria-hidden="true">Aa · 0123</span>
           <h3 data-i18n="home.p_cust_title">Кастомизация</h3>
@@ -184,7 +183,6 @@
   <section id="workflow" class="qx-section qx-flow reveal-on-scroll">
     <div class="container">
       <header class="qx-head">
-        <span class="qx-head__index">02</span>
         <div class="qx-head__text">
           <h2 data-i18n="home.workflow_title">Как это работает</h2>
           <p data-i18n="home.workflow_sub">Четыре шага от идеи до результата.</p>
@@ -192,7 +190,7 @@
       </header>
       <ol class="qx-track">
         <li class="qx-step qx-reveal-item">
-          <span class="qx-step__num">01</span>
+          
           <div class="qx-step__body">
             <span class="qx-step__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
             <h3 data-i18n="home.w1_title">Изучите теорию</h3>
@@ -200,7 +198,7 @@
           </div>
         </li>
         <li class="qx-step qx-reveal-item">
-          <span class="qx-step__num">02</span>
+          
           <div class="qx-step__body">
             <span class="qx-step__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 3h6M10 3v6l-4.2 7.8A2.2 2.2 0 0 0 7.8 20h8.4a2.2 2.2 0 0 0 2-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
             <h3 data-i18n="home.w2_title">Посчитайте</h3>
@@ -208,7 +206,7 @@
           </div>
         </li>
         <li class="qx-step qx-reveal-item">
-          <span class="qx-step__num">03</span>
+          
           <div class="qx-step__body">
             <span class="qx-step__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4v16M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 15l4-5 3 3 5-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <h3 data-i18n="home.w3_title">Визуализируйте</h3>
@@ -216,7 +214,7 @@
           </div>
         </li>
         <li class="qx-step qx-reveal-item">
-          <span class="qx-step__num">04</span>
+          
           <div class="qx-step__body">
             <span class="qx-step__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <h3 data-i18n="home.w4_title">Закрепите</h3>
@@ -231,7 +229,6 @@
   <section id="tools" class="qx-section qx-tools reveal-on-scroll">
     <div class="container">
       <header class="qx-head">
-        <span class="qx-head__index">03</span>
         <div class="qx-head__text">
           <h2 data-i18n="home.tools_title">Инструменты лаборатории</h2>
           <p data-i18n="home.tools_sub">Более 40 инструментов по 9 разделам — выберите категорию.</p>
@@ -274,7 +271,6 @@
   <section id="directions" class="qx-section qx-directions reveal-on-scroll">
     <div class="container">
       <header class="qx-head">
-        <span class="qx-head__index">04</span>
         <div class="qx-head__text">
           <h2 data-i18n="directions.title">Направления</h2>
           <p data-i18n="directions.sub">Выберите раздел: теория и формулы — в библиотеке, вычисления — в лаборатории.</p>
@@ -282,17 +278,16 @@
       </header>
       <div class="dir-grid dir-grid--six qx-dirs">
         {% set dirs = [
-          ('linear-algebra', 'matrix', '#3de0c8', '01', 'Матрицы', 'dir.matrix', 'Преобразования, определители, системы уравнений, собственные значения.', 'dir.matrix.desc'),
-          ('calculus', 'calculus', '#8b7cff', '02', 'Математический анализ', 'dir.calc', 'Производные, интегралы, пределы, исследование функций.', 'dir.calc.desc'),
-          ('regression', 'regression', '#4cc9f0', '03', 'Регрессия', 'dir.reg', 'Метод наименьших квадратов, остатки, коэффициент детерминации R².', 'dir.reg.desc'),
-          ('geometry', 'geometry', '#ffd166', '04', 'Геометрия', 'dir.geometry', 'Векторы, расстояния, площади, объёмы и аналитическая геометрия.', 'dir.geometry.desc'),
-          ('probability', 'probability', '#ff7eb6', '05', 'Вероятность', 'dir.probability', 'Комбинаторика, распределения, описательная статистика и Байес.', 'dir.probability.desc'),
-          ('numerical-methods', 'numerical', '#06d6a0', '06', 'Численные методы', 'dir.numerical', 'Корни, интегралы, производные, интерполяция и дифференциальные уравнения.', 'dir.numerical.desc')
+          ('linear-algebra', 'matrix', '#3de0c8', 'Матрицы', 'dir.matrix', 'Преобразования, определители, системы уравнений, собственные значения.', 'dir.matrix.desc'),
+          ('calculus', 'calculus', '#8b7cff', 'Математический анализ', 'dir.calc', 'Производные, интегралы, пределы, исследование функций.', 'dir.calc.desc'),
+          ('regression', 'regression', '#4cc9f0', 'Регрессия', 'dir.reg', 'Метод наименьших квадратов, остатки, коэффициент детерминации R².', 'dir.reg.desc'),
+          ('geometry', 'geometry', '#ffd166', 'Геометрия', 'dir.geometry', 'Векторы, расстояния, площади, объёмы и аналитическая геометрия.', 'dir.geometry.desc'),
+          ('probability', 'probability', '#ff7eb6', 'Вероятность', 'dir.probability', 'Комбинаторика, распределения, описательная статистика и Байес.', 'dir.probability.desc'),
+          ('numerical-methods', 'numerical', '#06d6a0', 'Численные методы', 'dir.numerical', 'Корни, интегралы, производные, интерполяция и дифференциальные уравнения.', 'dir.numerical.desc')
         ] %}
-        {% for slug, kind, accent, index, title, key, desc, desc_key in dirs %}
+        {% for slug, kind, accent, title, key, desc, desc_key in dirs %}
         <a class="dir-card qx-dir qx-reveal-item" style="--dir-accent:{{ accent }}" href="{{ url_for('library.section', slug=slug) }}">
           <div class="dir-card__media dir-card__media--svg" data-dir-kind="{{ kind }}">
-            <span class="dir-card__index" aria-hidden="true">{{ index }}</span>
           </div>
           <div class="qx-dir__body">
             <h3 data-i18n="{{ key }}">{{ title }}</h3>
@@ -325,7 +320,6 @@
   <section id="audience" class="qx-section qx-audience reveal-on-scroll">
     <div class="container">
       <header class="qx-head">
-        <span class="qx-head__index">05</span>
         <div class="qx-head__text">
           <h2 data-i18n="home.audience_title">Для кого Quantix</h2>
           <p data-i18n="home.audience_sub">Ученики, студенты, преподаватели и все, кто считает.</p>

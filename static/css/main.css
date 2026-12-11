@@ -1419,3 +1419,10 @@ html[data-animations-off="1"] .qx-console.is-float,
 html[data-animations-off="1"] .qx-quick__card.is-float,
 html[data-animations-off="1"] .qx-finale__card.is-float { animation: none !important; }
 
+/* Home cards: no 01/02 numbering. Icons sit centered, no empty top row. */
+.qx-mod__no, .qx-step__num, .qx-head__index, .dir-card__index { display: none !important; }
+.qx-mod { padding-top: 22px; }
+.qx-mod__icon { margin: 0 auto; }
+.qx-head { gap: 0; }
+
+.qx-lno { display: none !important; }
