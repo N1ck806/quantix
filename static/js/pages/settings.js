@@ -816,7 +816,9 @@
       '</section>'
     );
     panel.querySelector('[data-sync-push]').addEventListener('click', function () {
-      P.sync.push();
+      // Bound network save: repeated clicks within a short window do not
+      // fire many requests — one save is debounced and the rest are ignored.
+      saveTimer({ preview: P.all(), immediate: false });
       toast('Сохраняем настройки в аккаунте');
     });
     panel.querySelector('[data-sync-reload]').addEventListener('click', async function () {
