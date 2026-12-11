@@ -1259,3 +1259,30 @@ html[data-theme="light"] .site-header {
   .site-header .nav-item:hover .nav-item__icon { transform: none; }
   .profile-menu__link:hover svg { transform: none; }
 }
+
+/* ===== Language button as a round flag (no text) ===== */
+.lang-switch__flag { display: inline-flex; flex: 0 0 auto; line-height: 0; }
+.lang-switch__flag[hidden] { display: none !important; }
+.lang-switch__flag svg { display: block; border-radius: 50%; }
+.lang-switch__btn { gap: 5px; padding: 3px 8px 3px 4px; }
+.lang-switch__btn .lang-switch__flag svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lang-switch__btn:hover .lang-switch__flag.is-on svg { transform: scale(1.14) rotate(-6deg); }
+.lang-switch__btn:active .lang-switch__flag.is-on svg { transform: scale(0.92); }
+.lang-switch.lang-changing .lang-switch__flag.is-on svg { animation: langFlagFlip 0.45s var(--ease); }
+@keyframes langFlagFlip {
+  0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  45% { transform: rotateY(90deg) scale(0.85); opacity: 0.25; }
+  55% { transform: rotateY(-90deg) scale(0.85); opacity: 0.25; }
+  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+}
+.lang-switch__menu li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.lang-switch__menu li .lang-switch__flag svg { width: 20px; height: 20px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lang-switch__menu li:hover .lang-switch__flag svg { transform: scale(1.18) rotate(-6deg); }
+.lang-switch__menu li.is-active::after { right: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch__btn .lang-switch__flag svg,
+  .lang-switch__btn:hover .lang-switch__flag.is-on svg,
+  .lang-switch__menu li .lang-switch__flag svg,
+  .lang-switch__menu li:hover .lang-switch__flag svg,
+  .lang-switch.lang-changing .lang-switch__flag.is-on svg { animation: none !important; transition: none !important; transform: none !important; }
+}

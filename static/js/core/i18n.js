@@ -147,8 +147,21 @@
     updateUI() {
       const root = document.getElementById('lang-switch');
       if (!root) return;
-      const code = root.querySelector('.lang-switch__code');
-      if (code) code.textContent = this.lang.toUpperCase();
+      const LANG_NAMES = { ru: 'Русский', uz: "O'zbek", en: 'English' };
+      root.querySelectorAll('.lang-switch__flag').forEach((flag) => {
+        if (flag.closest('.lang-switch__menu')) return;
+        const match = /(?:^|--)((?:ru|en|uz))$/.exec(flag.className || '');
+        const code = match ? match[1] : '';
+        const active = code === this.lang;
+        flag.toggleAttribute('hidden', !active);
+        flag.classList.toggle('is-on', active);
+      });
+      const btn = root.querySelector('.lang-switch__btn');
+      if (btn) {
+        const name = LANG_NAMES[this.lang] || this.lang.toUpperCase();
+        btn.setAttribute('aria-label', 'Язык: ' + name);
+        btn.title = name;
+      }
       root.querySelectorAll('.lang-switch__menu li').forEach((li) => {
         const active = li.dataset.value === this.lang;
         li.classList.toggle('is-active', active);
