@@ -55,9 +55,10 @@
       transparent 1px 16px);
   --qx-bg-gradient:
     linear-gradient(135deg,
-      color-mix(in srgb, var(--bg-base) 58%, rgba(var(--bg-rgb-2), 0.9) 42%),
+      rgba(var(--bg-rgb-2), 0.44) 0%,
+      rgba(var(--bg-rgb-2), 0.14) 34%,
       var(--bg-base) 58%,
-      color-mix(in srgb, var(--bg-base) 72%, rgba(var(--bg-rgb-3), 0.9) 28%));
+      rgba(var(--bg-rgb-3), 0.3) 100%);
 
 
 
@@ -264,7 +265,7 @@ html[data-preset="graphite"] {
   --accent-2: #d09a5c;
 
   --accent-3: #6b8ba4;
-  --qx-bg-gradient: linear-gradient(135deg, color-mix(in srgb, var(--bg-base) 58%, rgba(var(--bg-rgb-2), 0.9) 42%), var(--bg-base) 58%, color-mix(in srgb, var(--bg-base) 72%, rgba(var(--bg-rgb-3), 0.9) 28%));
+  --qx-bg-gradient: linear-gradient(135deg, rgba(var(--bg-rgb-2), 0.52) 0%, rgba(var(--bg-rgb-2), 0.16) 34%, var(--bg-base) 58%, rgba(var(--bg-rgb-3), 0.34) 100%);
 
   --qx-bg-filter: none;
 
@@ -301,7 +302,7 @@ html[data-preset="slate"] {
   --accent-2: #59c2c9;
 
   --accent-3: #8c9cb8;
-  --qx-bg-gradient: radial-gradient(52rem 30rem at 12% -6%, rgba(var(--bg-rgb-1), 0.5), transparent 62%), radial-gradient(46rem 30rem at 95% 105%, rgba(var(--bg-rgb-2), 0.42), transparent 60%), linear-gradient(160deg, #0d1622, var(--bg-base) 65%);
+  --qx-bg-gradient: radial-gradient(58rem 34rem at 10% -6%, rgba(var(--bg-rgb-1), 0.72), transparent 62%), radial-gradient(50rem 32rem at 96% 104%, rgba(var(--bg-rgb-2), 0.62), transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--bg-base) 62%, rgba(var(--bg-rgb-1), 0.9) 38%), var(--bg-base) 68%);
 
   --qx-bg-filter: saturate(0.6) brightness(0.94) hue-rotate(-8deg);
 
@@ -340,7 +341,7 @@ html[data-preset="ink"] {
   --accent-2: #8f9aa6;
 
   --accent-3: #6f7883;
-  --qx-bg-gradient: radial-gradient(44rem 26rem at 80% -8%, rgba(var(--bg-rgb-3), 0.18), transparent 60%), linear-gradient(180deg, #050607 0%, #0a0c0f 52%, #12161c 100%);
+  --qx-bg-gradient: radial-gradient(52rem 30rem at 50% -10%, rgba(var(--bg-rgb-1), 0.42), transparent 62%), linear-gradient(180deg, #2a2f36 0%, #14171c 46%, #1e232b 100%);
 
   --qx-bg-filter: grayscale(1) brightness(0.78) contrast(1.04);
 
@@ -387,7 +388,7 @@ html[data-preset="umber"] {
   --accent-2: #b8703f;
 
   --accent-3: #c4a87c;
-  --qx-bg-gradient: linear-gradient(135deg, color-mix(in srgb, var(--bg-base) 55%, rgba(var(--bg-rgb-1), 0.95) 45%), var(--bg-base) 62%, color-mix(in srgb, var(--bg-base) 68%, rgba(var(--bg-rgb-2), 0.95) 32%));
+  --qx-bg-gradient: linear-gradient(135deg, rgba(var(--bg-rgb-1), 0.62) 0%, rgba(var(--bg-rgb-1), 0.2) 36%, var(--bg-base) 60%, rgba(var(--bg-rgb-2), 0.5) 100%);
 
   --qx-bg-filter: sepia(0.16) saturate(0.9) brightness(0.95);
 
@@ -446,10 +447,11 @@ html[data-animations-off="1"] .qx-bg__art { transition: none; }
    invisible detail, so lift it and let the scrim do the work. */
 
 @media (max-width: 640px) {
-
   .qx-bg__art { background-position: 22% top; background-size: 140% auto; }
-
 }
+/* Gradients always cover the whole screen, on every width. */
+html[data-bg-mode="gradient"] .qx-bg__art,
+html[data-bg-mode="pattern"] .qx-bg__art { background-size: cover; background-position: center top; }
 
 /* 5. Neon — vivid purple + cyan on near-black. */
 html[data-preset="neon"] {
@@ -460,7 +462,7 @@ html[data-preset="neon"] {
   --accent: #a855f7;
   --accent-2: #22d3ee;
   --accent-3: #ec4899;
-  --qx-bg-gradient: radial-gradient(56rem 34rem at 10% 0%, rgba(var(--bg-rgb-1), 0.55), transparent 62%), radial-gradient(50rem 34rem at 96% 96%, rgba(var(--bg-rgb-2), 0.48), transparent 60%), radial-gradient(36rem 24rem at 70% 30%, rgba(var(--bg-rgb-3), 0.3), transparent 65%), linear-gradient(140deg, #0d0918, var(--bg-base) 70%);
+  --qx-bg-gradient: radial-gradient(58rem 36rem at 8% -4%, rgba(var(--bg-rgb-1), 0.8), transparent 62%), radial-gradient(52rem 34rem at 98% 100%, rgba(var(--bg-rgb-2), 0.7), transparent 60%), radial-gradient(38rem 26rem at 68% 28%, rgba(var(--bg-rgb-3), 0.5), transparent 64%), linear-gradient(140deg, #241040, var(--bg-base) 72%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -479,7 +481,7 @@ html[data-preset="forest"] {
   --accent: #22c55e;
   --accent-2: #84cc16;
   --accent-3: #10b981;
-  --qx-bg-gradient: radial-gradient(52rem 32rem at 12% -8%, rgba(var(--bg-rgb-1), 0.5), transparent 62%), radial-gradient(44rem 30rem at 92% 100%, rgba(var(--bg-rgb-2), 0.42), transparent 60%), linear-gradient(150deg, #07130c, var(--bg-base) 68%);
+  --qx-bg-gradient: radial-gradient(56rem 34rem at 8% -8%, rgba(var(--bg-rgb-1), 0.72), transparent 62%), radial-gradient(48rem 32rem at 96% 102%, rgba(var(--bg-rgb-2), 0.6), transparent 60%), linear-gradient(150deg, #0e2c18, var(--bg-base) 68%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -498,7 +500,7 @@ html[data-preset="ocean"] {
   --accent: #0ea5e9;
   --accent-2: #38bdf8;
   --accent-3: #6366f1;
-  --qx-bg-gradient: linear-gradient(165deg, color-mix(in srgb, var(--bg-base) 52%, rgba(var(--bg-rgb-1), 0.95) 48%), var(--bg-base) 60%, color-mix(in srgb, var(--bg-base) 66%, rgba(var(--bg-rgb-3), 0.9) 34%));
+  --qx-bg-gradient: linear-gradient(165deg, rgba(var(--bg-rgb-1), 0.68) 0%, rgba(var(--bg-rgb-1), 0.2) 36%, var(--bg-base) 60%, rgba(var(--bg-rgb-3), 0.55) 100%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -517,7 +519,7 @@ html[data-preset="sunset"] {
   --accent: #f97316;
   --accent-2: #fb7185;
   --accent-3: #facc15;
-  --qx-bg-gradient: radial-gradient(48rem 28rem at 50% -12%, rgba(var(--bg-rgb-3), 0.4), transparent 62%), linear-gradient(180deg, #2a140b, #17100c 55%, color-mix(in srgb, var(--bg-base) 70%, rgba(var(--bg-rgb-2), 0.9) 30%));
+  --qx-bg-gradient: radial-gradient(56rem 32rem at 50% -14%, rgba(var(--bg-rgb-3), 0.68), transparent 62%), radial-gradient(44rem 28rem at 92% 104%, rgba(var(--bg-rgb-2), 0.55), transparent 60%), linear-gradient(180deg, #7a2d10, #2b170c 52%, rgba(var(--bg-rgb-1), 0.45) 130%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -536,7 +538,7 @@ html[data-preset="rose"] {
   --accent: #ec4899;
   --accent-2: #f472b6;
   --accent-3: #c084fc;
-  --qx-bg-gradient: radial-gradient(52rem 32rem at 14% -6%, rgba(var(--bg-rgb-1), 0.52), transparent 62%), radial-gradient(44rem 30rem at 94% 102%, rgba(var(--bg-rgb-3), 0.4), transparent 60%), linear-gradient(155deg, #1c0a16, var(--bg-base) 68%);
+  --qx-bg-gradient: radial-gradient(56rem 34rem at 10% -8%, rgba(var(--bg-rgb-1), 0.74), transparent 62%), radial-gradient(48rem 32rem at 96% 104%, rgba(var(--bg-rgb-3), 0.6), transparent 60%), linear-gradient(155deg, #52102f, var(--bg-base) 68%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -555,7 +557,7 @@ html[data-preset="mono"] {
   --accent: #e5e5e5;
   --accent-2: #a3a3a3;
   --accent-3: #737373;
-  --qx-bg-gradient: linear-gradient(135deg, #171717, #0b0b0b 55%, #1c1c1c 100%);
+  --qx-bg-gradient: linear-gradient(135deg, #4a4a4a 0%, #232323 42%, #0b0b0b 62%, #3d3d3d 100%);
   --qx-bg-filter: grayscale(1) brightness(0.9);
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -574,7 +576,7 @@ html[data-preset="cyber"] {
   --accent: #00ff9d;
   --accent-2: #00b8ff;
   --accent-3: #ff0080;
-  --qx-bg-gradient: radial-gradient(44rem 26rem at 8% -6%, rgba(var(--bg-rgb-1), 0.42), transparent 60%), radial-gradient(42rem 28rem at 96% 104%, rgba(var(--bg-rgb-3), 0.32), transparent 62%), linear-gradient(120deg, #04101c, #050810 60%, #0a0820);
+  --qx-bg-gradient: radial-gradient(50rem 30rem at 6% -8%, rgba(var(--bg-rgb-1), 0.6), transparent 60%), radial-gradient(48rem 32rem at 98% 104%, rgba(var(--bg-rgb-2), 0.62), transparent 60%), radial-gradient(40rem 26rem at 70% 20%, rgba(var(--bg-rgb-3), 0.45), transparent 62%), linear-gradient(120deg, #05331f, #050810 58%, #0a1e52);
   --qx-bg-filter: none;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -593,7 +595,7 @@ html[data-preset="gold"] {
   --accent: #f59e0b;
   --accent-2: #fbbf24;
   --accent-3: #d97706;
-  --qx-bg-gradient: radial-gradient(50rem 30rem at 18% -8%, rgba(var(--bg-rgb-1), 0.46), transparent 62%), linear-gradient(150deg, #1d1607, var(--bg-base) 65%, #241a08);
+  --qx-bg-gradient: radial-gradient(56rem 32rem at 14% -10%, rgba(var(--bg-rgb-1), 0.68), transparent 62%), radial-gradient(44rem 28rem at 94% 104%, rgba(var(--bg-rgb-2), 0.5), transparent 60%), linear-gradient(150deg, #6b4408, var(--bg-base) 66%);
   --qx-bg-filter: none;
   --radius-sm: 6px;
   --radius-md: 12px;
@@ -612,17 +614,17 @@ html[data-preset="gold"] {
  * ----------------------------------------------------------------------- */
 html[data-gradient="aurora"] {
   --qx-bg-gradient:
-    radial-gradient(60rem 36rem at 15% -10%, rgba(var(--bg-rgb-1), 0.55), transparent 60%),
-    radial-gradient(50rem 32rem at 90% 10%, rgba(var(--bg-rgb-2), 0.45), transparent 62%),
-    radial-gradient(44rem 30rem at 55% 112%, rgba(var(--bg-rgb-3), 0.35), transparent 60%),
+    radial-gradient(60rem 36rem at 15% -10%, rgba(var(--bg-rgb-1), 0.8), transparent 60%),
+    radial-gradient(50rem 32rem at 90% 10%, rgba(var(--bg-rgb-2), 0.7), transparent 62%),
+    radial-gradient(44rem 30rem at 55% 112%, rgba(var(--bg-rgb-3), 0.55), transparent 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--bg-base) 82%, rgb(var(--bg-rgb-1)) 18%), var(--bg-base));
 }
 html[data-gradient="mesh"] {
   --qx-bg-gradient:
     radial-gradient(26rem 20rem at 18% 22%, rgba(var(--bg-rgb-1), 0.5), transparent 65%),
-    radial-gradient(24rem 18rem at 82% 18%, rgba(var(--bg-rgb-2), 0.45), transparent 65%),
+    radial-gradient(24rem 18rem at 82% 18%, rgba(var(--bg-rgb-2), 0.7), transparent 65%),
     radial-gradient(28rem 22rem at 70% 78%, rgba(var(--bg-rgb-3), 0.4), transparent 65%),
-    radial-gradient(22rem 18rem at 22% 84%, rgba(var(--bg-rgb-2), 0.35), transparent 65%),
+    radial-gradient(22rem 18rem at 22% 84%, rgba(var(--bg-rgb-2), 0.55), transparent 65%),
     linear-gradient(180deg, var(--bg-base), var(--bg-base));
 }
 html[data-gradient="linear"] {
@@ -641,7 +643,7 @@ html[data-gradient="diagonal"] {
 }
 html[data-gradient="radial"] {
   --qx-bg-gradient:
-    radial-gradient(circle at 50% 28%, rgba(var(--bg-rgb-1), 0.55), transparent 62%),
+    radial-gradient(circle at 50% 28%, rgba(var(--bg-rgb-1), 0.8), transparent 62%),
     radial-gradient(40rem 26rem at 88% 96%, rgba(var(--bg-rgb-2), 0.4), transparent 62%),
     linear-gradient(180deg, var(--bg-base), var(--bg-base));
 }
