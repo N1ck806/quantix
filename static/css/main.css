@@ -111,6 +111,10 @@
   transform: translateX(2px);
 }
 
+@media (hover: none), (pointer: coarse) {
+  .qx-mod:hover, .qx-aud__card:hover, .dir-card:hover { transform: none; }
+}
+
 /* ==========================================================================
    Hero
    ========================================================================== */
@@ -964,8 +968,13 @@
 }
 
 /* Motion preferences ------------------------------------------------------ */
+@media (hover: none), (pointer: coarse) {
+  .qx-mod:hover, .qx-aud__card:hover, .dir-card:hover, .tool-chip:hover { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dir-svg { transform: none !important; }
+  .qx-mod.is-tilting, .qx-aud__card.is-tilting, .qx-dir.is-tilting, .tool-chip.is-tilting, .qx-console.is-tilting { transform: none !important; }
   .qx-console, .qx-spark__line, .qx-spark__area, .qs-line, .qx-eyebrow__dot { animation: none !important; }
   .qx-spark__line { stroke-dashoffset: 0; }
   .qx-spark__area { opacity: 1; }
@@ -1338,3 +1347,24 @@ html[data-animations-off="1"] .qx-marquee.is-animated { animation: none !importa
   bottom: 8px !important;
   margin: 0 !important;
 }
+
+
+/* ==========================================================================
+   Physical tilt polish — cards turn toward the pointer, lift a little and
+   settle back. Home JS writes the transform; the rules below only guard
+   motion settings and touch screens.
+   ========================================================================== */
+.qx-mod, .qx-aud__card, .qx-dir, .tool-chip, .qx-console { transform-style: preserve-3d; }
+.qx-mod.is-tilting, .qx-aud__card.is-tilting, .qx-dir.is-tilting, .tool-chip.is-tilting, .qx-console.is-tilting { will-change: transform; }
+.tool-chip.is-tilting { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (hover: none), (pointer: coarse) {
+  .qx-mod.is-tilting, .qx-aud__card.is-tilting, .qx-dir.is-tilting, .tool-chip.is-tilting, .qx-console.is-tilting { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qx-mod.is-tilting, .qx-aud__card.is-tilting, .qx-dir.is-tilting, .tool-chip.is-tilting, .qx-console.is-tilting { transform: none !important; }
+}
+html[data-animations-off="1"] .qx-mod.is-tilting,
+html[data-animations-off="1"] .qx-aud__card.is-tilting,
+html[data-animations-off="1"] .qx-dir.is-tilting,
+html[data-animations-off="1"] .tool-chip.is-tilting,
+html[data-animations-off="1"] .qx-console.is-tilting { transform: none !important; }

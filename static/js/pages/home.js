@@ -186,18 +186,103 @@
     update();
   }
 
-  /* ---------- 3D tilt on cards (subtle) ---------- */
+  /* ---------- 3D tilt: the card turns a little toward the pointer ---------- */
+  /* The card follows the pointer with a small angle, lifts slightly and
+     settles back smoothly when the pointer leaves. Touch and reduced
+     motion never tilt. */
   function initTilt() {
     if (animationsOff()) return;
-    const cards = document.querySelectorAll('.dir-card, .mini-card, .cta-card, .feature-card, .audience-card');
-    cards.forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(1000px) rotateX(${-y * 4}deg) rotateY(${x * 4}deg)`;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const specs = [
+      ['.qx-mod', 7],
+      ['.qx-dir', 7],
+      ['.qx-aud__card', 7],
+      ['.tool-chip', 12],
+      ['.qx-console', 3]
+    ];
+    specs.forEach(function (spec) {
+      const selector = spec[0], maxDeg = spec[1];
+      document.querySelectorAll(selector).forEach(function (card) {
+        let hovering = false, pressed = false;
+        let raf = null, timer = null, lastAt = 0;
+        let curX = 0, curY = 0, curL = 0, curS = 1;
+        let tgtX = 0, tgtY = 0, tgtL = 0, tgtS = 1;
+        function stopLoops() {
+          if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+          if (timer !== null) { clearTimeout(timer); timer = null; }
+        }
+        function render() {
+          const now = performance.now() || 0;
+          const dt = lastAt ? Math.min(0.05, Math.max(0.001, (now - lastAt) / 1000)) : 0.016;
+          lastAt = now;
+          const ease = 1 - Math.pow(0.0015, dt);
+          curX += (tgtX - curX) * ease;
+          curY += (tgtY - curY) * ease;
+          curL += (tgtL - curL) * ease;
+          curS += (tgtS - curS) * ease;
+          const settled = Math.abs(tgtX - curX) < 0.02 && Math.abs(tgtY - curY) < 0.02 &&
+            Math.abs(tgtL - curL) < 0.05 && Math.abs(tgtS - curS) < 0.001;
+          if (settled && !hovering) {
+            card.style.transform = '';
+            card.classList.remove('is-tilting');
+            stopLoops();
+            lastAt = 0;
+            curX = 0; curY = 0; curL = 0; curS = 1;
+            return;
+          }
+          card.style.transform = 'perspective(950px) rotateX(' + curX.toFixed(2) + 'deg) rotateY(' +
+            curY.toFixed(2) + 'deg) translateY(' + curL.toFixed(2) + 'px) scale(' + curS.toFixed(3) + ')';
+          if (settled) { stopLoops(); lastAt = 0; return; }
+          raf = requestAnimationFrame(step);
+          timer = setTimeout(step, 50);
+        }
+        function step() {
+          if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+          if (timer !== null) { clearTimeout(timer); timer = null; }
+          render();
+        }
+        function kick() {
+          lastAt = 0;
+          if (raf === null && timer === null) {
+            raf = requestAnimationFrame(step);
+            timer = setTimeout(step, 50);
+          }
+        }
+        card.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          if (animationsOff()) return;
+          const r = card.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          hovering = true;
+          tgtX = -ny * maxDeg * 2;
+          tgtY = nx * maxDeg * 2;
+          tgtL = -5;
+          tgtS = pressed ? 0.99 : 1.015;
+          card.classList.add('is-tilting');
+          card.style.setProperty('--px', (nx * 2).toFixed(2));
+          card.style.setProperty('--py', (ny * 2).toFixed(2));
+          card.style.setProperty('--mx', ((nx + 0.5) * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', ((ny + 0.5) * 100).toFixed(1) + '%');
+          kick();
+        });
+        card.addEventListener('pointerdown', function (e) {
+          if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+          pressed = true;
+          if (hovering) { tgtS = 0.99; kick(); }
+        });
+        card.addEventListener('pointerup', function () {
+          pressed = false;
+          if (hovering) { tgtS = 1.015; kick(); }
+        });
+        card.addEventListener('pointerleave', function () {
+          hovering = false;
+          pressed = false;
+          tgtX = 0; tgtY = 0; tgtL = 0; tgtS = 1;
+          kick();
+        });
       });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
   }
 
