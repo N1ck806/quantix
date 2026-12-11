@@ -272,18 +272,16 @@
       </header>
       <div class="dir-grid dir-grid--six qx-dirs">
         {% set dirs = [
-          ('linear-algebra', 'matrix.png', '01', 'Матрицы', 'dir.matrix', 'Преобразования, определители, системы уравнений, собственные значения.', 'dir.matrix.desc'),
-          ('calculus', 'calculus.png', '02', 'Математический анализ', 'dir.calc', 'Производные, интегралы, пределы, исследование функций.', 'dir.calc.desc'),
-          ('regression', 'regression.png', '03', 'Регрессия', 'dir.reg', 'Метод наименьших квадратов, остатки, коэффициент детерминации R².', 'dir.reg.desc'),
-          ('geometry', 'geometry.png', '04', 'Геометрия', 'dir.geometry', 'Векторы, расстояния, площади, объёмы и аналитическая геометрия.', 'dir.geometry.desc'),
-          ('probability', 'probability.png', '05', 'Вероятность', 'dir.probability', 'Комбинаторика, распределения, описательная статистика и Байес.', 'dir.probability.desc'),
-          ('numerical-methods', 'numerical.png', '06', 'Численные методы', 'dir.numerical', 'Корни, интегралы, производные, интерполяция и дифференциальные уравнения.', 'dir.numerical.desc')
+          ('linear-algebra', 'matrix', '#3de0c8', '01', 'Матрицы', 'dir.matrix', 'Преобразования, определители, системы уравнений, собственные значения.', 'dir.matrix.desc'),
+          ('calculus', 'calculus', '#8b7cff', '02', 'Математический анализ', 'dir.calc', 'Производные, интегралы, пределы, исследование функций.', 'dir.calc.desc'),
+          ('regression', 'regression', '#4cc9f0', '03', 'Регрессия', 'dir.reg', 'Метод наименьших квадратов, остатки, коэффициент детерминации R².', 'dir.reg.desc'),
+          ('geometry', 'geometry', '#ffd166', '04', 'Геометрия', 'dir.geometry', 'Векторы, расстояния, площади, объёмы и аналитическая геометрия.', 'dir.geometry.desc'),
+          ('probability', 'probability', '#ff7eb6', '05', 'Вероятность', 'dir.probability', 'Комбинаторика, распределения, описательная статистика и Байес.', 'dir.probability.desc'),
+          ('numerical-methods', 'numerical', '#06d6a0', '06', 'Численные методы', 'dir.numerical', 'Корни, интегралы, производные, интерполяция и дифференциальные уравнения.', 'dir.numerical.desc')
         ] %}
-        {% for slug, image, index, title, key, desc, desc_key in dirs %}
-        <a class="dir-card qx-dir qx-reveal-item" href="{{ url_for('library.section', slug=slug) }}">
-          <div class="dir-card__media">
-            <img src="{{ url_for('static', filename='img/cards/' ~ image) }}" alt="" loading="lazy" width="768" height="512">
-            <span class="dir-card__media-scrim" aria-hidden="true"></span>
+        {% for slug, kind, accent, index, title, key, desc, desc_key in dirs %}
+        <a class="dir-card qx-dir qx-reveal-item" style="--dir-accent:{{ accent }}" href="{{ url_for('library.section', slug=slug) }}">
+          <div class="dir-card__media dir-card__media--svg" data-dir-kind="{{ kind }}">
             <span class="dir-card__index" aria-hidden="true">{{ index }}</span>
           </div>
           <div class="qx-dir__body">
@@ -440,5 +438,6 @@
 })();
 </script>
 <script src="{{ url_for('static', filename='js/HexGrid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/dir-cards.js') }}?v=1"></script>
 <script src="{{ url_for('static', filename='js/pages/home.js') }}?v=3"></script>
 {% endblock %}

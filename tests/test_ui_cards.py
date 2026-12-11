@@ -1,7 +1,7 @@
 """UI smoke test for the home direction cards.
 
 Boots the real app on a loopback port and drives a headless Chromium, so the
-photographic cards are checked the way a visitor sees them: assets decode,
+SVG direction cards are checked the way a visitor sees them: SVGs are drawn,
 the grid reflows, nothing overflows, and a card click reaches its section.
 
 Skipped (not failed) when Playwright or its browser is unavailable, so the
@@ -47,9 +47,8 @@ def _open_cards(browser, live_url, width, height, scheme="dark"):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(live_url + "/#directions", wait_until="networkidle")
-    page.eval_on_selector_all(".dir-card__media img", "els => els.forEach(i => i.loading = 'eager')")
     page.wait_for_function(
-        "() => [...document.querySelectorAll('.dir-card__media img')].every(i => i.complete && i.naturalWidth > 0)",
+        "() => document.querySelectorAll('.dir-svg').length === 6",
         timeout=20000,
     )
     return page, errors
@@ -60,14 +59,14 @@ def test_cards_render_and_reflow(browser, live_url):
         page, errors = _open_cards(browser, live_url, width, height)
         info = page.evaluate(
             """() => ({
-              loaded: [...document.querySelectorAll('.dir-card__media img')].filter(i => i.complete && i.naturalWidth > 0).length,
+              loaded: document.querySelectorAll('.dir-svg').length,
               cols: getComputedStyle(document.querySelector('.dir-grid')).gridTemplateColumns.split(' ').length,
               overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
               ratio: (() => { const r = document.querySelector('.dir-card__media').getBoundingClientRect(); return r.width / r.height; })(),
               badge: getComputedStyle(document.querySelector('.dir-card__index')).color
             })"""
         )
-        assert info["loaded"] == 6, f"{width}px: only {info['loaded']} card photos decoded"
+        assert info["loaded"] == 6, f"{width}px: only {info['loaded']} card SVGs drawn"
         assert info["cols"] == cols, f"{width}px: expected {cols} columns, got {info['cols']}"
         assert not info["overflow"], f"{width}px: horizontal overflow"
         assert abs(info["ratio"] - 1.5) < 0.01, f"{width}px: artwork frame is cropped"
