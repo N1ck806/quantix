@@ -25,7 +25,7 @@
   {% if qx_prefs %}<script>window.__QX_SERVER__ = {{ qx_prefs | tojson }};</script>{% endif %}
   <script src="{{ url_for('static', filename='js/core/preferences.js') }}?v=6"></script>
 </head>
-<body>
+<body{% if qx_hide_site_header %} class="qx-admin-page"{% endif %}>
   <!-- Fixed backdrop behind everything: page artwork + preset tint and glow.
        Decorative, so hidden from assistive technology. -->
   <div class="qx-bg" aria-hidden="true">
@@ -36,6 +36,7 @@
   (function(){ var f=document.querySelector('.pt-fill'); if(f){ f.style.transition='none'; f.style.width='0%'; } })();
   </script>
   <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+  {% if not qx_hide_site_header %}
   <header class="site-header">
     <div class="container header-inner">
       <a href="{{ url_for('main.index') }}" class="brand" aria-label="Quantix — главная"><span id="brandLogo" class="brand-logo" style="display:inline-block;width:44px;height:44px;"></span><span class="brand-name" style="font:700 20px var(--font);color:var(--text-1);letter-spacing:-0.01em;">Quantix</span></a>
@@ -220,6 +221,7 @@
       </button>
     </div>
   </header>
+  {% endif %}
   <script>
     (function(){
       const dropdowns = document.querySelectorAll('.profile-dropdown');

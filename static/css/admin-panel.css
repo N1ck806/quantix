@@ -870,3 +870,22 @@ tr.is-banned .admin-user-name::after { content: ' · заблокирован'; 
 /* Stat hint link */
 a.admin-stat { text-decoration: none; color: inherit; }
 .admin-stat__linkhint { font-size: 11px; font-weight: 700; color: var(--accent); }
+
+/* The admin area is its own shell: the site capsule header is not rendered
+   there at all (templates/base.html, qx_hide_site_header), so the admin
+   pages start at the top of the viewport and use the whole height. */
+body.qx-admin-page { padding-top: 0; }
+body.qx-admin-page .admin-sidebar {
+  top: 0 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding-top: 24px !important;
+  border-radius: 0;
+}
+@media (max-width: 1100px) {
+  body.qx-admin-page .admin-sidebar {
+    height: auto !important;
+    max-height: none !important;
+    padding-top: 24px !important;
+  }
+}
