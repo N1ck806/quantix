@@ -39,7 +39,7 @@
           {% if can_manage %}
           <div class="lm-detail__actions">
             <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.studio_edit', mid=material.id) }}">Редактировать</a>
-            <form method="POST" action="{{ url_for('learning.studio_delete', mid=material.id) }}" onsubmit="return confirm('Удалить материал?');">
+            <form method="POST" action="{{ url_for('learning.studio_delete', mid=material.id) }}" data-confirm="Удалить материал? Это действие нельзя отменить.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
             </form>

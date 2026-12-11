@@ -93,9 +93,9 @@
               </td>
               <td style="display:flex;gap:6px;">
                 <a href="{{ url_for('learning.admin_edit_material', mid=m.id) }}" class="btn btn-ghost btn-sm">Ред.</a>
-                <form method="POST" action="{{ url_for('learning.admin_delete_material', mid=m.id) }}" style="display:inline;">
+                <form method="POST" action="{{ url_for('learning.admin_delete_material', mid=m.id) }}" style="display:inline;" data-confirm="Удалить материал? Это действие нельзя отменить.">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                  <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить материал?')">Удал.</button>
+                  <button type="submit" class="btn btn-ghost btn-sm">Удал.</button>
                 </form>
               </td>
             </tr>

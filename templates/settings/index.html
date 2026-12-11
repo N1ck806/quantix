@@ -26,18 +26,6 @@
     </div>
   </header>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="flash-messages">
-        {% for category, message in messages %}
-          <div class="flash flash-{{ category }}">
-            <span class="flash-icon">{{ '✓' if category == 'success' else '⚠' if category == 'error' else 'ℹ' }}</span>
-            <span>{{ message }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
 
   <div class="st-layout">
     <aside class="st-nav" aria-label="Разделы настроек">

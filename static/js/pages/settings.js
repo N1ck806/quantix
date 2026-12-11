@@ -370,6 +370,7 @@
   var toastEl = document.getElementById('st-toast');
   var toastTimer = null;
   function toast(text) {
+    if (window.QuantixToast) { window.QuantixToast.show(text, 'success', { noTitle: true }); return; }
     if (!toastEl) return;
     toastEl.innerHTML = '<span class="st-toast__icon" aria-hidden="true">✓</span><span>' + escapeHtml(text) + '</span>';
     toastEl.classList.add('is-visible');
@@ -814,8 +815,8 @@
       P.sync.push();
       toast('Сохраняем настройки в аккаунте');
     });
-    panel.querySelector('[data-sync-reload]').addEventListener('click', function () {
-      if (!confirmAction('Заменить оформление на этом устройстве настройками из аккаунта?')) return;
+    panel.querySelector('[data-sync-reload]').addEventListener('click', async function () {
+      if (!(await confirmAction('Заменить оформление на этом устройстве настройками из аккаунта?'))) return;
       P.sync.reload().then(function () {
         syncControls();
         toast('Настройки загружены из аккаунта');
@@ -1072,24 +1073,25 @@
   }
 
   function confirmAction(question) {
-    if (P.get('confirmDialogs') !== '1') return true;
-    return window.confirm(question);
+    if (P.get('confirmDialogs') !== '1') return Promise.resolve(true);
+    if (window.QuantixConfirm) return window.QuantixConfirm.ask(question);
+    return Promise.resolve(window.confirm(question));
   }
 
-  function handleAction(action) {
+  async function handleAction(action) {
     if (action === 'test-sound') {
       P.playSound(true);
       return;
     }
     if (action === 'reset-appearance') {
-      if (!confirmAction('Вернуть оформление по умолчанию?')) return;
+      if (!(await confirmAction('Вернуть оформление по умолчанию?'))) return;
       P.reset(APPEARANCE_KEYS);
       syncControls();
       toast('Оформление сброшено');
       return;
     }
     if (action === 'reset-all') {
-      if (!confirmAction('Вернуть все настройки по умолчанию?')) return;
+      if (!(await confirmAction('Вернуть все настройки по умолчанию?'))) return;
       P.reset(Object.keys(P.DEFAULTS));
       syncControls();
       toast('Все настройки сброшены');
@@ -1101,12 +1103,12 @@
     if (button) handleAction(button.dataset.action);
   });
 
-  ui.addEventListener('click', function (event) {
+  ui.addEventListener('click', async function (event) {
     var reset = event.target.closest('[data-reset-section]');
     if (!reset) return;
     var section = SECTION_BY_ID[reset.dataset.resetSection];
     if (!section) return;
-    if (!confirmAction('Сбросить раздел «' + section.title + '»?')) return;
+    if (!(await confirmAction('Сбросить раздел «' + section.title + '»?'))) return;
     P.reset(sectionKeys(section));
     syncControls();
     toast('Раздел «' + section.title + '» сброшен');

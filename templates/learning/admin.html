@@ -76,9 +76,9 @@
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <a href="{{ url_for('learning.admin_edit_group', gid=g.id) }}" class="btn btn-ghost btn-sm">Редактировать</a>
-                  <form method="POST" action="{{ url_for('learning.admin_delete_group', gid=g.id) }}" style="display:inline;">
+                  <form method="POST" action="{{ url_for('learning.admin_delete_group', gid=g.id) }}" style="display:inline;" data-confirm="Удалить группу? Это действие нельзя отменить.">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить группу?')">Удалить</button>
+                    <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
                   </form>
                 </div>
               </div>
@@ -350,9 +350,9 @@
                 {% endif %}
               </td>
               <td>
-                <form method="POST" action="{{ url_for('learning.admin_clear_history', uid=u.id) }}" style="display:inline;">
+                <form method="POST" action="{{ url_for('learning.admin_clear_history', uid=u.id) }}" style="display:inline;" data-confirm="Очистить историю действий пользователя?">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                  <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Очистить историю?')">Очистить</button>
+                  <button type="submit" class="btn btn-ghost btn-sm">Очистить</button>
                 </form>
               </td>
             </tr>

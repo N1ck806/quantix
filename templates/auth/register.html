@@ -77,18 +77,6 @@
         <p>Создайте аккаунт Quantix</p>
       </div>
 
-      {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-      <div class="reg-flash">
-        {% for category, message in messages %}
-        <div class="reg-flash-item reg-flash-{{ category }}">
-          <span class="reg-flash-icon">{{ '✓' if category == 'success' else '⚠' if category == 'error' else 'ℹ' }}</span>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-      {% endwith %}
 
       <form method="POST" class="reg-form" id="regForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

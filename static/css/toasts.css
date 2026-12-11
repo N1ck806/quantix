@@ -1,0 +1,198 @@
+/* ===== Quantix — Toasts & the shared confirm dialog =====
+   Server flashes and script actions all surface in one place: top-right,
+   dropping in from above with a small bounce ("скачок"), holding for a few
+   seconds, then fading out smoothly. Confirmations use one polished modal
+   in the site style; see static/js/core/confirm.js. */
+
+/* ---------- Toast stack (no header on admin pages, so offset is small) ---------- */
+.qx-toasts {
+  position: fixed;
+  top: 92px;
+  right: 18px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+body.qx-admin-page .qx-toasts { top: 16px; }
+
+.qx-toast {
+  --qx-toast-accent: var(--accent);
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--qx-toast-accent) 45%, transparent);
+  border-left-width: 4px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--qx-toast-accent) 14%, transparent), transparent 55%),
+    color-mix(in srgb, var(--surface-1) 92%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  color: var(--text-1);
+  font-size: 13.5px;
+  line-height: 1.45;
+  transform-origin: top right;
+  animation: qxToastIn .55s cubic-bezier(.22, 1.4, .36, 1) both;
+}
+.qx-toast.is-leaving {
+  animation: qxToastOut .38s ease-out both;
+}
+
+.qx-toast__icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-top: -1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qx-toast-accent) 80%, #fff 8%), var(--qx-toast-accent));
+  box-shadow: 0 6px 16px -6px var(--qx-toast-accent);
+}
+.qx-toast__text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.qx-toast__title { font-weight: 700; }
+.qx-toast__close {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .2s var(--ease), background .2s var(--ease);
+}
+.qx-toast__close:hover { color: var(--text-1); background: color-mix(in srgb, var(--text-1) 10%, transparent); }
+
+.qx-toast--success { --qx-toast-accent: var(--success, #34d399); }
+.qx-toast--error { --qx-toast-accent: var(--danger, #fb7185); }
+.qx-toast--warning { --qx-toast-accent: #fbbf24; }
+.qx-toast--info { --qx-toast-accent: var(--accent); }
+
+/* Drop from above, overshoot a touch (the "скачок"), then settle. */
+@keyframes qxToastIn {
+  0% { opacity: 0; transform: translateY(-26px) scale(.96); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.005); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Smooth fade-out with a gentle rise, never a jump to hidden. */
+@keyframes qxToastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(.97); }
+}
+
+/* ---------- Shared confirm dialog ---------- */
+.qx-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+.qx-confirm.is-visible { opacity: 1; pointer-events: auto; }
+.qx-confirm__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 12, .62);
+  backdrop-filter: blur(8px) saturate(1.3);
+  -webkit-backdrop-filter: blur(8px) saturate(1.3);
+}
+.qx-confirm__card {
+  position: relative;
+  width: 430px;
+  max-width: 100%;
+  padding: 28px 28px 24px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--qx-confirm-accent, var(--accent)) 38%, transparent);
+  background:
+    radial-gradient(420px 220px at 50% -40px, color-mix(in srgb, var(--qx-confirm-accent, var(--accent)) 20%, transparent), transparent 70%),
+    color-mix(in srgb, var(--surface-1) 96%, transparent);
+  box-shadow: 0 40px 90px -20px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .05) inset;
+  transform: translateY(-14px) scale(.96);
+  transition: transform .34s cubic-bezier(.22, 1.3, .36, 1);
+}
+.qx-confirm.is-visible .qx-confirm__card { transform: translateY(0) scale(1); }
+.qx-confirm--danger { --qx-confirm-accent: #f87171; }
+.qx-confirm--warning { --qx-confirm-accent: #fbbf24; }
+.qx-confirm--info { --qx-confirm-accent: var(--accent); }
+
+.qx-confirm__icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  color: var(--qx-confirm-accent, var(--accent));
+  background: color-mix(in srgb, var(--qx-confirm-accent, var(--accent)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--qx-confirm-accent, var(--accent)) 35%, transparent);
+  box-shadow: 0 14px 30px -14px var(--qx-confirm-accent, var(--accent));
+}
+.qx-confirm__title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--text-1);
+}
+.qx-confirm__text {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.qx-confirm__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.qx-confirm__actions .btn { flex: 1 1 0; justify-content: center; }
+.qx-confirm__ok {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qx-confirm-accent, var(--accent)) 82%, #fff 6%), var(--qx-confirm-accent, var(--accent)));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.qx-confirm__ok:hover { box-shadow: 0 12px 28px -10px var(--qx-confirm-accent, var(--accent)); }
+
+/* ---------- Static mode & reduced motion: no movement, short fades only ---------- */
+html[data-animations-off="1"] .qx-toast,
+html[data-reduced-motion="1"] .qx-toast { animation: none; }
+html[data-animations-off="1"] .qx-toast.is-leaving,
+html[data-reduced-motion="1"] .qx-toast.is-leaving { animation: qxToastFadeOnly .3s ease both; }
+@keyframes qxToastFadeOnly { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 640px) {
+  .qx-toasts { top: 84px; right: 12px; left: 12px; align-items: stretch; max-width: none; }
+  body.qx-admin-page .qx-toasts { top: 12px; }
+  .qx-confirm__card { padding: 24px 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qx-toast { animation: none; }
+  .qx-toast.is-leaving { animation: qxToastFadeOnly .3s ease both; }
+  .qx-confirm__card { transform: none; transition: opacity .2s ease; }
+}

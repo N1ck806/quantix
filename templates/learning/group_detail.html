@@ -130,9 +130,9 @@
     <section class="admin-grid admin-reveal">
       <article class="admin-card">
         <div style="padding:20px 28px 28px;">
-          <form method="POST" action="{{ url_for('learning.admin_delete_group', gid=group.id) }}" style="display:inline;">
+          <form method="POST" action="{{ url_for('learning.admin_delete_group', gid=group.id) }}" style="display:inline;" data-confirm="Удалить группу? Это действие нельзя отменить.">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить группу?')">Удалить группу</button>
+            <button type="submit" class="btn btn-ghost btn-sm">Удалить группу</button>
           </form>
         </div>
       </article>

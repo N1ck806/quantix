@@ -73,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastFocus = null;
 
   const openConfirm = (desc, onOk) => {
+    if (window.QuantixConfirm) {
+      window.QuantixConfirm.ask(desc).then((ok) => { if (ok) onOk(); });
+      return;
+    }
     if (!overlay || !okBtn) { onOk(); return; }
     if (titleEl) titleEl.textContent = t('admin.confirm_title', 'Подтверждение');
     if (descEl) descEl.textContent = desc;
@@ -84,8 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const closeConfirm = () => {
     pendingSubmit = null;
-    overlay.classList.remove('is-visible');
-    overlay.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('is-visible');
+    if (overlay) overlay.setAttribute('aria-hidden', 'true');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
   if (okBtn) okBtn.addEventListener('click', () => { const fn = pendingSubmit; closeConfirm(); if (fn) fn(); });
@@ -93,20 +97,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (overlay) overlay.addEventListener('click', (e) => { if (e.target === overlay) closeConfirm(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay && overlay.classList.contains('is-visible')) closeConfirm(); });
 
-  document.querySelectorAll('form[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      if (!e.isTrusted) return;
-      e.preventDefault();
-      openConfirm(form.getAttribute('data-confirm') || t('admin.delete_confirm', 'Подтвердить действие?'), () => form.submit());
-    });
-  });
-
-  // Any other destructive-looking form still gets protection, but stays native if modal markup is absent.
+  /* The shared confirm handles data-confirm forms site-wide. Admin keeps
+     its own listener only for delete forms that have no data-confirm. */
   document.querySelectorAll('form[action*="/delete"]:not([data-confirm])').forEach((form) => {
     form.addEventListener('submit', (e) => {
-      if (!e.isTrusted) return;
+      if (!e.isTrusted || form.dataset.confirmed === '1') return;
       e.preventDefault();
-      openConfirm(t('admin.delete_confirm', 'Удалить? Это действие нельзя отменить.'), () => form.submit());
+      openConfirm(t('admin.delete_confirm', 'Удалить? Это действие нельзя отменить.'), () => { form.dataset.confirmed = '1'; form.submit(); });
     });
   });
 

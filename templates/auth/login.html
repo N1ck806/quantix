@@ -64,18 +64,6 @@
         <p data-i18n="auth.login_sub">Войдите в свой аккаунт Quantix</p>
       </div>
 
-      {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-      <div class="flash-messages auth-flash-list">
-        {% for category, message in messages %}
-        <div class="flash flash-{{ category }} auth-flash-item" role="alert" aria-live="polite">
-          <span class="flash-icon">{{ '✓' if category == 'success' else '⚠' if category == 'error' else 'ℹ' }}</span>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-      {% endwith %}
 
       <form method="POST" class="auth-form" id="loginForm" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

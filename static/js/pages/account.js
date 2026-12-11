@@ -226,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const showToast = (message, kind = 'error') => {
+    if (window.QuantixToast) { window.QuantixToast.show(message, kind, { noTitle: true }); return; }
     const flash = document.createElement('div');
     flash.className = `flash flash-${kind}`;
     const icon = document.createElement('span');
@@ -394,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const removeAvatarBtn = document.querySelector('.avatar-remove-btn');
   if (removeAvatarBtn) {
     removeAvatarBtn.addEventListener('click', async () => {
-      if (!confirm(t('profile.avatar_remove', 'Удалить аватар?'))) return;
+      if (window.QuantixConfirm ? !(await window.QuantixConfirm.ask(t('profile.avatar_remove', 'Удалить аватар?'))) : !confirm(t('profile.avatar_remove', 'Удалить аватар?'))) return;
       try {
         const resp = await fetch('/account/avatar/remove', {
           method: 'POST',

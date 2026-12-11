@@ -139,7 +139,7 @@
             </div>
             <div class="lm-own__actions">
               <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.studio_edit', mid=m.id) }}">Изменить</a>
-              <form method="POST" action="{{ url_for('learning.studio_delete', mid=m.id) }}" onsubmit="return confirm('Удалить материал?');">
+              <form method="POST" action="{{ url_for('learning.studio_delete', mid=m.id) }}" data-confirm="Удалить материал? Это действие нельзя отменить.">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button type="submit" class="btn btn-ghost btn-sm">Удалить</button>
               </form>

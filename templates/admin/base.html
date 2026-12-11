@@ -106,18 +106,6 @@
       </div>
     </header>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-      <div class="admin-flash" role="status" aria-live="polite">
-        {% for category, message in messages %}
-        <div class="admin-flash__item admin-flash__item--{{ category }}">
-          <span class="admin-flash__icon">{{ '✓' if category == 'success' else '!' if category == 'error' else 'i' }}</span>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-    {% endwith %}
 
     {% block admin_content %}{% endblock %}
   </main>
