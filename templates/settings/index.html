@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}?v=6">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
 {% endblock %}
 {% block content %}
@@ -384,6 +384,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/pages/settings.js') }}?v=4"></script>
+<script src="{{ url_for('static', filename='js/pages/settings.js') }}?v=5"></script>
 <script src="{{ url_for('static', filename='js/pages/account.js') }}"></script>
 {% endblock %}

@@ -33,7 +33,8 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
-    sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/>'
+    sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/>',
+    cursor: '<path d="M5 3l14 7-6.5 2L9 19z"/><path d="M12.5 12l2.5 6"/>'
   };
 
   function icon(name, cls) {
@@ -48,26 +49,43 @@
     {
       id: 'appearance', chapter: 'personalization', icon: 'palette',
       title: 'Внешний вид', eyebrow: 'Персонализация',
-      desc: 'Палитра, стекло, тени и готовые пресеты. Всё применяется ко всем страницам сразу.',
+      desc: 'Пресет меняет весь фон страницы: градиент, узор, стекло и тени — сразу и на всех страницах.',
       groups: [
         {
           title: 'Готовое оформление',
-          desc: 'Пресет задаёт фон, оба акцента и скругления одним кликом.',
+          desc: 'Один клик задаёт фон, оба акцента, узор, скругления, стекло и тени.',
           rows: [{ type: 'presets' }]
         },
         {
-          title: 'Тема и цвета',
+          title: 'Фон страницы',
+          desc: 'Что лежит под контентом на каждой странице платформы.',
           rows: [
-            { key: 'themeMode', type: 'select', label: 'Тема', desc: 'Светлая, тёмная или как в системе', options: [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']] },
-            { key: 'bgColor', type: 'color', label: 'Цвет фона', desc: 'База для поверхностей всей платформы' },
-            { key: 'accentColor', type: 'color', label: 'Основной акцент', desc: 'Кнопки, ссылки, свечения' },
-            { key: 'accent2Color', type: 'color', label: 'Второй акцент', desc: 'Градиенты и подсветка' },
-            { key: 'bgIntensity', type: 'range', label: 'Интенсивность фона', desc: 'Яркость цветных пятен', min: 0, max: 1.5, step: 0.05, unit: '×' }
+            { key: 'bgMode', type: 'select', label: 'Режим фона', desc: 'Градиент пресета, картинка страницы, узор или сплошной цвет', options: [['gradient', 'Градиент пресета'], ['artwork', 'Картинка страницы'], ['pattern', 'Узор с градиентом'], ['solid', 'Сплошной цвет']] },
+            { key: 'gradientStyle', type: 'select', label: 'Стиль градиента', desc: 'Форма цветного света на фоне', options: [['preset', 'Градиент пресета'], ['aurora', 'Аврора'], ['mesh', 'Цветные пятна'], ['linear', 'Вертикальный'], ['diagonal', 'Диагональ'], ['radial', 'Из центра'], ['horizon', 'Горизонт'], ['flow', 'Поток']] },
+            { key: 'bgColor', type: 'color', label: 'Цвет фона', desc: 'База, от которой строятся градиенты и поверхности' },
+            { key: 'accentColor', type: 'color', label: 'Основной акцент', desc: 'Кнопки, ссылки и первое пятно градиента' },
+            { key: 'accent2Color', type: 'color', label: 'Второй акцент', desc: 'Второе пятно градиента и подсветка' },
+            { key: 'bgIntensity', type: 'range', label: 'Сила свечения фона', desc: 'Яркость цветных пятен поверх фона', min: 0, max: 1.5, step: 0.05, unit: '×' },
+            { key: 'bgBlur', type: 'range', label: 'Размытие фона', desc: 'Смягчает картинку и градиент под текстом', min: 0, max: 16, step: 1, unit: 'px' },
+            { key: 'artworkOpacity', type: 'range', label: 'Прозрачность фона', desc: 'Насколько видна картинка страницы', min: 0, max: 100, step: 1, unit: '%' },
+            { key: 'vignette', type: 'range', label: 'Виньетка', desc: 'Затемнение по краям экрана', min: 0, max: 100, step: 1, unit: '%' }
           ]
         },
         {
-          title: 'Поверхности',
+          title: 'Узор',
+          desc: 'Тонкая фактура поверх фона. В режиме «Узор с градиентом» видна всегда.',
           rows: [
+            { key: 'texture', type: 'select', label: 'Рисунок узора', desc: 'Линии, точки, волны и другие фактуры', options: [['none', 'Без узора'], ['grid', 'Сетка'], ['graph', 'Миллиметровка'], ['dots', 'Точки'], ['diagonal', 'Диагональ'], ['cross', 'Перекрест'], ['diamonds', 'Ромбы'], ['waves', 'Волны'], ['rings', 'Кольца'], ['checker', 'Шахматка'], ['plus', 'Плюсики'], ['stars', 'Звёзды']] },
+            { key: 'patternScale', type: 'range', label: 'Размер узора', desc: 'Масштаб рисунка', min: 0.6, max: 1.8, step: 0.1, unit: '×' },
+            { key: 'patternOpacity', type: 'range', label: 'Видимость узора', desc: 'Сила линий поверх фона', min: 0, max: 100, step: 1, unit: '%' }
+          ]
+        },
+        {
+          title: 'Тема и поверхности',
+          rows: [
+            { key: 'themeMode', type: 'select', label: 'Тема', desc: 'Светлая, тёмная или как в системе', options: [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']] },
+            { key: 'headerStyle', type: 'select', label: 'Шапка сайта', desc: 'Стекло, плотная панель или прозрачная полоса', options: [['glass', 'Стекло'], ['frosted', 'Матовое стекло'], ['solid', 'Сплошная'], ['transparent', 'Прозрачная']] },
+            { key: 'selectionStyle', type: 'select', label: 'Выделение текста', desc: 'Цвет плашки при выделении мышью', options: [['accent', 'Основной акцент'], ['accent2', 'Второй акцент'], ['soft', 'Мягкое'], ['none', 'Обычное']] },
             { key: 'glassOpacity', type: 'range', label: 'Плотность стекла', desc: 'Непрозрачность панелей и меню', min: 0.4, max: 1, step: 0.02, unit: '%', scale: 100 },
             { key: 'shadowIntensity', type: 'range', label: 'Сила теней', desc: 'Глубина карточек и модалей', min: 0.4, max: 1.6, step: 0.05, unit: '%', scale: 100 },
             { key: 'borderStyle', type: 'select', label: 'Стиль границ', desc: 'Рамки карточек и полей', options: [['solid', 'Сплошные'], ['dashed', 'Пунктир'], ['dotted', 'Точки'], ['none', 'Без границ']] }
@@ -75,7 +93,7 @@
         },
         {
           title: 'Сброс',
-          rows: [{ type: 'action', action: 'reset-appearance', label: 'Сбросить оформление', desc: 'Вернуть пресет, цвета и поверхности по умолчанию', button: 'Сбросить' }]
+          rows: [{ type: 'action', action: 'reset-appearance', label: 'Сбросить оформление', desc: 'Вернуть пресет, фон, узор, цвета и поверхности по умолчанию', button: 'Сбросить' }]
         }
       ]
     },
@@ -144,9 +162,36 @@
         {
           title: 'Атмосфера',
           rows: [
-            { key: 'texture', type: 'select', label: 'Фактура фона', desc: 'Тонкий узор поверх оформления', options: [['none', 'Без узора'], ['grid', 'Сетка'], ['dots', 'Точки']] },
             { key: 'motionSpeed', type: 'range', label: 'Скорость анимаций', desc: 'Множитель длительности переходов', min: 0.5, max: 1.6, step: 0.1, unit: '×' },
             { key: 'scrollbarStyle', type: 'select', label: 'Полосы прокрутки', desc: 'Толщина полос в интерфейсе', options: [['auto', 'Стандартные'], ['thin', 'Тонкие'], ['hidden', 'Скрыть']] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'buttons', chapter: 'personalization', icon: 'cursor',
+      title: 'Кнопки', eyebrow: 'Персонализация',
+      desc: 'Вид главных действий на всей платформе: заливка, размер, форма, вес и тень.',
+      groups: [
+        {
+          title: 'Образец',
+          desc: 'Живой вид текущих кнопок — меняется вместе с настройками ниже.',
+          rows: [{ type: 'preview-buttons' }]
+        },
+        {
+          title: 'Стиль',
+          rows: [
+            { key: 'buttonStyle', type: 'select', label: 'Заливка главной кнопки', desc: 'Градиент, сплошной цвет, контур и другие варианты', options: [['gradient', 'Градиент'], ['solid', 'Сплошной акцент'], ['outline', 'Контур'], ['glass', 'Стекло'], ['soft', 'Мягкая заливка'], ['ghost', 'Прозрачная']] },
+            { key: 'buttonSize', type: 'select', label: 'Размер кнопок', desc: 'Высота и отступы всех кнопок', options: [['compact', 'Компактные'], ['normal', 'Обычные'], ['large', 'Крупные']] },
+            { key: 'buttonRadius', type: 'range', label: 'Скругление кнопок', desc: 'От острых углов до круглых таблеток', min: 0.4, max: 1.8, step: 0.1, unit: '%', scale: 100 },
+            { key: 'buttonWeight', type: 'select', label: 'Толщина текста', desc: 'Насыщенность подписей на кнопках', options: [['500', 'Medium'], ['600', 'Semibold'], ['700', 'Bold'], ['800', 'Extra Bold']] },
+            { key: 'buttonUppercase', type: 'toggle', label: 'Подписи капсом', desc: 'Верхний регистр на главных кнопках' }
+          ]
+        },
+        {
+          title: 'Тень',
+          rows: [
+            { key: 'buttonShadow', type: 'select', label: 'Тень и свечение', desc: 'Как главная кнопка отделяется от фона', options: [['none', 'Без тени'], ['soft', 'Мягкая тень'], ['glow', 'Свечение']] }
           ]
         }
       ]
@@ -172,7 +217,7 @@
         {
           title: 'Движение и звук',
           rows: [
-            { key: 'animations', type: 'toggle', label: 'Анимации', desc: 'Переходы страниц и эффекты появления' },
+            { key: 'animations', type: 'toggle', label: 'Анимации', desc: 'Выкл — интерфейс полностью статичный: без переходов, движения фона и летающих карточек' },
             { key: 'sound', type: 'toggle', label: 'Звук интерфейса', desc: 'Клик по кнопкам и переключателям на всех страницах' },
             { key: 'soundType', type: 'select', label: 'Тип звука', desc: 'Тембр клика', options: [['click', 'Клик'], ['pop', 'Поп'], ['beep', 'Бип'], ['chime', 'Колокольчик'], ['soft', 'Мягкий']] },
             { key: 'soundVolume', type: 'range', label: 'Громкость звука', desc: 'Уровень клика', min: 0, max: 100, step: 1, unit: '%' },
@@ -286,22 +331,24 @@
   SECTIONS.forEach(function (section) { SECTION_BY_ID[section.id] = section; });
 
   var PRESET_META = {
-    graphite: ['Графит', 'Нейтральный уголь, циан и янтарь'],
-    slate: ['Сталь', 'Холодный синий для долгого чтения'],
-    ink: ['Тушь', 'Почти чёрный монохром без рамок'],
-    umber: ['Умбра', 'Тёплый графит и печатный янтарь'],
+    graphite: ['Графит', 'Угольный градиент, циан и янтарь'],
+    slate: ['Сталь', 'Холодный синий градиент для долгого чтения'],
+    ink: ['Тушь', 'Почти чёрный градиент, монохром без рамок'],
+    umber: ['Умбра', 'Тёплый градиент и печатный янтарь'],
     neon: ['Неон', 'Фиолетовый и циан на почти чёрном'],
-    forest: ['Лес', 'Глубокий зелёный, живые акценты'],
-    ocean: ['Океан', 'Холодные синие глубины'],
-    sunset: ['Закат', 'Тёплый оранжевый и розовый'],
-    rose: ['Роза', 'Розовое цветение'],
-    mono: ['Моно', 'Монохромная сдержанность'],
-    cyber: ['Кибер', 'Терминальный зелёный и электрик'],
-    gold: ['Золото', 'Янтарная роскошь']
+    forest: ['Лес', 'Глубокий зелёный градиент с кольцами'],
+    ocean: ['Океан', 'Синий градиент с волнами'],
+    sunset: ['Закат', 'Тёплый оранжевый горизонт'],
+    rose: ['Роза', 'Розовый градиент с точками'],
+    mono: ['Моно', 'Серый градиент без цвета'],
+    cyber: ['Кибер', 'Терминальный градиент с сеткой'],
+    gold: ['Золото', 'Янтарный градиент с ромбами']
   };
 
   var THEME_LABEL = { auto: 'Авто', light: 'Светлая', dark: 'Тёмная' };
   var DENSITY_LABEL = { compact: 'Компактная', comfortable: 'Удобная', spacious: 'Просторная' };
+  var BG_MODE_LABEL = { gradient: 'Градиент', artwork: 'Картинка', pattern: 'Узор', solid: 'Сплошной' };
+  var BTN_STYLE_LABEL = { gradient: 'Градиент', solid: 'Сплошной', outline: 'Контур', glass: 'Стекло', soft: 'Мягкая', ghost: 'Прозрачная' };
 
   function presetName(key) { return (PRESET_META[key] || PRESET_META.graphite)[0]; }
 
@@ -567,7 +614,7 @@
     var control = row.querySelector('.st-row__control');
     var options = P.FONT_OPTIONS.filter(function (option) {
       if (def.filter === 'mono') return option.kind === 'mono';
-      return true;
+      return option.kind !== 'mono';
     });
     var currentKey = P.fontKeyFromValue(P.get(def.key));
     var current = options.filter(function (option) { return option.key === currentKey; })[0] || options[0];
@@ -636,10 +683,34 @@
         preset: key,
         bgColor: colors.bg,
         accentColor: colors.accent,
-        accent2Color: colors.accent2
+        accent2Color: colors.accent2,
+        bgMode: 'gradient',
+        gradientStyle: 'preset',
+        glassOpacity: colors.glass,
+        shadowIntensity: colors.shadow,
+        radiusScale: colors.radius,
+        texture: colors.texture
       });
       changed('Оформление «' + presetName(key) + '» применено');
     });
+    return row;
+  }
+
+  function buildButtonPreview() {
+    var row = make(
+      '<div class="st-row" data-row="button-preview">' +
+        '<div class="st-row__text">' +
+          '<span class="st-row__label">Образец</span>' +
+          '<span class="st-row__desc">Так выглядят кнопки при текущих настройках</span>' +
+        '</div>' +
+        '<div class="st-row__control"><div class="st-btn-preview">' +
+          '<button type="button" class="btn btn-primary">Главная</button>' +
+          '<button type="button" class="btn">Обычная</button>' +
+          '<button type="button" class="btn btn-ghost">Лёгкая</button>' +
+        '</div></div>' +
+      '</div>'
+    );
+    row.dataset.search = 'образец кнопки кнопка preview';
     return row;
   }
 
@@ -659,6 +730,7 @@
       case 'color': return buildColor(def);
       case 'font': return buildFont(def);
       case 'presets': return buildPresets();
+      case 'preview-buttons': return buildButtonPreview();
       case 'action': return buildAction(def);
       default: return rowShell(def);
     }
@@ -926,6 +998,8 @@
     var chips = [
       ['Оформление', presetName(s.preset)],
       ['Тема', THEME_LABEL[s.themeMode] || 'Авто'],
+      ['Фон', BG_MODE_LABEL[s.bgMode] || 'Картинка'],
+      ['Кнопки', BTN_STYLE_LABEL[s.buttonStyle] || 'Градиент'],
       ['Шрифт', P.fontOption(P.fontKeyFromValue(s.font)).label + ' · ' + (parseFloat(s.fontSize) || 16) + 'px'],
       ['Плотность', DENSITY_LABEL[s.density] || 'Удобная']
     ];
@@ -987,7 +1061,7 @@
   /* ------------------------------------------------------------------ *
    * Actions
    * ------------------------------------------------------------------ */
-  var APPEARANCE_KEYS = ['preset', 'bgColor', 'accentColor', 'accent2Color', 'bgIntensity', 'glassOpacity', 'shadowIntensity', 'borderStyle', 'themeMode'];
+  var APPEARANCE_KEYS = ['preset', 'bgColor', 'accentColor', 'accent2Color', 'bgMode', 'gradientStyle', 'bgBlur', 'artworkOpacity', 'vignette', 'texture', 'patternScale', 'patternOpacity', 'bgIntensity', 'glassOpacity', 'shadowIntensity', 'borderStyle', 'themeMode', 'headerStyle', 'selectionStyle'];
 
   function sectionKeys(section) {
     var keys = [];

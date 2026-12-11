@@ -10,33 +10,170 @@ html[data-heading-case="upper"] .admin-hero__title {
   letter-spacing: .015em;
 }
 
-/* Background texture: a quiet layer inside the fixed backdrop. */
+/* Background pattern: one variable pair drives both the overlay and the
+   "pattern" background mode. Size/opacity are user settings. */
+html[data-texture="grid"] {
+  --qx-pattern-size: 46px;
+  --qx-pattern-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 32%, transparent) 1px, transparent 1px);
+}
+html[data-texture="graph"] {
+  --qx-pattern-size: 92px;
+  --qx-pattern-image:
+    radial-gradient(color-mix(in srgb, var(--accent-2) 55%, transparent) 2px, transparent 2.6px),
+    linear-gradient(color-mix(in srgb, var(--accent) 26%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 26%, transparent) 1px, transparent 1px);
+}
+html[data-texture="dots"] {
+  --qx-pattern-size: 22px;
+  --qx-pattern-image:
+    radial-gradient(color-mix(in srgb, var(--accent) 45%, transparent) 1.4px, transparent 1.7px);
+}
+html[data-texture="diagonal"] {
+  --qx-pattern-size: 20px;
+  --qx-pattern-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 28%, transparent) 0 1px, transparent 1px 14px);
+}
+html[data-texture="cross"] {
+  --qx-pattern-size: 24px;
+  --qx-pattern-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 26%, transparent) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent-2) 26%, transparent) 0 1px, transparent 1px 16px);
+}
+html[data-texture="diamonds"] {
+  --qx-pattern-size: 28px;
+  --qx-pattern-image:
+    linear-gradient(45deg, transparent 9px, color-mix(in srgb, var(--accent) 34%, transparent) 9px 10px, transparent 10px),
+    linear-gradient(-45deg, transparent 9px, color-mix(in srgb, var(--accent-2) 34%, transparent) 9px 10px, transparent 10px);
+}
+html[data-texture="waves"] {
+  --qx-pattern-size: 26px;
+  --qx-pattern-image:
+    radial-gradient(circle at 50% 118%, transparent 10px, color-mix(in srgb, var(--accent) 36%, transparent) 11px 12px, transparent 13px);
+}
+html[data-texture="rings"] {
+  --qx-pattern-size: 120px;
+  --qx-pattern-image:
+    repeating-radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--accent) 32%, transparent) 0 1px, transparent 1px 16px);
+}
+html[data-texture="checker"] {
+  --qx-pattern-size: 30px;
+  --qx-pattern-image:
+    conic-gradient(color-mix(in srgb, var(--accent) 20%, transparent) 0 25%, transparent 0 50%, color-mix(in srgb, var(--accent) 20%, transparent) 0 75%, transparent 0);
+}
+html[data-texture="plus"] {
+  --qx-pattern-size: 26px;
+  --qx-pattern-image:
+    linear-gradient(90deg, transparent 11px, color-mix(in srgb, var(--accent) 40%, transparent) 11px 15px, transparent 15px),
+    linear-gradient(transparent 11px, color-mix(in srgb, var(--accent-2) 40%, transparent) 11px 15px, transparent 15px);
+}
+html[data-texture="stars"] {
+  --qx-pattern-size: 96px;
+  --qx-pattern-image:
+    radial-gradient(circle at 18% 26%, color-mix(in srgb, var(--accent) 60%, transparent) 1.8px, transparent 2.3px),
+    radial-gradient(circle at 66% 58%, color-mix(in srgb, var(--accent-2) 55%, transparent) 1.3px, transparent 1.8px),
+    radial-gradient(circle at 84% 14%, color-mix(in srgb, var(--accent) 45%, transparent) 1.1px, transparent 1.5px),
+    radial-gradient(circle at 40% 82%, color-mix(in srgb, var(--accent-2) 45%, transparent) 1.5px, transparent 2px);
+}
+
 .qx-bg::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-med) var(--ease);
+  background-image: var(--qx-pattern-image, none);
+  background-size:
+    calc(var(--qx-pattern-size, 44px) * var(--pattern-scale, 1))
+    calc(var(--qx-pattern-size, 44px) * var(--pattern-scale, 1));
+  background-repeat: repeat;
+  opacity: var(--pattern-opacity, 0.5);
+  mask-image: radial-gradient(circle at 50% 25%, #000 25%, transparent 82%);
+  -webkit-mask-image: radial-gradient(circle at 50% 25%, #000 25%, transparent 82%);
 }
-html[data-texture="grid"] .qx-bg::after {
-  opacity: .45;
-  background-image:
-    linear-gradient(var(--bg-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-grid-color) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
-  -webkit-mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
-}
-html[data-texture="dots"] .qx-bg::after {
-  opacity: .5;
-  background-image: radial-gradient(var(--bg-grid-color) 1.2px, transparent 1.4px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(circle at 50% 30%, #000 25%, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 25%, transparent 80%);
-}
+html[data-texture="none"]:not([data-bg-mode="pattern"]) .qx-bg::after { opacity: 0; }
+html[data-bg-mode="pattern"] .qx-bg::after { opacity: min(1, calc(var(--pattern-opacity, 0.5) * 1.6)); }
 html[data-reduced-motion="1"] .qx-bg::after,
 html[data-reduce-effects="1"] .qx-bg::after { display: none; }
+
+/* ===== Header and text selection ===== */
+html[data-header-style="frosted"] .site-header {
+  background: color-mix(in srgb, var(--bg-base, #0b0e17) 46%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+html[data-header-style="solid"] .site-header {
+  background: color-mix(in srgb, var(--bg-base, #0b0e17) 93%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-header-style="transparent"] .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-selection="accent"] ::selection { background: var(--accent); color: #0a0d14; }
+html[data-selection="accent2"] ::selection { background: var(--accent-2); color: #0a0d14; }
+html[data-selection="soft"] ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: inherit; }
+html[data-selection="none"] ::selection { background: color-mix(in srgb, var(--text-1) 22%, transparent); color: inherit; }
+
+/* ===== Buttons: style, size, shape, weight and shadow ===== */
+html[data-btn-style="gradient"] .btn-primary,
+html[data-btn-style="gradient"] .st-btn--primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #0a0d14;
+  border-color: transparent;
+}
+html[data-btn-style="solid"] .btn-primary,
+html[data-btn-style="solid"] .st-btn--primary {
+  background: var(--accent);
+  color: #0a0d14;
+  border-color: transparent;
+}
+html[data-btn-style="outline"] .btn-primary,
+html[data-btn-style="outline"] .st-btn--primary {
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+}
+html[data-btn-style="glass"] .btn-primary,
+html[data-btn-style="glass"] .st-btn--primary {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--text-1);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html[data-btn-style="soft"] .btn-primary,
+html[data-btn-style="soft"] .st-btn--primary {
+  background: color-mix(in srgb, var(--accent) 17%, var(--surface-2));
+  color: var(--accent);
+  border-color: transparent;
+}
+html[data-btn-style="ghost"] .btn-primary,
+html[data-btn-style="ghost"] .st-btn--primary {
+  background: transparent;
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+html[data-btn-size="compact"] .btn { padding: 8px 14px; font-size: 13px; }
+html[data-btn-size="large"] .btn { padding: 15px 26px; font-size: 16px; }
+.btn-primary, .st-btn--primary { border-radius: calc(var(--radius-md) * var(--btn-radius-scale, 1)); }
+html[data-btn-weight="500"] .btn-primary, html[data-btn-weight="500"] .st-btn--primary { font-weight: 500; }
+html[data-btn-weight="600"] .btn-primary, html[data-btn-weight="600"] .st-btn--primary { font-weight: 600; }
+html[data-btn-weight="700"] .btn-primary, html[data-btn-weight="700"] .st-btn--primary { font-weight: 700; }
+html[data-btn-weight="800"] .btn-primary, html[data-btn-weight="800"] .st-btn--primary { font-weight: 800; }
+html[data-btn-case="upper"] .btn-primary,
+html[data-btn-case="upper"] .st-btn--primary { text-transform: uppercase; letter-spacing: 0.05em; }
+html[data-btn-shadow="none"] .btn-primary,
+html[data-btn-shadow="none"] .st-btn--primary,
+html[data-btn-shadow="none"] .btn-primary:hover,
+html[data-btn-shadow="none"] .st-btn--primary:hover { box-shadow: none; }
+html[data-btn-shadow="soft"] .btn-primary,
+html[data-btn-shadow="soft"] .st-btn--primary { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent); }
+html[data-btn-shadow="glow"] .btn-primary,
+html[data-btn-shadow="glow"] .st-btn--primary { box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 24px rgba(0, 0, 0, 0.35); }
 
 /* Scrollbar thickness preference. */
 html[data-scrollbar="thin"] { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-1) 20%, transparent) transparent; }

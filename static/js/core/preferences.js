@@ -26,18 +26,18 @@
   var PRESETS = ['graphite', 'slate', 'ink', 'umber', 'neon', 'forest', 'ocean', 'sunset', 'rose', 'mono', 'cyber', 'gold'];
 
   var PRESET_COLORS = {
-    graphite: { bg: '#0d1014', accent: '#3dbeb0', accent2: '#d09a5c' },
-    slate: { bg: '#0b1016', accent: '#6ea8dc', accent2: '#59c2c9' },
-    ink: { bg: '#08090b', accent: '#c3ccd6', accent2: '#8f9aa6' },
-    umber: { bg: '#12100d', accent: '#d9a05b', accent2: '#b8703f' },
-    neon: { bg: '#0a0a12', accent: '#a855f7', accent2: '#22d3ee' },
-    forest: { bg: '#0a120d', accent: '#22c55e', accent2: '#84cc16' },
-    ocean: { bg: '#0a1016', accent: '#0ea5e9', accent2: '#38bdf8' },
-    sunset: { bg: '#120d0a', accent: '#f97316', accent2: '#fb7185' },
-    rose: { bg: '#120a0f', accent: '#ec4899', accent2: '#f472b6' },
-    mono: { bg: '#0b0b0b', accent: '#e5e5e5', accent2: '#a3a3a3' },
-    cyber: { bg: '#050810', accent: '#00ff9d', accent2: '#00b8ff' },
-    gold: { bg: '#100e08', accent: '#f59e0b', accent2: '#fbbf24' }
+    graphite: { bg: '#0d1014', accent: '#3dbeb0', accent2: '#d09a5c', glass: '0.8', shadow: '1', radius: '0.7', texture: 'none' },
+    slate: { bg: '#0b1016', accent: '#6ea8dc', accent2: '#59c2c9', glass: '0.86', shadow: '0.9', radius: '1', texture: 'dots' },
+    ink: { bg: '#08090b', accent: '#c3ccd6', accent2: '#8f9aa6', glass: '1', shadow: '0.55', radius: '0.35', texture: 'none' },
+    umber: { bg: '#12100d', accent: '#d9a05b', accent2: '#b8703f', glass: '0.82', shadow: '1.2', radius: '1.1', texture: 'diagonal' },
+    neon: { bg: '#0a0a12', accent: '#a855f7', accent2: '#22d3ee', glass: '0.84', shadow: '1.1', radius: '1', texture: 'dots' },
+    forest: { bg: '#0a120d', accent: '#22c55e', accent2: '#84cc16', glass: '0.82', shadow: '1', radius: '1', texture: 'rings' },
+    ocean: { bg: '#0a1016', accent: '#0ea5e9', accent2: '#38bdf8', glass: '0.86', shadow: '0.95', radius: '1', texture: 'waves' },
+    sunset: { bg: '#120d0a', accent: '#f97316', accent2: '#fb7185', glass: '0.82', shadow: '1.1', radius: '1', texture: 'diagonal' },
+    rose: { bg: '#120a0f', accent: '#ec4899', accent2: '#f472b6', glass: '0.84', shadow: '1.05', radius: '1', texture: 'dots' },
+    mono: { bg: '#0b0b0b', accent: '#e5e5e5', accent2: '#a3a3a3', glass: '1', shadow: '0.6', radius: '0.35', texture: 'none' },
+    cyber: { bg: '#050810', accent: '#00ff9d', accent2: '#00b8ff', glass: '0.78', shadow: '1.2', radius: '0.55', texture: 'grid' },
+    gold: { bg: '#100e08', accent: '#f59e0b', accent2: '#fbbf24', glass: '0.82', shadow: '1.15', radius: '1.1', texture: 'diamonds' },
   };
 
   var FONT_OPTIONS = [
@@ -48,15 +48,41 @@
     { key: 'montserrat', label: 'Montserrat', stack: '"Montserrat", system-ui, sans-serif', kind: 'sans' },
     { key: 'poppins', label: 'Poppins', stack: '"Poppins", system-ui, sans-serif', kind: 'sans' },
     { key: 'nunito', label: 'Nunito', stack: '"Nunito", system-ui, sans-serif', kind: 'sans' },
-    { key: 'sourcesans', label: 'Source Sans', stack: '"Source Sans 3", system-ui, sans-serif', kind: 'sans' },
+    { key: 'sourcesans', label: 'Source Sans 3', stack: '"Source Sans 3", system-ui, sans-serif', kind: 'sans' },
     { key: 'ubuntu', label: 'Ubuntu', stack: '"Ubuntu", system-ui, sans-serif', kind: 'sans' },
+    { key: 'manrope', label: 'Manrope', stack: '"Manrope", system-ui, sans-serif', kind: 'sans' },
+    { key: 'dmsans', label: 'DM Sans', stack: '"DM Sans", system-ui, sans-serif', kind: 'sans' },
+    { key: 'rubik', label: 'Rubik', stack: '"Rubik", system-ui, sans-serif', kind: 'sans' },
+    { key: 'worksans', label: 'Work Sans', stack: '"Work Sans", system-ui, sans-serif', kind: 'sans' },
+    { key: 'exo2', label: 'Exo 2', stack: '"Exo 2", system-ui, sans-serif', kind: 'sans' },
+    { key: 'comfortaa', label: 'Comfortaa', stack: '"Comfortaa", system-ui, sans-serif', kind: 'sans' },
+    { key: 'ptsans', label: 'PT Sans', stack: '"PT Sans", system-ui, sans-serif', kind: 'sans' },
+    { key: 'plexsans', label: 'IBM Plex Sans', stack: '"IBM Plex Sans", system-ui, sans-serif', kind: 'sans' },
+    { key: 'raleway', label: 'Raleway', stack: '"Raleway", system-ui, sans-serif', kind: 'sans' },
+    { key: 'oswald', label: 'Oswald', stack: '"Oswald", system-ui, sans-serif', kind: 'sans' },
+    { key: 'mulish', label: 'Mulish', stack: '"Mulish", system-ui, sans-serif', kind: 'sans' },
+    { key: 'barlow', label: 'Barlow', stack: '"Barlow", system-ui, sans-serif', kind: 'sans' },
+    { key: 'notosans', label: 'Noto Sans', stack: '"Noto Sans", system-ui, sans-serif', kind: 'sans' },
+    { key: 'play', label: 'Play', stack: '"Play", system-ui, sans-serif', kind: 'sans' },
+    { key: 'russo', label: 'Russo One', stack: '"Russo One", system-ui, sans-serif', kind: 'sans' },
     { key: 'serif', label: 'Serif', stack: 'Georgia, "Times New Roman", serif', kind: 'serif' },
     { key: 'playfair', label: 'Playfair Display', stack: '"Playfair Display", Georgia, serif', kind: 'serif' },
     { key: 'merriweather', label: 'Merriweather', stack: '"Merriweather", Georgia, serif', kind: 'serif' },
+    { key: 'ptserif', label: 'PT Serif', stack: '"PT Serif", Georgia, serif', kind: 'serif' },
+    { key: 'lora', label: 'Lora', stack: '"Lora", Georgia, serif', kind: 'serif' },
+    { key: 'spectral', label: 'Spectral', stack: '"Spectral", Georgia, serif', kind: 'serif' },
+    { key: 'plexserif', label: 'IBM Plex Serif', stack: '"IBM Plex Serif", Georgia, serif', kind: 'serif' },
+    { key: 'notoserif', label: 'Noto Serif', stack: '"Noto Serif", Georgia, serif', kind: 'serif' },
+    { key: 'garamond', label: 'EB Garamond', stack: '"EB Garamond", Georgia, serif', kind: 'serif' },
+    { key: 'crimson', label: 'Crimson Pro', stack: '"Crimson Pro", Georgia, serif', kind: 'serif' },
     { key: 'mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace', kind: 'mono' },
     { key: 'firacode', label: 'Fira Code', stack: '"Fira Code", ui-monospace, monospace', kind: 'mono' },
     { key: 'sourcecodepro', label: 'Source Code Pro', stack: '"Source Code Pro", ui-monospace, monospace', kind: 'mono' },
-    { key: 'inconsolata', label: 'Inconsolata', stack: '"Inconsolata", ui-monospace, monospace', kind: 'mono' }
+    { key: 'inconsolata', label: 'Inconsolata', stack: '"Inconsolata", ui-monospace, monospace', kind: 'mono' },
+    { key: 'plexmono', label: 'IBM Plex Mono', stack: '"IBM Plex Mono", ui-monospace, monospace', kind: 'mono' },
+    { key: 'ubuntumono', label: 'Ubuntu Mono', stack: '"Ubuntu Mono", ui-monospace, monospace', kind: 'mono' },
+    { key: 'robotomono', label: 'Roboto Mono', stack: '"Roboto Mono", ui-monospace, monospace', kind: 'mono' },
+    { key: 'ptmono', label: 'PT Mono', stack: '"PT Mono", ui-monospace, monospace', kind: 'mono' },
   ];
 
   var FONT_ALIASES = {
@@ -125,7 +151,22 @@
     navDensity: 'comfortable',
     language: '',
     debugMode: '0',
-    experimental: '0'
+    experimental: '0',
+    bgMode: 'artwork',
+    gradientStyle: 'preset',
+    bgBlur: '0',
+    artworkOpacity: '100',
+    vignette: '35',
+    patternScale: '1',
+    patternOpacity: '50',
+    headerStyle: 'glass',
+    selectionStyle: 'accent',
+    buttonStyle: 'gradient',
+    buttonSize: 'normal',
+    buttonRadius: '1',
+    buttonWeight: '600',
+    buttonShadow: 'soft',
+    buttonUppercase: '0'
   };
 
   var LEGACY_PRESET_MAP = {
@@ -442,6 +483,38 @@
     root.setAttribute('data-texture', s.texture || 'none');
     root.setAttribute('data-scrollbar', s.scrollbarStyle || 'auto');
     root.setAttribute('data-nav-density', s.navDensity || 'comfortable');
+
+    /* ---- page background: mode, gradient, blur, pattern, vignette ---- */
+    root.setAttribute('data-bg-mode',
+      ['gradient', 'artwork', 'pattern', 'solid'].indexOf(s.bgMode) !== -1 ? s.bgMode : 'artwork');
+    root.setAttribute('data-gradient', s.gradientStyle || 'preset');
+    root.style.setProperty('--qx-bg-blur',
+      Math.min(24, Math.max(0, parseFloat(s.bgBlur) || 0)) + 'px');
+    var artworkOpacity = parseFloat(s.artworkOpacity);
+    if (isNaN(artworkOpacity)) artworkOpacity = 100;
+    root.style.setProperty('--qx-artwork-opacity',
+      String(Math.min(1, Math.max(0, artworkOpacity / 100))));
+    var vignette = parseFloat(s.vignette);
+    if (isNaN(vignette)) vignette = 35;
+    root.style.setProperty('--vignette-strength',
+      String(Math.min(1, Math.max(0, vignette / 100))));
+    var patternOpacity = parseFloat(s.patternOpacity);
+    if (isNaN(patternOpacity)) patternOpacity = 50;
+    root.style.setProperty('--pattern-opacity',
+      String(Math.min(1, Math.max(0, patternOpacity / 100))));
+    root.style.setProperty('--pattern-scale',
+      String(Math.min(2.5, Math.max(0.4, parseFloat(s.patternScale) || 1))));
+
+    /* ---- header, text selection and buttons ---- */
+    root.setAttribute('data-header-style', s.headerStyle || 'glass');
+    root.setAttribute('data-selection', s.selectionStyle || 'accent');
+    root.setAttribute('data-btn-style', s.buttonStyle || 'gradient');
+    root.setAttribute('data-btn-size', s.buttonSize || 'normal');
+    root.setAttribute('data-btn-weight', s.buttonWeight || '600');
+    root.setAttribute('data-btn-shadow', s.buttonShadow || 'soft');
+    root.setAttribute('data-btn-case', s.buttonUppercase === '1' ? 'upper' : 'normal');
+    root.style.setProperty('--btn-radius-scale',
+      String(Math.min(2, Math.max(0.2, parseFloat(s.buttonRadius) || 1))));
 
     /* ---- surfaces / layout ---- */
     root.style.setProperty('--glass-opacity', String(s.glassOpacity || '0.8'));

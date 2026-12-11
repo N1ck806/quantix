@@ -938,3 +938,6 @@ html[data-animations-off="1"] .st-btn:hover { transform: none; }
   .st-panel__titles h2 { font-size: 18px; }
   .st-nav__link .st-nav__label { font-size: 11px; }
 }
+
+/* Button preview row (personalization → Кнопки) */
+.st-btn-preview { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
