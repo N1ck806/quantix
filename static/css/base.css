@@ -456,7 +456,7 @@ html[data-animations-off="1"] .tutorial { animation: none !important; }
 .profile-pill__avatar { width: 36px; height: 36px; border-radius: 14px; display: grid; place-items: center; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--text-1) 40%, transparent), transparent), linear-gradient(135deg, color-mix(in srgb, var(--accent) 72%, #ffffff), var(--accent-2)); color: #08101b; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset 0 1px 0 color-mix(in srgb, var(--text-1) 40%, transparent); flex: 0 0 auto; position: relative; z-index: 2; transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
 .profile-pill:hover .profile-pill__avatar { transform: scale(1.08); box-shadow: 0 12px 28px rgba(0,0,0,0.5), 0 0 20px color-mix(in srgb, var(--accent) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text-1) 40%, transparent); }
 .profile-pill__text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; position: relative; z-index: 2; min-width: 0; }
-.profile-pill__name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; overflow-wrap: anywhere; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.profile-pill__name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; overflow-wrap: anywhere; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .profile-pill__meta { display: flex; gap: 6px; align-items: center; margin-top: 3px; position: relative; z-index: 2; }
 .profile-pill__role { display: none; }
 .profile-pill__status { display: none; }

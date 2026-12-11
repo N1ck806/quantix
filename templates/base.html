@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Quantix — Math Platform{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=13">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=14">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/backgrounds.css') }}?v=1">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/personalization.css') }}?v=2">
@@ -80,7 +80,7 @@
             <button class="profile-pill" type="button">
               <span class="profile-pill__avatar">{{ g.user.first_name[0] }}{{ g.user.last_name[0] }}</span>
               <span class="profile-pill__text">
-                <span class="profile-pill__name">{{ g.user.first_name }} {{ g.user.last_name }}</span>
+                <span class="profile-pill__name">{{ g.user.first_name or g.user.last_name }}</span>
                 <span class="profile-pill__meta">
                   <span class="profile-pill__role role-badge role-{{ g.user.role }}">{{ g.user.role }}</span>
                   <span class="profile-pill__status is-active">Активен</span>
@@ -111,7 +111,7 @@
                   <div class="avatar-ring"></div>
                 </div>
                 <div class="profile-menu__info">
-                  <div class="profile-menu__name">{{ g.user.first_name }} {{ g.user.last_name }}</div>
+                  <div class="profile-menu__name">{{ g.user.first_name or g.user.last_name }}</div>
                   <div class="profile-menu__email" style="font-size:11px;color:var(--text-3);">{{ g.user.email or g.user.phone }}</div>
                 </div>
               </div>
