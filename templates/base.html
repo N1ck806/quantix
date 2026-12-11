@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Quantix — Math Platform{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=3">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=4">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/backgrounds.css') }}?v=1">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/personalization.css') }}?v=2">
@@ -231,6 +231,9 @@
           drop.classList.toggle('is-open', open);
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (open) {
+            drop.querySelectorAll('.profile-menu__links').forEach(function(group, i){
+              group.style.setProperty('--qi', i);
+            });
             drop.querySelectorAll('.profile-menu__link').forEach(function(link){
               link.style.opacity = '';
               link.style.transform = '';

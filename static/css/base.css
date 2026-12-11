@@ -162,7 +162,7 @@ main { position: relative; z-index: 1; flex: 1 0 auto; }
   font-family: var(--font);
 }
 @media (prefers-color-scheme: light){ .site-header { background:rgba(244,246,251,0.7); } }
-body { padding-top: 64px; }
+body { padding-top: 76px; }
 .site-header .container { display:flex; align-items:center; justify-content:space-between; gap:40px; height:64px; }
 .site-header .header-inner { display:flex; align-items:center; justify-content:space-between; height:64px; gap:24px; position:relative; }
 .site-header nav { flex:1; display:flex; justify-content:center; gap:18px; align-items:center; }
@@ -1078,4 +1078,184 @@ html[data-scroll-progress="1"] .qx-progress { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .profile-menu, .profile-menu__link svg { transition: none; }
+}
+
+/* ===== macOS-style floating glass navigation (v4) =====
+   A floating, rounded "vibrancy" bar with no window controls, springy
+   pills, and dropdowns that slide in from the side (slower, smooth).
+   Appended last on purpose: it wins over the layered rules above. */
+.site-header {
+  top: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(var(--container-max, 1200px), calc(100% - 24px));
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text-1) 16%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text-1) 10%, transparent), transparent 55%),
+    color-mix(in srgb, var(--bg-base, #0b0e17) 58%, transparent);
+  backdrop-filter: blur(26px) saturate(1.8);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 color-mix(in srgb, var(--text-1) 22%, transparent);
+  transition: box-shadow 0.55s var(--ease), background-color 0.55s var(--ease), border-color 0.55s var(--ease);
+}
+.site-header::after { display: none; }
+body { padding-top: 76px; }
+.site-header .header-inner,
+.site-header .container { margin: 0 auto; height: 56px; padding-left: 12px; padding-right: 12px; }
+.site-header nav { gap: 4px; }
+
+/* Brand: the logo lifts and the wordmark glows a touch on hover. */
+.site-header .brand { border-radius: 999px; padding: 4px 10px 4px 4px; transition: background 0.45s var(--ease), transform 0.45s var(--ease); }
+.site-header .brand:hover { background: color-mix(in srgb, var(--text-1) 8%, transparent); }
+.site-header .brand:hover #brandLogo { transform: scale(1.07) rotate(-3deg); }
+#brandLogo { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Navigation pills with a macOS inline "magnification" press feel. */
+.site-header .nav-item {
+  border-radius: 999px;
+  padding: 8px 13px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s var(--ease), color 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.45s var(--ease);
+}
+.site-header .nav-item:hover { transform: translateY(-1px) scale(1.04); }
+.site-header .nav-item:active { transform: translateY(0) scale(0.96); transition-duration: 0.18s; }
+.site-header .nav-item.is-active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text-1) 16%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
+  border-color: color-mix(in srgb, var(--text-1) 18%, transparent);
+  color: var(--text-1);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-1) 25%, transparent), 0 10px 26px -16px rgba(0, 0, 0, 0.65);
+}
+.site-header .nav-item.is-active::before { opacity: 0; }
+.site-header .nav-item.is-active::after,
+.site-header .nav-item:hover::after { display: none; }
+.site-header .nav-item__icon { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.site-header .nav-item:hover .nav-item__icon { transform: scale(1.12); }
+
+.site-header .nav-link--admin { border-radius: 999px; padding: 7px 12px; }
+.site-header .nav-link--admin:hover { transform: translateY(-1px) scale(1.03); }
+.site-header .nav-link--admin:active { transform: scale(0.96); }
+
+/* Round glass icon buttons (theme, language, burger). */
+#theme-toggle, .lang-switch__btn, .nav-toggle, .profile-pill {
+  border-radius: 999px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s var(--ease), border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+#theme-toggle { width: 36px; height: 36px; }
+#theme-toggle:hover { transform: translateY(-1px) scale(1.06) rotate(-8deg); background: color-mix(in srgb, var(--text-1) 10%, transparent); }
+#theme-toggle:active { transform: scale(0.92); }
+#theme-toggle svg { transition: transform 0.6s var(--ease); }
+.lang-switch__btn:hover { transform: translateY(-1px) scale(1.04); }
+.lang-switch__btn:active { transform: scale(0.95); }
+.profile-pill:hover { transform: translateY(-1px) scale(1.02); }
+.profile-pill:active { transform: scale(0.97); }
+.nav-toggle { border-radius: 999px; }
+.nav-toggle:hover { transform: scale(1.06); }
+.nav-toggle:active { transform: scale(0.94); }
+
+/* Dropdowns: slower slide from the side. Profile comes from the right,
+   the language list from the right too (both anchors sit on the right). */
+.profile-menu {
+  top: calc(100% + 14px);
+  border-radius: 26px;
+  transform-origin: top right;
+  transform: translateX(42px) translateY(-10px) scale(0.97);
+  transition: opacity 0.65s var(--ease), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.profile-dropdown.is-open .profile-menu { transform: translateX(0) translateY(0) scale(1); }
+.lang-switch__menu {
+  top: calc(100% + 10px);
+  border-radius: 18px;
+  transform-origin: top right;
+  transform: translateX(26px) translateY(-6px) scale(0.97);
+  transition: opacity 0.55s var(--ease), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lang-switch.open .lang-switch__menu { transform: translateX(0) translateY(0) scale(1); }
+
+/* Menu rows stagger in from the side (longer, smoother). */
+.profile-dropdown.is-open .profile-menu__header,
+.profile-dropdown.is-open .profile-menu__footer {
+  animation: qxMenuSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.profile-dropdown.is-open .profile-menu__header { animation-delay: 0.05s; }
+.profile-dropdown.is-open .profile-menu__footer { animation-delay: 0.5s; }
+.profile-dropdown.is-open .profile-menu__link { animation: none; opacity: 1; transform: none; }
+.profile-dropdown.is-open .profile-menu__links { animation: qxMenuSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.08s + 0.05s * var(--qi, 0)); }
+@keyframes qxMenuSlideIn {
+  from { opacity: 0; transform: translateX(46px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.lang-switch.open .lang-switch__menu li { animation: qxMenuSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lang-switch.open .lang-switch__menu li:nth-child(1) { animation-delay: 0.05s; }
+.lang-switch.open .lang-switch__menu li:nth-child(2) { animation-delay: 0.12s; }
+.lang-switch.open .lang-switch__menu li:nth-child(3) { animation-delay: 0.19s; }
+
+/* Hover in a menu: the icon chip plays a small "bounce" and a chevron pops in. */
+.profile-menu__link svg { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease); }
+.profile-menu__link:hover svg { transform: translateX(2px) scale(1.18) rotate(-6deg); }
+.profile-menu__link::after {
+  content: '›';
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(-6px) scale(0.7);
+  transition: opacity 0.4s var(--ease), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.profile-menu__link:hover::after { opacity: 1; transform: translateX(0) scale(1); }
+.profile-menu__link--admin::after { content: '›'; }
+.lang-switch__menu li { position: relative; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s var(--ease), color 0.35s var(--ease); }
+.lang-switch__menu li:hover { transform: translateX(4px) scale(1.02); }
+.lang-switch__menu li.is-active::after { content: '✓'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; }
+
+/* Light theme keeps the floating bar readable. */
+html[data-theme="light"] .site-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 55%),
+    rgba(245, 247, 250, 0.72);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 60px -22px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Mobile: the bar hugs the screen edges and its menu slides from below the bar. */
+@media (max-width: 900px) {
+  .site-header { top: 8px; width: calc(100% - 16px); border-radius: 28px; }
+  .site-header nav {
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--text-1) 16%, transparent);
+    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+    transform-origin: top center;
+    animation: qxMenuSlideInMobile 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .profile-menu { transform-origin: top center; }
+}
+@keyframes qxMenuSlideInMobile {
+  from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-header .brand, .site-header .nav-item, .site-header .nav-item__icon,
+  #theme-toggle, #theme-toggle svg, .lang-switch__btn, .nav-toggle, .profile-pill,
+  .profile-menu, .lang-switch__menu, .profile-menu__link svg, .profile-menu__link::after,
+  .lang-switch__menu li, .profile-dropdown.is-open .profile-menu__link,
+  .profile-dropdown.is-open .profile-menu__header, .profile-dropdown.is-open .profile-menu__footer,
+  .profile-dropdown.is-open .profile-menu__links, .lang-switch.open .lang-switch__menu li,
+  .site-header nav { animation: none !important; transition: none !important; }
+  .profile-dropdown.is-open .profile-menu__link,
+  .profile-dropdown.is-open .profile-menu__header,
+  .profile-dropdown.is-open .profile-menu__footer,
+  .profile-dropdown.is-open .profile-menu__links,
+  .lang-switch.open .lang-switch__menu li { opacity: 1 !important; transform: none !important; }
+}
+@media (hover: none) {
+  .site-header .nav-item:hover .nav-item__icon { transform: none; }
+  .profile-menu__link:hover svg { transform: none; }
 }
