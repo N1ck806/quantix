@@ -434,7 +434,17 @@
            setResult(options.out, text);
            try {
              const history = JSON.parse(localStorage.getItem('quantix-history') || '[]');
-             history.unshift({ tool: options.form, result: text, at: new Date().toISOString() });
+             let resultKey = 'quantix-history:lr:' + (options.form || '');
+             let lastResult = null;
+             if (typeof window.QuantixSession !== 'undefined' && window.QuantixSession && window.QuantixSession.available()) {
+               lastResult = window.QuantixSession.get(resultKey);
+             }
+             if (!lastResult || lastResult !== text) {
+               history.unshift({ tool: options.form, result: text, at: new Date().toISOString() });
+               if (window.QuantixSession && window.QuantixSession.available()) {
+                 window.QuantixSession.set(resultKey, text);
+               }
+             }
              localStorage.setItem('quantix-history', JSON.stringify(history.slice(0, 20)));
            } catch (error) {}
            if (typeof options.after === 'function') options.after();
@@ -505,6 +515,9 @@
         id = raw;
       }
       activateTool(id, false);
+      if (window.QuantixSession && window.QuantixSession.available()) {
+        window.QuantixSession.remove('quantix-history:lr:' + id);
+      }
     }
 
     $$('.nav-link[data-section]').forEach((link) => {

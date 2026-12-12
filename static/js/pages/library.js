@@ -116,6 +116,20 @@
     if (!host) return;
 
     const cache = new Map();
+const STORE_KEY = 'li:last-session';
+function lastFromSession() {
+  if (typeof window.QuantixSession === 'undefined' || !window.QuantixSession || !window.QuantixSession.available()) return '';
+  try {
+    return window.QuantixSession.get(STORE_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+}
+function rememberInSession(view) {
+  if (typeof window.QuantixSession === 'undefined' || !window.QuantixSession || !window.QuantixSession.available()) return;
+  window.QuantixSession.set(STORE_KEY, view);
+}
+
     const activeLinks = () => Array.from(document.querySelectorAll('a[data-lib-link].nav-link, a[data-lib-primary]'));
     const initialRoot = host.querySelector('[data-lib-view]');
     let current = initialRoot ? initialRoot.dataset.libView : '';
@@ -173,6 +187,7 @@
       if (opts.push && url !== location.pathname + location.search) {
         history.pushState({ lib: entry.view }, '', url);
       }
+      rememberInSession(entry.view);
       initFormulaSearch();
       if (opts.anchor) {
         window.requestAnimationFrame(() => scrollToHash('#' + opts.anchor, same));
@@ -183,7 +198,9 @@
 
     async function navigate(url, opts) {
       const options = opts || {};
-      host.classList.add('is-loading');
+      if (url.startsWith('/')) {
+        host.classList.add('is-loading');
+      }
       let entry;
       try {
         entry = await getFragment(url);
@@ -214,6 +231,12 @@
 
     markLinks(document);
     setActive(current);
+    const startedFrom = lastFromSession();
+    if (startedFrom && startedFrom !== current) {
+      navigate(startedFrom, { push: false });
+      return;
+    }
+
     if (location.hash) {
       window.requestAnimationFrame(() => scrollToHash(location.hash, false));
     }
