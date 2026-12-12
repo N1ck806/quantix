@@ -1176,5 +1176,6 @@
   "home.features_cta": "Все возможности",
   "home.features_eyebrow": "Возможности",
   "home.tools_eyebrow": "Лаборатория",
-  "home.workflow_eyebrow": "Как это работает"
+  "home.workflow_eyebrow": "Как это работает",
+  "hero.stat.sections": "разделов"
 }

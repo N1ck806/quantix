@@ -202,7 +202,10 @@
       ['.qx-dir', tiltAngles],
       ['.qx-aud__card', tiltAngles],
       ['.tool-chip', [10, 14, 11, 13, 12]],
-      ['.qx-console', 3]
+      ['.qx-console', 3],
+      ['.qx-quick__card', 2.5],
+      ['.qx-libstrip__card', 2.5],
+      ['.qx-finale__card', 1.8]
     ];
     specs.forEach(function (spec) {
       const selector = spec[0];
@@ -363,7 +366,7 @@
   /* ---------- Idle float: every card bobs a little, each in its own way ---------- */
   function initCardFloat() {
     if (animationsOff()) return;
-    const cards = document.querySelectorAll('.qx-mod, .qx-dir, .qx-aud__card, .tool-chip, .qx-console, .qx-quick__card, .qx-finale__card');
+    const cards = document.querySelectorAll('.qx-mod, .qx-dir, .qx-aud__card, .tool-chip, .qx-console, .qx-quick__card, .qx-finale__card, .qx-libstrip__card');
     const tilts = [-1.2, 0.9, -0.7, 1.1, -0.5, 0.8, -1, 0.6];
     cards.forEach(function (card, index) {
       card.style.setProperty('--qx-card-tilt', tilts[index % tilts.length] + 'deg');
@@ -389,10 +392,43 @@
     track.classList.add('is-animated');
   }
 
+  /* ---------- Updates ticker: seamless infinite scroll, pauses on hover/focus/off-screen ---------- */
+  function initUpdatesTicker() {
+    if (animationsOff()) return;
+    const viewport = document.querySelector('.qx-hero__updates-viewport');
+    if (!viewport) return;
+    const list = viewport.querySelector('.qx-hero__updates-list');
+    if (!list || list.dataset.ticker) return;
+    list.dataset.ticker = '1';
+    const original = Array.from(list.children);
+    if (original.length < 2) return;
+    original.forEach((li) => {
+      const clone = li.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      list.appendChild(clone);
+    });
+    viewport.classList.add('is-ticker');
+    const oneSet = Math.max(1, Math.round(list.scrollHeight / 2));
+    const seconds = Math.min(70, Math.max(16, oneSet / 30));
+    list.style.animationDuration = seconds.toFixed(1) + 's';
+    // Pause when scrolled off-screen or the tab is hidden (no wasted work).
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((en) => viewport.classList.toggle('is-paused', !en.isIntersecting));
+      }, { threshold: 0.05 }).observe(viewport);
+    }
+    document.addEventListener('visibilitychange', () => {
+      viewport.classList.toggle('is-paused', document.hidden);
+    });
+    // Respect a live toggle of the animations setting.
+    new MutationObserver(() => viewport.classList.toggle('is-paused', animationsOff()))
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-animations-off'] });
+  }
+
   /* ---------- Spotlight: light follows the pointer on cards ---------- */
   function initSpotlight() {
     if (animationsOff()) return;
-    const cards = document.querySelectorAll('.qx-mod, .qx-aud__card, .qx-dir, .qx-console, .qx-quick__card, .qx-finale__card');
+    const cards = document.querySelectorAll('.qx-mod, .qx-aud__card, .qx-dir, .qx-console, .qx-quick__card, .qx-finale__card, .qx-libstrip__card');
     cards.forEach((card) => {
       card.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect();
@@ -413,6 +449,7 @@
     initProgress();
     initMarquee();
     initSpotlight();
+    initUpdatesTicker();
     initDrawOnScroll();
   }
 

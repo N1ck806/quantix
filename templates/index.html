@@ -4,7 +4,7 @@
 
 {% block styles %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=9">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=10">
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=2">
 
@@ -54,13 +54,18 @@
           </a>
         </div>
 
+                <div class="qx-hero__stats">
+          <div class="qx-hero__stat"><span class="hero-stat-num" data-target="9">0</span><span class="qx-hero__stat-label" data-i18n="hero.stat.sections">разделов</span></div>
+          <div class="qx-hero__stat"><span class="hero-stat-num" data-target="29">0</span><span class="qx-hero__stat-label" data-i18n="hero.stat.tools">инструментов</span></div>
+          <div class="qx-hero__stat"><span class="hero-stat-num" data-target="6">0</span><span class="qx-hero__stat-label" data-i18n="hero.stat.directions">направлений</span></div>
+        </div>
         <div class="qx-hero__updates-card">
           <div class="qx-hero__updates-head">
             <span class="qx-hero__updates-label">Последние обновления</span>
             <span class="qx-hero__updates-meta" data-i18n="hero.updates.meta">3 дня · всё, что видят пользователи</span>
           </div>
 
-          <ul class="qx-hero__updates-list">
+          <div class="qx-hero__updates-viewport" tabindex="0" aria-label="Последние обновления"><ul class="qx-hero__updates-list">
             <li>
               <span class="qx-hero__updates-tag">Лаборатория</span>
               <span>Интерфейс задачи: чистый конспект — формулировка, ввод, результат, график и пошаговое решение рядом с ним.</span>
@@ -98,6 +103,7 @@
               <span>Выбор языка теперь открывается по наведению, с чистым затуханием, без рывков.</span>
             </li>
           </ul>
+          </div>
 
           <p class="qx-hero__updates-foot" data-i18n="hero.updates.foot">
             Текст и разметка этой карточки редактируются в админке — без кода.
@@ -132,6 +138,9 @@
           </div>
         </div>
       </aside>
+      <div class="qx-float qx-float--det" aria-hidden="true">det A = <b>5</b></div>
+      <div class="qx-float qx-float--frac" aria-hidden="true"><b>3/5</b> · −1/5</div>
+
 
     </div>
 
@@ -141,7 +150,8 @@
       </div>
     </div>
 
-  </section>
+      <a class="qx-scroll-hint" href="#features" aria-hidden="true" tabindex="-1"><span></span></a>
+</section>
 
   <!-- ================= Modules ================= -->
 
@@ -367,7 +377,8 @@
 
   <!-- ================= Tools ================= -->
 
-  <section id="tools" class="qx-section qx-tools reveal-on-scroll    <div class="container">
+  <section id="tools" class="qx-section qx-tools reveal-on-scroll">
+    <div class="container">
 
       <header class="qx-head qx-head--center">
 
@@ -384,8 +395,6 @@
         <span class="qx-head__meta">29 модулей · 9 разделов</span>
 
       </header>
-
-    </header>
 
       <div class="qx-tools__frame">
 
@@ -799,8 +808,8 @@
 
 <script src="{{ url_for('static', filename='js/HexGrid.js') }}"></script>
 
-<script src="{{ url_for('static', filename='js/pages/dir-cards.js') }}?v=2"></script>
+<script src="{{ url_for('static', filename='js/pages/dir-cards.js') }}?v=3"></script>
 
-<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=7"></script>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=8"></script>
 
 {% endblock %}
