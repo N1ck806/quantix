@@ -1170,5 +1170,11 @@
   "vh.lead": "Recent pages you opened in Quantix.",
   "vh.views": "Views",
   "vh.empty_title": "History is empty",
-  "vh.empty_text": "Open any page and it will appear here."
+  "vh.empty_text": "Open any page and it will appear here.",
+  "hero.updates.meta": "3 days · everything users see",
+  "hero.updates.foot": "The text and markup of this card are edited in the admin panel — no code.",
+  "home.features_cta": "All features",
+  "home.features_eyebrow": "Features",
+  "home.tools_eyebrow": "Laboratory",
+  "home.workflow_eyebrow": "How it works"
 }

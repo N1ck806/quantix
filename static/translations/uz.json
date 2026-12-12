@@ -1170,5 +1170,11 @@
   "vh.lead": "Quantixda yaqinda ochgan sahifalaringiz.",
   "vh.views": "Ko'rishlar",
   "vh.empty_title": "Tarix bo'sh",
-  "vh.empty_text": "Istalgan sahifani oching — u shu yerda paydo bo'ladi."
+  "vh.empty_text": "Istalgan sahifani oching — u shu yerda paydo bo'ladi.",
+  "hero.updates.meta": "3 kun · foydalanuvchilar ko'radigan hamma narsa",
+  "hero.updates.foot": "Ushbu kartaning matni va belgisi admin panelda tahrirlanadi — kodlarsiz.",
+  "home.features_cta": "Barcha imkoniyatlar",
+  "home.features_eyebrow": "Imkoniyatlar",
+  "home.tools_eyebrow": "Laboratoriya",
+  "home.workflow_eyebrow": "Qanday ishlaydi"
 }
