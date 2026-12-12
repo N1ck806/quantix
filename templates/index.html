@@ -65,6 +65,7 @@
             <span class="qx-hero__updates-meta" data-i18n="hero.updates.meta">3 дня · всё, что видят пользователи</span>
           </div>
 
+          <div class="qx-hero__updates-rail">
           <div class="qx-hero__updates-viewport" tabindex="0" aria-label="Последние обновления"><ul class="qx-hero__updates-list">
             <li>
               <span class="qx-hero__updates-tag">Лаборатория</span>
@@ -103,6 +104,12 @@
               <span>Выбор языка теперь открывается по наведению, с чистым затуханием, без рывков.</span>
             </li>
           </ul>
+          </div>
+          <div class="qx-hero__updates-scroller" role="group" aria-label="Прокрутка обновлений">
+            <button type="button" class="qx-hero__updates-arrow" data-dir="-1" aria-label="Назад" title="Прокрутить вверх">↑</button>
+            <div class="qx-hero__updates-track" aria-hidden="true"><span class="qx-hero__updates-thumb"></span></div>
+            <button type="button" class="qx-hero__updates-arrow" data-dir="1" aria-label="Вперёд" title="Прокрутить вниз">↓</button>
+          </div>
           </div>
 
           <p class="qx-hero__updates-foot" data-i18n="hero.updates.foot">
@@ -810,6 +817,6 @@
 
 <script src="{{ url_for('static', filename='js/pages/dir-cards.js') }}?v=3"></script>
 
-<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=8"></script>
+<script src="{{ url_for('static', filename='js/pages/home.js') }}?v=9"></script>
 
 {% endblock %}

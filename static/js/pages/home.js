@@ -425,6 +425,164 @@
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-animations-off'] });
   }
 
+  /* ---------- Updates scroller: arrows, drag thumb, wheel capture ----------
+     The ticker clones list items, so the full loop is twice one set.
+     Position p lives in [0, oneSet); wrapping keeps up/down endless.
+     While the user controls the board the auto ticker is paused. */
+  function initUpdatesScroller() {
+    const card = document.querySelector('.qx-hero__updates-card');
+    const viewport = card && card.querySelector('.qx-hero__updates-viewport');
+    const list = viewport && viewport.querySelector('.qx-hero__updates-list');
+    const track = card && card.querySelector('.qx-hero__updates-track');
+    const thumb = card && card.querySelector('.qx-hero__updates-thumb');
+    if (!viewport || !list || !track || !thumb) return;
+    const arrows = card.querySelectorAll('.qx-hero__updates-arrow[data-dir]');
+    const reduced = () => animationsOff();
+    let oneSet = 0, dragging = false, resumeTimer = null;
+    let manualT = null; // kept transform while user controls; null = ticker runs
+
+    function measure() {
+      // pause the loop so scrollHeight is the natural height, not mid-shift
+      const wasAnim = list.style.animation;
+      list.style.animation = 'none';
+      const total = list.scrollHeight;
+      list.style.animation = wasAnim;
+      oneSet = Math.max(0, Math.round(total / 2));
+      return oneSet;
+    }
+    measure();
+    window.addEventListener('resize', measure);
+
+    function progress() {
+      const m = list.getBoundingClientRect();
+      return oneSet ? Math.min(1, Math.max(0, -m.top / oneSet)) : 0;
+    }
+    function placeThumb(frac) {
+      const span = Math.max(0, track.clientHeight - thumb.offsetHeight - 4);
+      thumb.style.transform = 'translate(-50%, ' + (2 + frac * span).toFixed(1) + 'px)';
+    }
+    function setTransform(y) {
+      list.style.transform = 'translateY(' + (-y).toFixed(1) + 'px)';
+    }
+    function currentY() {
+      if (manualT !== null) return manualT;
+      // read the ticker's own shift from the matrix
+      const m = new DOMMatrixReadOnly(getComputedStyle(list).transform);
+      return Math.min(Math.max(-m.f, 0), oneSet);
+    }
+    function wrap(y) {
+      if (!oneSet) return 0;
+      y = y % oneSet;
+      return y < 0 ? y + oneSet : y;
+    }
+    function goManual(y) {
+      manualT = wrap(y);
+      setTransform(manualT);
+      card.classList.add('is-manual'); // CSS pauses the animation
+      // hand control back to the ticker after a quiet pause
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function () { resumeTicker(); }, 5000);
+    }
+    function resumeTicker() {
+      clearTimeout(resumeTimer);
+      manualT = null;
+      card.classList.remove('is-manual');
+      list.style.transform = '';
+    }
+    function userPos() { return manualT !== null ? manualT : currentY(); }
+
+    // thumb follows the loop while the ticker runs
+    let rafId = null;
+    function loopTick() {
+      if (!dragging && manualT === null) {
+        placeThumb(progress());
+      }
+      rafId = requestAnimationFrame(loopTick);
+    }
+    if (!reduced() && 'requestAnimationFrame' in window) loopTick();
+
+    // arrows: one step = one update item feel (~72px)
+    arrows.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const dir = parseInt(btn.dataset.dir, 10) || 1;
+        goManual(wrap(userPos() + dir * 72));
+        placeThumb(oneSet ? userPos() / oneSet : 0);
+      });
+    });
+
+    // wheel over the board: scroll the list, not the page
+    card.addEventListener('wheel', function (e) {
+      if (reduced()) return; // let the native scroller handle it
+      e.preventDefault();
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      goManual(wrap(userPos() + delta * 1.2));
+      placeThumb(oneSet ? userPos() / oneSet : 0);
+    }, { passive: false });
+
+    // drag the track/thumb both ways; click on track jumps there
+    let dragId = null, dragStartY = 0, dragStartPos = 0;
+    function posFromPointer(clientY) {
+      const r = track.getBoundingClientRect();
+      const span = Math.max(1, r.height - thumb.offsetHeight - 4);
+      const f = Math.min(1, Math.max(0, (clientY - r.top - 2) / span));
+      return f * oneSet;
+    }
+    thumb.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true; dragId = e.pointerId;
+      dragStartY = e.clientY; dragStartPos = userPos();
+      track.classList.add('is-dragging');
+      try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    thumb.addEventListener('pointermove', function (e) {
+      if (!dragging || e.pointerId !== dragId) return;
+      const r = track.getBoundingClientRect();
+      const perPx = oneSet / Math.max(1, r.height - thumb.offsetHeight - 4);
+      const y = wrap(dragStartPos + (e.clientY - dragStartY) * perPx);
+      manualT = wrap(y); setTransform(manualT);
+      card.classList.add('is-manual');
+      placeThumb(oneSet ? manualT / oneSet : 0);
+    });
+    function endDrag(e) {
+      if (!dragging || (e.pointerId !== undefined && e.pointerId !== dragId)) return;
+      dragging = false; dragId = null;
+      track.classList.remove('is-dragging');
+      try { thumb.releasePointerCapture(e.pointerId); } catch (err) {}
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(resumeTicker, 5000);
+    }
+    thumb.addEventListener('pointerup', endDrag);
+    thumb.addEventListener('pointercancel', endDrag);
+    track.addEventListener('pointerdown', function (e) {
+      if (e.target === thumb) return;
+      goManual(wrap(posFromPointer(e.clientY)));
+      placeThumb(oneSet ? userPos() / oneSet : 0);
+    });
+
+    // resume the ticker when the user leaves the board for a while
+    card.addEventListener('pointerleave', function () {
+      if (manualT !== null && !dragging) {
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(resumeTicker, 2500);
+      }
+    });
+
+    // non-ticker fallback (animations off / reduced): native scroll drives thumb
+    if (reduced()) {
+      viewport.addEventListener('scroll', function () {
+        const max = viewport.scrollHeight - viewport.clientHeight;
+        placeThumb(max > 0 ? viewport.scrollTop / max : 0);
+      }, { passive: true });
+      arrows.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const dir = parseInt(btn.dataset.dir, 10) || 1;
+          viewport.scrollBy({ top: dir * 72, behavior: 'auto' });
+        });
+      });
+    }
+  }
+
   /* ---------- Spotlight: light follows the pointer on cards ---------- */
   function initSpotlight() {
     if (animationsOff()) return;
@@ -450,6 +608,7 @@
     initMarquee();
     initSpotlight();
     initUpdatesTicker();
+    initUpdatesScroller();
     initDrawOnScroll();
   }
 
