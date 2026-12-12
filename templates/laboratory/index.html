@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=7"
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=9">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/katex-quantix.css') }}?v=2">
 {% endblock %}
@@ -175,13 +175,11 @@
         <div class="lab-intel__pulse" data-i18n="lab.intel.server_available"><i aria-hidden="true"></i> сервер вычислений доступен</div>
       </section>
     </div>
-
-    </div>
     </section>
 
     <!-- ============ MATRICES ============ -->
     <div id="matrix" class="lab-tool active">
-      <section class="page-head bg-decor bg-decor--glow reveal-fade reveal-delay-1">
+      <section class="page-head bg-decor bg-decor--glow">
         <div class="page-head__inner">
           <nav class="crumbs" aria-label="Breadcrumbs">
             <a href="{{ url_for('main.index') }}" data-i18n="nav.home">Home</a>
@@ -207,7 +205,7 @@
         </div>
       </section>
 
-      <section class="calc-layout reveal-slide-up reveal-delay-2">
+      <section class="calc-layout">
         <form class="calc-input" id="matrix-form" novalidate>
           <div class="calc-card">
             <div class="calc-card__head"><span class="calc-card__num">1</span><h2 data-i18n="matrix.size">Matrix size</h2></div>
@@ -411,7 +409,7 @@
           </div>
         </form>
 
-        <aside class="calc-output reveal-zoom reveal-delay-3" id="calcOutput">
+        <aside class="calc-output" id="calcOutput">
           <div class="calc-empty" id="calcEmpty">
             <div class="empty-state">
               <div class="empty-state__icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 3v18" stroke="currentColor" stroke-width="1.6"/></svg></div>
@@ -1702,5 +1700,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/pages/matrix.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=7"></script>
+<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=9"></script>
 {% endblock %}

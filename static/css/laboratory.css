@@ -251,10 +251,23 @@
 .graph-legend { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
 @media (max-width: 900px) { .graph-area { flex-direction: column; } .graph-info { flex: 1; min-width: auto; } }
 
-/* Lab tools visibility */
-.lab-tool { display: none; animation: labFade 400ms var(--ease); }
-.lab-tool.active { display: block; }
-@keyframes labFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+/* Lab tools visibility — the active tool is shown at once, from the top,
+   with no entrance animation. Below-fold blocks animate on scroll only
+   (see .lab-reveal below). Hidden tools take no layout space. */
+.lab-tool { display: none !important; visibility: hidden; }
+.lab-tool.active { display: block !important; visibility: visible; }
+
+/* Scroll reveal for blocks below the fold: shown when scrolled into view.
+   Blocks already on screen at open/switch are marked .is-visible instantly
+   by laboratory.js under .lab-no-motion, so nothing fades/slides in at top. */
+.lab-reveal { opacity: 0; transform: translateY(22px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); will-change: opacity, transform; }
+.lab-reveal.is-visible { opacity: 1; transform: translateY(0); will-change: auto; }
+html.lab-no-motion .lab-reveal { transition: none !important; }
+html[data-animations-off="1"] .lab-reveal,
+html[data-reduced-motion="1"] .lab-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .lab-reveal { opacity: 1; transform: none; transition: none; }
+}
 
 /* Results */
 .result-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-top: 12px; overflow: hidden; }

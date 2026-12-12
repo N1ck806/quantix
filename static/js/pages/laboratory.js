@@ -494,6 +494,13 @@
         }
       }
 
+      /* The new tool opens at the very top of the page and is visible
+         immediately — no scrolling down, no fade-in on load. Blocks that
+         are already on screen are shown instantly; blocks below the fold
+         animate only when the user scrolls to them. */
+      window.scrollTo(0, 0);
+      markInViewInstant();
+
       if (updateHash) {
         const nextHash = '#' + target;
         if (window.location.hash !== nextHash) {
@@ -535,20 +542,56 @@
       });
     });
 
-    /* Keep every tool aligned under the floating header, not dangling
-       in the middle/end of the page. Runs once on first paint and after
-       every hash change / nav-link click. */
-    let scrolledToTool = false;
-    function scrollActiveTool() {
-      if (scrolledToTool) return;
-      const active = document.querySelector('.lab-tool.active');
-      if (!active) return;
-      try {
-        const top = active.getBoundingClientRect().top;
-        const y = Math.max(80, Math.min(top, window.innerHeight - 420));
-        window.scrollTo({ top: window.scrollY + (y - 90), behavior: 'smooth' });
-        scrolledToTool = true;
-      } catch (e) {}
+    /* ------------------------------------------------------------------ */
+    /* Scroll reveal: only blocks below the fold animate, and only       */
+    /* when scrolled into view. Everything on screen at open/switch is   */
+    /* shown at once, without any entrance animation.                    */
+    /* ------------------------------------------------------------------ */
+
+    const REVEAL_SELECTOR = '.lab-tool .calc-card, .lab-tool .result-card, .lab-tool .graph-area, .lab-intel__panel';
+    let labRevealIO = null;
+
+    function labAnimationsOff() {
+      return document.documentElement.getAttribute('data-animations-off') === '1' ||
+        document.documentElement.getAttribute('data-reduced-motion') === '1' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function markInViewInstant() {
+      const pending = $$('.lab-reveal:not(.is-visible)');
+      if (!pending.length) return;
+      const root = document.documentElement;
+      root.classList.add('lab-no-motion');
+      const vh = window.innerHeight || root.clientHeight;
+      pending.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh * 0.92) el.classList.add('is-visible');
+      });
+      void root.offsetWidth;
+      window.setTimeout(() => root.classList.remove('lab-no-motion'), 160);
+    }
+
+    function initScrollReveal() {
+      const targets = $$(REVEAL_SELECTOR);
+      targets.forEach((el) => el.classList.add('lab-reveal'));
+      if (!targets.length) return;
+      if (labAnimationsOff() || !('IntersectionObserver' in window)) {
+        targets.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+      labRevealIO = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            labRevealIO.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      targets.forEach((el) => labRevealIO.observe(el));
+      /* On-screen at open: show instantly, no entrance animation. */
+      markInViewInstant();
+      window.addEventListener('resize', markInViewInstant);
+      window.addEventListener('orientationchange', markInViewInstant);
     }
     /* ------------------------------------------------------------------ */
     /* Help modal                                                         */
@@ -2855,10 +2898,12 @@
     }
   }
 
+  activateFromHash();
   initIntel();
   initAdvancedTools();
   initMatrixTool();
   initSymbolicTool();
+  initScrollReveal();
   }
 
   if (document.readyState === 'loading') {
