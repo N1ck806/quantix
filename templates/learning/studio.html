@@ -3,7 +3,7 @@
 {% block title %}{{ 'Редактировать материал' if material else 'Мастерская преподавателя' }} — Обучение{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=4">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=12">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -264,4 +264,5 @@
   render();
 })();
 </script>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}?v=4"></script>
 {% endblock %}

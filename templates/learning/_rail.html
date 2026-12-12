@@ -79,16 +79,4 @@
     <span class="labrail__status"><i></i> Quantix Learning</span>
   </div>
 </aside>
-<script>
-(function () {
-  document.querySelectorAll('.learning-rail .nav-chapter[data-toggle]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var sub = document.getElementById(button.dataset.toggle);
-      if (!sub) return;
-      var open = sub.classList.toggle('open');
-      button.classList.toggle('active', open);
-    });
-  });
-})();
-</script>
 {% endmacro %}

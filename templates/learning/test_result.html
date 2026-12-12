@@ -3,7 +3,7 @@
 {% block title %}Результат — Обучение
 {% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=12">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 {% endblock %}
 {% block content %}
@@ -28,4 +28,5 @@
     </section>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}?v=4"></script>
 {% endblock %}

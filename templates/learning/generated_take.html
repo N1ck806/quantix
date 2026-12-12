@@ -3,7 +3,7 @@
 {% block title %}{{ test.title }} — Тест
 {% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=12">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 <style>
 .gen-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;border:1px solid var(--border);border-radius:12px;cursor:pointer;background:color-mix(in srgb, var(--text-1) 3%, transparent)}
@@ -38,4 +38,5 @@
     </section>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}?v=4"></script>
 {% endblock %}

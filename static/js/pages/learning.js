@@ -1,6 +1,10 @@
-/* Quantix · учебный путь: ввод визуальных ответов, предпросмотр и графики. */
+/* Quantix · обучение: визуальные ответы, предпросмотр, графики,
+   reveal-анимации, spotlight/tilt, счётчики и тоггл рельса. */
 (function () {
   "use strict";
+
+  var motionOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    && document.documentElement.getAttribute("data-animations-off") !== "1";
 
   function allCells(root) {
     return Array.prototype.slice.call(root.querySelectorAll(".lw-cell"));
@@ -24,7 +28,6 @@
         if (key === "ArrowRight" || key === "Enter") step = 1;
         else if (key === "ArrowLeft") step = -1;
         else if (key === "ArrowUp" || key === "ArrowDown") {
-          // для матрицы двигаемся по строкам, используя data-r / data-c
           var r = parseInt(cell.dataset.r, 10);
           var c = parseInt(cell.dataset.c, 10);
           if (!isNaN(r) && !isNaN(c)) {
@@ -196,13 +199,223 @@
     });
   }
 
+  /* ---------- rail: тоггл глав quicknav-дерева ---------- */
+  function bindRailToggle() {
+    document.querySelectorAll(".nav-chapter[data-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var panel = document.getElementById(btn.getAttribute("data-toggle"));
+        if (!panel) return;
+        var willOpen = !panel.classList.contains("open");
+        panel.classList.toggle("open", willOpen);
+        btn.classList.toggle("active", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      btn.setAttribute("aria-expanded", btn.classList.contains("active") ? "true" : "false");
+    });
+  }
+
+  /* ---------- reveal: секции, панели, карточки и бары ---------- */
+  var REVEAL_SELECTORS = [
+    ".lh-hero", ".lh-stats", ".lh-section", ".lh-cta",
+    ".lpath__hero", ".lpath__daily", ".lpath__how",
+    ".lt-hero", ".lt-sec", ".lt-page",
+    ".lm-hero", ".lm-toolbar", ".lm-grid", ".lm-empty", ".lm-detail", ".lm-comments", ".lm-form", ".lm-own",
+    ".ltopic__hero", ".ltopic__body", ".ltask__grid",
+    ".ldaily__hero", ".ldaily__stats",
+    ".rs-hero", ".rs-card", ".rs-empty",
+    ".lpanel", ".lhow", ".ltopic-card", ".lh-stat", ".lh-module", ".ra-card",
+    ".rl-table-wrap", ".feature-card", ".lresult",
+    ".learning-rail__daily", ".lh-certificate"
+  ];
+
+  function markReveals() {
+    var seen = new Set();
+    REVEAL_SELECTORS.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (seen.has(el)) return;
+        seen.add(el);
+        if (el.classList.contains("reveal-on-scroll") || el.classList.contains("lrn-reveal")) return;
+        if (!motionOK) return;
+        // элементы со своей анимацией входа (.lh-anim) не трогаем: она сама
+        // ведёт opacity/transform, reveal-конфликт только прячет блоки
+        if (el.classList.contains("lh-anim")) return;
+        el.classList.add("lrn-reveal");
+        var siblings = el.parentElement ? el.parentElement.children : [];
+        var idx = 0;
+        for (var i = 0; i < siblings.length; i++) {
+          if (siblings[i] === el) { idx = i; break; }
+        }
+        el.style.setProperty("--i", Math.min(idx, 8));
+      });
+    });
+    // карточки внутри сеток тоже получают каскад — по позиции внутри родителя
+    document.querySelectorAll(".lpath__grid > *, .lt-grid > *, .lm-grid > *, .lh-mats > *, .lh-modules > *, .lpath__how-grid > *").forEach(function (el) {
+      if (!el.classList.contains("lrn-reveal") && !el.classList.contains("reveal-on-scroll") && !el.classList.contains("lh-anim") && motionOK) {
+        el.classList.add("lrn-reveal");
+        var p = Array.prototype.indexOf.call(el.parentElement.children, el);
+        el.style.setProperty("--i", Math.min(p, 8));
+      }
+    });
+  }
+
+  function observeReveals() {
+    var targets = document.querySelectorAll(".lrn-reveal:not(.reveal-on-scroll), .reveal-on-scroll");
+    if (!("IntersectionObserver" in window) || !motionOK) {
+      targets.forEach(function (el) { el.classList.add("is-visible", "is-settled"); });
+      return;
+    }
+    var pending = new Set(targets);
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) revealEl(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    function revealEl(el) {
+      if (!pending.has(el)) return;
+      pending.delete(el);
+      el.classList.add("is-visible");
+      window.setTimeout(function () { el.classList.add("is-settled"); }, 900);
+      io.unobserve(el);
+    }
+    targets.forEach(function (el) { io.observe(el); });
+    // страховка: синхронно показать то, что уже во вьюпорте (вкладка могла
+    // стартовать скрытой — IO в таком случае молчит до первого скролла)
+    function sweep() {
+      var vh = window.innerHeight || 0;
+      pending.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh * 0.94) revealEl(el);
+      });
+    }
+    sweep();
+    window.addEventListener("scroll", sweep, { passive: true });
+    window.addEventListener("resize", sweep, { passive: true });
+  }
+
+  var BAR_SELECTORS = ".lbar, .lh-bar, .ldaily__bar, .learning-rail__daily-bar, .lpath__daily-progress, .lh-attempt__bar";
+  function observeBars() {
+    var bars = document.querySelectorAll(BAR_SELECTORS);
+    if (!motionOK || !("IntersectionObserver" in window)) {
+      bars.forEach(function (b) { b.classList.add("is-visible"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    bars.forEach(function (b) { io.observe(b); });
+    // та же страховка для баров во вьюпорте
+    var bvh = window.innerHeight || 0;
+    bars.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < bvh) b.classList.add("is-visible");
+    });
+  }
+
+  /* ---------- spotlight + лёгкий tilt на карточках ---------- */
+  var SPOTLIGHT_SELECTORS = ".ltopic-card, .lm-card, .lt-card, .lh-stat, .lh-module, .ra-card, .lhow, .feature-card, .lh-focus__card, .lh-certificate, .lpanel, .lm-detail, .rs-card, .ltopic__hero, .lpath__hero, .lh-hero, .lt-hero, .lm-hero";
+  var TILT_SELECTORS = ".ltopic-card, .lm-card, .lt-card, .lh-stat, .lh-module, .ra-card, .lhow, .feature-card, .lh-focus__card";
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  function bindSpotlightTilt() {
+    if (!motionOK || !finePointer) return;
+    document.querySelectorAll(SPOTLIGHT_SELECTORS).forEach(function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = ((e.clientX - rect.left) / rect.width) * 100;
+        var y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty("--mx", x.toFixed(1) + "%");
+        card.style.setProperty("--my", y.toFixed(1) + "%");
+      });
+    });
+    document.querySelectorAll(TILT_SELECTORS).forEach(function (card) {
+      card.addEventListener("pointerenter", function () { card.classList.add("lrn-tilting"); });
+      card.addEventListener("pointermove", function (e) {
+        var rect = card.getBoundingClientRect();
+        var px = (e.clientX - rect.left) / rect.width - 0.5;
+        var py = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = "perspective(900px) rotateX(" + (-py * 4).toFixed(2) + "deg) rotateY(" + (px * 5).toFixed(2) + "deg) translateY(-2px)";
+      });
+      card.addEventListener("pointerleave", function () {
+        card.classList.remove("lrn-tilting");
+        card.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------- счётчики в hero-статах ---------- */
+  var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+  function animateCount(el) {
+    var raw = el.textContent.trim();
+    var match = raw.match(/^([^\d]*)([\d][\d\s.,]*)(.*)$/);
+    if (!match) return;
+    var prefix = match[1], numPart = match[2].replace(/\s/g, ""), suffix = match[3];
+    var target = parseFloat(numPart.replace(",", "."));
+    if (isNaN(target)) return;
+    var dec = (numPart.split(/[.,]/)[1] || "").length;
+    var dur = 1100, start = null;
+    function frame(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var val = target * easeOut(p);
+      el.textContent = prefix + val.toFixed(dec).replace(".", ",") + suffix;
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = raw;
+    }
+    requestAnimationFrame(frame);
+  }
+  function bindCounters() {
+    var selectors = ".lh-stat__body strong, .lm-hero__stats strong, .lt-hero__stats dd, .lh-hero__today-value, .ldaily__progress-top strong, .lpath__stats b";
+    var els = document.querySelectorAll(selectors);
+    if (!motionOK) return;
+    var io = ("IntersectionObserver" in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { animateCount(e.target); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.5 })
+      : null;
+    els.forEach(function (el) {
+      if (io) io.observe(el); else animateCount(el);
+    });
+  }
+
+  /* ---------- кольцо прогресса: плавная доводка --p ---------- */
+  function animateRings() {
+    var rings = document.querySelectorAll(".lh-ring, .lpath__ring, .ldaily__ring");
+    rings.forEach(function (ring) {
+      var p = parseFloat(getComputedStyle(ring).getPropertyValue("--p")) || 0;
+      if (!motionOK || p <= 0) return;
+      var start = null, dur = 1200;
+      function frame(ts) {
+        if (!start) start = ts;
+        var t = Math.min((ts - start) / dur, 1);
+        ring.style.setProperty("--p", (p * easeOut(t)).toFixed(1));
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
   function init() {
     var forms = document.querySelectorAll("form[data-task-form]");
     Array.prototype.forEach.call(forms, function (form) {
       bindGridNavigation(form);
       bindPreview(form);
     });
+    // заполненные при загрузке ячейки подсвечиваем сразу
+    document.querySelectorAll(".lw-cell").forEach(function (cell) {
+      cell.classList.toggle("is-filled", cell.value.trim() !== "");
+    });
     updateGraphs(document);
+    bindRailToggle();
+    markReveals();
+    observeReveals();
+    observeBars();
+    bindSpotlightTilt();
+    bindCounters();
+    animateRings();
   }
 
   if (document.readyState === "loading") {

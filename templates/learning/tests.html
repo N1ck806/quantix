@@ -2,7 +2,7 @@
 {% from "learning/_rail.html" import rail %}
 {% block title %}Тесты — Обучение{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=10">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=12">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 {% endblock %}
@@ -114,4 +114,5 @@
     </section>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}?v=4"></script>
 {% endblock %}

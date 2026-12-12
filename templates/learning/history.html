@@ -4,7 +4,7 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=7">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}?v=12">
 {% endblock %}
 {% block content %}
 <div class="learning-page">
@@ -68,4 +68,5 @@
   </div>
 </div>
 <script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/learning.js') }}?v=4"></script>
 {% endblock %}
