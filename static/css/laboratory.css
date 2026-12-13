@@ -789,3 +789,118 @@ html[data-page="laboratory"] .lab-tool .lab-overview__head { padding-top: 4px; }
   .lab .sidebar { position: static; }
   .lab .calc-layout { margin-bottom: 24px; }
 }
+
+/* ==========================================================================
+   Vector visualisation polish: animated draw-on, tidy axes, no overflow
+   ========================================================================== */
+
+/* ---- animated stroke draw-on for series paths ---- */
+.graph-svg .qx-series-path {
+  stroke-dasharray: var(--qx-len, 1200);
+  stroke-dashoffset: var(--qx-len, 1200);
+  animation: qxDrawLine 1.15s var(--ease) both;
+}
+@keyframes qxDrawLine {
+  to { stroke-dashoffset: 0; }
+}
+.graph-svg .qx-area-fill {
+  opacity: 0;
+  animation: qxFadeIn 0.9s ease 0.45s both;
+}
+@keyframes qxFadeIn { to { opacity: 1; } }
+.graph-svg .qx-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qxPop 0.45s var(--ease) both;
+}
+@keyframes qxPop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+.graph-svg .qx-grid {
+  animation: qxFadeIn 0.6s ease both;
+}
+.graph-svg .qx-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: qxBarGrow 0.7s var(--ease) both;
+}
+@keyframes qxBarGrow {
+  from { transform: scaleY(0.02); opacity: 0.3; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+.graph-svg .qx-arrow {
+  stroke-dasharray: var(--qx-len, 600);
+  stroke-dashoffset: var(--qx-len, 600);
+  animation: qxDrawLine 0.8s var(--ease) both;
+}
+.graph-svg .qx-shape {
+  fill-opacity: 0;
+  animation: qxShapeIn 0.8s ease both;
+}
+@keyframes qxShapeIn { to { fill-opacity: 1; } }
+.graph-svg .qx-annotation {
+  animation: qxFadeIn 0.7s ease 0.35s both;
+}
+.graph-svg text { user-select: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-svg .qx-series-path,
+  .graph-svg .qx-arrow { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+  .graph-svg .qx-area-fill,
+  .graph-svg .qx-marker,
+  .graph-svg .qx-bar,
+  .graph-svg .qx-shape,
+  .graph-svg .qx-grid,
+  .graph-svg .qx-annotation { animation: none; opacity: 1; }
+  .graph-svg .qx-shape { fill-opacity: 1; }
+}
+html[data-animations-off="1"] .graph-svg .qx-series-path,
+html[data-animations-off="1"] .graph-svg .qx-arrow,
+html[data-reduced-motion="1"] .graph-svg .qx-series-path,
+html[data-reduced-motion="1"] .graph-svg .qx-arrow { stroke-dasharray: none; animation: none; }
+html[data-animations-off="1"] .graph-svg .qx-area-fill,
+html[data-reduced-motion="1"] .graph-svg .qx-area-fill { animation: none; opacity: 1; }
+
+/* ---- result value blocks: never spill out, scroll sideways instead ---- */
+.lab-result {
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.lab-result .qx-math-line {
+  display: block;
+  min-width: max-content;
+  white-space: nowrap;
+}
+.lab-result--math .qx-math-line {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.calc-result { overflow-x: auto; overflow-y: auto; scrollbar-width: thin; }
+.calc-result .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.lab-result .katex-display { overflow-x: auto; overflow-y: hidden; }
+.tool-output .lab-result { max-width: 100%; }
+.result-card { min-width: 0; }
+.tool-output, .calc-output, .graph-area, .graph-plot { min-width: 0; }
+/* long plain-text property lists stay in one column, wrapped, not spilling */
+.lab-result pre, .calc-result pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qx-math { max-width: 100%; }
+.qx-math .katex { white-space: normal; }
+/* tutorial formulas: sideways scroll instead of breaking the layout */
+.tut-formula { overflow-x: auto; white-space: pre; }
+.tut-result__text { overflow-x: auto; }
+
+/* graph info column: stack nicely, scroll instead of spilling */
+.graph-info { word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
+
+/* matrix input cell text never overflows its cell */
+.matrix-input__cell { text-overflow: ellipsis; }
+
+/* no horizontal page scroll from lab blocks at any width */
+.workspace, .tool-page, .tool-layout, .calc-layout { max-width: 100%; }

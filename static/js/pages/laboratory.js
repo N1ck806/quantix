@@ -671,7 +671,7 @@
       clearSvg(svg);
       const size = svgSize(svg);
       const opts = options || {};
-      const pad = { left: 54, right: 20, top: 22, bottom: 42 };
+      const pad = { left: 58, right: 22, top: 36, bottom: 46 };
       const plotWidth = Math.max(10, size.width - pad.left - pad.right);
       const plotHeight = Math.max(10, size.height - pad.top - pad.bottom);
 
@@ -683,16 +683,7 @@
       });
 
       if (points.length === 0) {
-        svg.appendChild(
-          svgElement('text', {
-            x: size.width / 2,
-            y: size.height / 2,
-            'text-anchor': 'middle',
-            fill: '#7a84a6',
-            'font-size': '13',
-            'font-family': 'monospace',
-          })
-        ).textContent = t('graph.empty', 'No data to plot.');
+        drawEmptyHint(svg, t('graph.empty', 'No data to plot.'));
         return;
       }
 
@@ -702,15 +693,14 @@
         xMin = Math.min.apply(null, points.map((point) => point.x));
         xMax = Math.max.apply(null, points.map((point) => point.x));
       }
-      if (xMax <= xMin) {
-        xMin -= 1;
-        xMax += 1;
-      }
+      if (xMax <= xMin) { xMin -= 1; xMax += 1; }
+      const xPad = (xMax - xMin) * 0.04;
+      if (opts.xMin === undefined) { xMin -= xPad; xMax += xPad; }
 
-      let yMin = Math.min.apply(null, points.map((point) => point.y));
-      let yMax = Math.max.apply(null, points.map((point) => point.y));
+      let yMin = opts.yMin !== undefined ? opts.yMin : Math.min.apply(null, points.map((point) => point.y));
+      let yMax = opts.yMax !== undefined ? opts.yMax : Math.max.apply(null, points.map((point) => point.y));
       const sorted = points.map((point) => point.y).sort((a, b) => a - b);
-      if (sorted.length > 30) {
+      if (opts.yMin === undefined && sorted.length > 30) {
         const q1 = sorted[Math.floor(sorted.length * 0.02)];
         const q99 = sorted[Math.floor(sorted.length * 0.98)];
         const spread = q99 - q1;
@@ -724,146 +714,134 @@
         yMax = Math.max(1, yMax);
       }
       const yPad = (yMax - yMin) * 0.08 || 1;
-      yMin -= yPad;
-      yMax += yPad;
+      if (opts.yMin === undefined) { yMin -= yPad; yMax += yPad; }
+      if (opts.includeZeroY && yMin > 0) yMin = 0;
+      if (opts.includeZeroY && yMax < 0) yMax = 0;
 
-      const xScale = plotWidth / (xMax - xMin);
-      const yScale = plotHeight / (yMax - yMin);
-      const toX = (value) => pad.left + (value - xMin) * xScale;
-      const toY = (value) => pad.top + (yMax - value) * yScale;
-
-      const grid = svgElement('g', { stroke: '#7a84a6', 'stroke-opacity': '0.16', 'stroke-width': '1' });
-      const labelGroup = svgElement('g', {
-        fill: '#7a84a6',
-        'font-family': 'monospace',
-        'font-size': '10',
+      const frame = drawAxesFrame(svg, size, pad, xMin, xMax, yMin, yMax, {
+        xLabel: opts.xLabel || 'x',
+        yLabel: opts.yLabel || 'y',
+        title: opts.title || '',
+        xStep: opts.xStep,
+        yStep: opts.yStep,
       });
-      const xTicks = 6;
-      for (let index = 0; index <= xTicks; index += 1) {
-        const value = xMin + ((xMax - xMin) * index) / xTicks;
-        const x = toX(value);
-        grid.appendChild(svgElement('line', { x1: x, y1: pad.top, x2: x, y2: pad.top + plotHeight }));
-        const label = svgElement('text', {
-          x: x,
-          y: pad.top + plotHeight + 16,
-          'text-anchor': 'middle',
-        });
-        label.textContent = fmt(value, 2);
-        labelGroup.appendChild(label);
-      }
-      const yTicks = 5;
-      for (let index = 0; index <= yTicks; index += 1) {
-        const value = yMin + ((yMax - yMin) * index) / yTicks;
-        const y = toY(value);
-        grid.appendChild(svgElement('line', { x1: pad.left, y1: y, x2: pad.left + plotWidth, y2: y }));
-        const label = svgElement('text', {
-          x: pad.left - 8,
-          y: y + 3,
-          'text-anchor': 'end',
-        });
-        label.textContent = fmt(value, 2);
-        labelGroup.appendChild(label);
-      }
-      svg.appendChild(grid);
+      const toX = frame.toX;
+      const toY = frame.toY;
 
-      const axis = svgElement('g', { stroke: '#a9b3cc', 'stroke-width': '1.4' });
-      if (yMin <= 0 && yMax >= 0) {
-        const axisY = toY(0);
-        axis.appendChild(svgElement('line', { x1: pad.left, y1: axisY, x2: pad.left + plotWidth, y2: axisY }));
+      // optional area fill under first series
+      if (opts.fillUnder) {
+        const entry = series[0];
+        const fillColor = (entry && entry.color) || themeColor('--accent', '#3de0c8');
+        const pts = (entry.points || []).filter((pt) => pt && Number.isFinite(pt.x) && Number.isFinite(pt.y) && pt.y >= yMin && pt.y <= yMax);
+        if (pts.length > 1) {
+          const baseY = toY(Math.max(yMin, Math.min(0, yMax)));
+          let d = 'M' + toX(pts[0].x).toFixed(2) + ' ' + toY(Math.max(yMin, Math.min(pts[0].y, yMax))).toFixed(2);
+          pts.forEach((pt) => { d += ' L' + toX(pt.x).toFixed(2) + ' ' + toY(Math.max(yMin, Math.min(pt.y, yMax))).toFixed(2); });
+          const lastPt = pts[pts.length - 1];
+          d += ' L' + toX(lastPt.x).toFixed(2) + ' ' + baseY.toFixed(2) + ' L' + toX(pts[0].x).toFixed(2) + ' ' + baseY.toFixed(2) + ' Z';
+          svg.appendChild(svgElement('path', { d: d, fill: fillColor, 'fill-opacity': '0.16', stroke: 'none', 'class': 'qx-area-fill' }));
+        }
       }
-      if (xMin <= 0 && xMax >= 0) {
-        const axisX = toX(0);
-        axis.appendChild(svgElement('line', { x1: axisX, y1: pad.top, x2: axisX, y2: pad.top + plotHeight }));
-      }
-      svg.appendChild(axis);
-      svg.appendChild(labelGroup);
 
-      series.forEach((entry) => {
+      // vertical / horizontal asymptote guides
+      if (Array.isArray(opts.guides)) {
+        opts.guides.forEach((guide) => {
+          if (!guide) return;
+          const color = guide.color || '#ff7eb6';
+          if (guide.vertical && Number.isFinite(guide.x)) {
+            const gx = toX(guide.x);
+            guideDash(svg, gx, pad.top, gx, pad.top + plotHeight, color);
+            if (guide.label) svg.appendChild(svgText(gx + 6, pad.top + 14, guide.label, { fill: color, size: '11', weight: '600' }));
+          } else if (!guide.vertical && Number.isFinite(guide.y)) {
+            const gy = toY(guide.y);
+            guideDash(svg, pad.left, gy, pad.left + plotWidth, gy, color);
+            if (guide.label) svg.appendChild(svgText(pad.left + 6, gy - 6, guide.label, { fill: color, size: '11', weight: '600' }));
+          }
+        });
+      }
+
+      series.forEach((entry, entryIndex) => {
         const entryPoints = entry.points || [];
-        const color = entry.color || (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3de0c8');
+        const color = entry.color || themeColor('--accent', '#3de0c8');
         let segment = [];
+        const paths = [];
         const flush = () => {
           if (segment.length > 1) {
             const path = svgElement('path', {
-              d: segment
-                .map((point, index) => (index === 0 ? 'M' : 'L') + toX(point.x).toFixed(2) + ' ' + toY(point.y).toFixed(2))
-                .join(' '),
+              d: segment.map((point, index) => (index === 0 ? 'M' : 'L') + toX(point.x).toFixed(2) + ' ' + toY(point.y).toFixed(2)).join(' '),
               fill: 'none',
               stroke: color,
-              'stroke-width': entry.width || '2.4',
+              'stroke-width': entry.width || '2.6',
               'stroke-linecap': 'round',
               'stroke-linejoin': 'round',
+              'class': 'qx-series-path',
             });
+            paths.push(path);
             svg.appendChild(path);
+          } else if (segment.length === 1) {
+            svg.appendChild(svgElement('circle', { cx: toX(segment[0].x), cy: toY(segment[0].y), r: '3', fill: color }));
           }
           segment = [];
         };
         entryPoints.forEach((point) => {
-          if (
-            !point ||
-            !Number.isFinite(point.x) ||
-            !Number.isFinite(point.y) ||
-            point.y < yMin ||
-            point.y > yMax
-          ) {
+          if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.y < yMin || point.y > yMax || point.x < xMin || point.x > xMax) {
             flush();
             return;
           }
           segment.push(point);
         });
         flush();
+        paths.forEach((path, i) => initSeriesAnimation(path, entryIndex * 180 + i * 90));
+        if (entry.dots) {
+          entryPoints.forEach((pt) => {
+            if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y) && pt.y >= yMin && pt.y <= yMax && pt.x >= xMin && pt.x <= xMax) {
+              svg.appendChild(svgElement('circle', { cx: toX(pt.x), cy: toY(pt.y), r: '3.2', fill: color, stroke: '#0b0e17', 'stroke-width': '1' }));
+            }
+          });
+        }
+        if (entry.label) {
+          const labelPt = entry.labelPoint || entryPoints.find((pt) => pt && Number.isFinite(pt.x) && Number.isFinite(pt.y));
+          if (labelPt && Number.isFinite(labelPt.x) && Number.isFinite(labelPt.y)) {
+            const lx = Math.min(Math.max(toX(labelPt.x) + 8, pad.left + 4), pad.left + plotWidth - 70);
+            const ly = Math.max(toY(labelPt.y) - 10, pad.top + 14);
+            const tEl = svgText(lx, ly, entry.label, { fill: color, size: '12', weight: '700' });
+            tEl.setAttribute('class', 'qx-annotation');
+            svg.appendChild(tEl);
+          }
+        }
       });
 
       if (Array.isArray(opts.markers)) {
-        opts.markers.forEach((marker) => {
+        opts.markers.forEach((marker, idx) => {
           if (!marker || !Number.isFinite(marker.x) || !Number.isFinite(marker.y)) return;
-          if (marker.y < yMin || marker.y > yMax) return;
+          if (marker.y < yMin || marker.y > yMax || marker.x < xMin || marker.x > xMax) return;
           const x = toX(marker.x);
           const y = toY(marker.y);
           const color = marker.color || '#ffb347';
-          svg.appendChild(
-            svgElement('circle', {
-              cx: x,
-              cy: y,
-              r: '4.2',
-              fill: color,
-              stroke: '#0b0e17',
-              'stroke-width': '1.2',
-            })
-          );
+          const g = svgElement('g', { 'class': 'qx-marker' });
+          g.style.animationDelay = (250 + idx * 120) + 'ms';
+          g.appendChild(svgElement('circle', { cx: x, cy: y, r: marker.r || '4.6', fill: color, stroke: '#0b0e17', 'stroke-width': '1.3' }));
           if (marker.label) {
-            const label = svgElement('text', {
-              x: x + 7,
-              y: y - 7,
-              fill: color,
-              'font-family': 'monospace',
-              'font-size': '10',
-            });
-            label.textContent = marker.label;
-            svg.appendChild(label);
+            const lx = marker.labelDx !== undefined ? x + marker.labelDx : Math.min(x + 9, pad.left + plotWidth - 8);
+            const ly = marker.labelDy !== undefined ? y + marker.labelDy : y - 9;
+            const anchor = marker.anchor || (lx > x + 30 ? 'end' : 'start');
+            const textEl = svgText(lx, ly, marker.label, { fill: color, size: '11', weight: '600', anchor: anchor });
+            g.appendChild(textEl);
+          }
+          svg.appendChild(g);
+          if (marker.guides) {
+            guideDash(svg, x, y, x, toY(Math.max(yMin, Math.min(0, yMax))), color);
+            if (marker.y !== 0) guideDash(svg, pad.left, y, x, y, color);
           }
         });
       }
 
-      const xLabel = svgElement('text', {
-        x: pad.left + plotWidth,
-        y: size.height - 6,
-        'text-anchor': 'end',
-        fill: '#7a84a6',
-        'font-family': 'monospace',
-        'font-size': '10',
-      });
-      xLabel.textContent = opts.xLabel || 'x';
-      svg.appendChild(xLabel);
-      const yLabel = svgElement('text', {
-        x: 12,
-        y: pad.top + 8,
-        fill: '#7a84a6',
-        'font-family': 'monospace',
-        'font-size': '10',
-      });
-      yLabel.textContent = opts.yLabel || 'y';
-      svg.appendChild(yLabel);
+      if (opts.annotation && opts.annotation.lines && opts.annotation.lines.length) {
+        const boxW = Math.max.apply(null, opts.annotation.lines.map((s) => String(s).length)) * 7.2 + 24;
+        const ax = opts.annotation.anchor === 'left' ? pad.left + 10 : pad.left + plotWidth - boxW - 10;
+        const ay = pad.top + 8;
+        drawAnnotationBox(svg, ax, ay, opts.annotation.lines, opts.annotation.color);
+      }
     }
 
     function themeColor(name, fallback) {
@@ -871,24 +849,1006 @@
       return value || fallback;
     }
 
-    /* Scatter of the observations + the fitted line/curve. */
-    function drawFitChart(svg, xs, ys, fitted) {
+    /* ---- vector animation helpers ---- */
+    const SVG_TEXT_COLOR = '#8b94b3';
+
+    function svgText(x, y, text, attrs) {
+      const a = attrs || {};
+      const el = svgElement('text', Object.assign({
+        x: x, y: y, fill: a.fill || SVG_TEXT_COLOR,
+        'font-family': 'monospace', 'font-size': a.size || '11',
+      }, a.anchor ? { 'text-anchor': a.anchor } : {}, a.weight ? { 'font-weight': a.weight } : {}));
+      el.textContent = String(text);
+      return el;
+    }
+
+    /* nice 1/2/5-step for an axis range */
+    function niceStep(range, divisions) {
+      const raw = range / divisions;
+      if (!Number.isFinite(raw) || raw <= 0) return 1;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      let step = 1;
+      if (norm >= 5) step = 5; else if (norm >= 2) step = 2;
+      const candidate = step * mag;
+      return candidate > 0 ? candidate : 1;
+    }
+
+    function nearestTick(value, step) {
+      return Math.round(value / step) * step;
+    }
+
+    function initSeriesAnimation(path, delay) {
+      try {
+        const len = path.getTotalLength();
+        if (isFinite(len) && len > 0) {
+          path.style.setProperty('--qx-len', len.toFixed(1));
+          if (delay) path.style.animationDelay = delay + 'ms';
+        }
+      } catch (e) { /* getTotalLength unavailable */ }
+    }
+
+    function drawAxesFrame(svg, size, pad, xMin, xMax, yMin, yMax, opts) {
+      const o = opts || {};
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const toX = (v) => pad.left + (v - xMin) * plotW / (xMax - xMin);
+      const toY = (v) => pad.top + (yMax - v) * plotH / (yMax - yMin);
+      const grid = svgElement('g', { stroke: '#7a84a6', 'stroke-opacity': '0.14', 'stroke-width': '1', 'class': 'qx-grid' });
+      const labels = svgElement('g', { fill: SVG_TEXT_COLOR, 'font-family': 'monospace', 'font-size': '10' });
+      const xStep = o.xStep || niceStep(xMax - xMin, 6);
+      const yStep = o.yStep || niceStep(yMax - yMin, 5);
+      const xStart = nearestTick(xMin, xStep);
+      for (let v = xStart; v <= xMax + 1e-9; v += xStep) {
+        const x = toX(v);
+        grid.appendChild(svgElement('line', { x1: x, y1: pad.top, x2: x, y2: pad.top + plotH }));
+        const lab = svgText(x, pad.top + plotH + 16, fmt(v, 2), { anchor: 'middle' });
+        labels.appendChild(lab);
+      }
+      const yStart = nearestTick(yMin, yStep);
+      for (let v = yStart; v <= yMax + 1e-9; v += yStep) {
+        const y = toY(v);
+        grid.appendChild(svgElement('line', { x1: pad.left, y1: y, x2: pad.left + plotW, y2: y }));
+        const lab = svgText(pad.left - 8, y + 3, fmt(v, 2), { anchor: 'end' });
+        labels.appendChild(lab);
+      }
+      svg.appendChild(grid);
+      const axis = svgElement('g', { stroke: '#a9b3cc', 'stroke-width': '1.4' });
+      if (yMin <= 0 && 0 <= yMax) {
+        const y0 = toY(0);
+        axis.appendChild(svgElement('line', { x1: pad.left, y1: y0, x2: pad.left + plotW, y2: y0 }));
+        axis.appendChild(svgElement('polygon', { points: (pad.left + plotW) + ',' + y0 + ' ' + (pad.left + plotW - 7) + ',' + (y0 - 3.5) + ' ' + (pad.left + plotW - 7) + ',' + (y0 + 3.5), fill: '#a9b3cc', stroke: 'none' }));
+      }
+      if (xMin <= 0 && 0 <= xMax) {
+        const x0 = toX(0);
+        axis.appendChild(svgElement('line', { x1: x0, y1: pad.top, x2: x0, y2: pad.top + plotH }));
+        axis.appendChild(svgElement('polygon', { points: x0 + ',' + pad.top + ' ' + (x0 - 3.5) + ',' + (pad.top + 7) + ' ' + (x0 + 3.5) + ',' + (pad.top + 7), fill: '#a9b3cc', stroke: 'none' }));
+      }
+      svg.appendChild(axis);
+      svg.appendChild(labels);
+      const xl = svgText(pad.left + plotW, size.height - 6, o.xLabel || 'x', { anchor: 'end', weight: '600' });
+      svg.appendChild(xl);
+      const yl = svgText(12, pad.top + 8, o.yLabel || 'y', { weight: '600' });
+      svg.appendChild(yl);
+      svg.appendChild(svgText(pad.left + plotW / 2, pad.top - 6, o.title || '', { anchor: 'middle', weight: '600', size: '12', fill: '#c3cadf' }));
+      return { toX: toX, toY: toY, plotW: plotW, plotH: plotH, xStep: xStep, yStep: yStep };
+    }
+
+    function drawMarker(svg, x, y, color, label, labelDx, labelDy) {
+      const g = svgElement('g', { 'class': 'qx-marker' });
+      g.appendChild(svgElement('circle', { cx: x, cy: y, r: '4.4', fill: color, stroke: '#0b0e17', 'stroke-width': '1.3' }));
+      if (label) {
+        g.appendChild(svgText(x + (labelDx || 8), y + (labelDy || -8), label, { fill: color, size: '11', weight: '600' }));
+      }
+      svg.appendChild(g);
+      return g;
+    }
+
+    function guideDash(svg, x1, y1, x2, y2, color) {
+      svg.appendChild(svgElement('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: color || '#8b94b3', 'stroke-width': '1.1', 'stroke-dasharray': '4 4', 'stroke-opacity': '0.75', 'class': 'qx-annotation' }));
+    }
+
+    function drawAnnotationBox(svg, x, y, lines, color) {
+      const g = svgElement('g', { 'class': 'qx-annotation' });
+      const w = Math.max.apply(null, lines.map((s) => String(s).length)) * 7.2 + 20;
+      const h = lines.length * 17 + 12;
+      g.appendChild(svgElement('rect', { x: x, y: y, width: w, height: h, rx: '8', fill: 'rgba(10,13,23,0.82)', stroke: color || '#3de0c8', 'stroke-opacity': '0.45' }));
+      lines.forEach((line, i) => {
+        g.appendChild(svgText(x + 10, y + 20 + i * 17, line, { fill: '#d7ddef', size: '11' }));
+      });
+      svg.appendChild(g);
+    }
+
+    /* Evaluate an expression string server-side is not available here;
+       numeric evaluation of simple expressions in the browser. */
+    function evalExpr(expr, x) {
+      try {
+        const s = String(expr || '')
+          .replace(/\^/g, '**')
+          .replace(/\bsin\b/g, 'Math.sin').replace(/\bcos\b/g, 'Math.cos').replace(/\btan\b/g, 'Math.tan')
+          .replace(/\bsqrt\b/g, 'Math.sqrt').replace(/\bexp\b/g, 'Math.exp')
+          .replace(/\blog\b/g, 'Math.log10').replace(/\bln\b/g, 'Math.log').replace(/\babs\b/g, 'Math.abs')
+          .replace(/\bpi\b/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
+        if (!/^[0-9a-zA-Z()+\-*/%.\s]+$/.test(s)) return NaN;
+        const fn = new Function('x', '"use strict"; return (' + s + ');');
+        const v = fn(Number(x));
+        return Number(v);
+      } catch (e) { return NaN; }
+    }
+
+    function sampleExpr(expr, xMin, xMax, n) {
+      const pts = [];
+      const count = n || 160;
+      for (let i = 0; i <= count; i++) {
+        const x = xMin + (xMax - xMin) * i / count;
+        const y = evalExpr(expr, x);
+        if (Number.isFinite(y) && Math.abs(y) < 1e7) pts.push({ x: x, y: y });
+      }
+      return pts;
+    }
+
+    function drawBars(svg, items, valueMax, opts) {
       if (!svg) return;
-      const points = xs
-        .map((x, index) => ({ x: Number(x), y: Number(fitted[index]) }))
-        .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
+      const o = opts || {};
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 54, right: 20, top: 34, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const top = valueMax || Math.max.apply(null, items.map((it) => Math.abs(it.value)).concat([1]));
+      const yMax = top * 1.12;
+      const f = drawAxesFrame(svg, size, pad, 0, items.length, 0, yMax, { xLabel: o.xLabel || 'k', yLabel: o.yLabel || '', title: o.title || '', xStep: 1, yStep: niceStep(yMax, 4) });
+      const slot = plotW / Math.max(1, items.length);
+      const barW = Math.min(34, slot * 0.62);
+      const base = f.toY(0);
+      items.forEach((it, idx) => {
+        const cx = pad.left + slot * (idx + 0.5);
+        const h = Math.abs(it.value) * f.plotH / yMax;
+        const x = cx - barW / 2;
+        const y = base - h;
+        const rectAttrs = { x: x, y: y, width: barW, height: h, rx: '4', fill: it.color || '#3de0c8', 'fill-opacity': it.highlight ? '0.95' : '0.55', stroke: it.color || '#3de0c8', 'stroke-opacity': '0.8', 'class': 'qx-bar' };
+        rectAttrs.style = 'animation-delay:' + (idx * 45) + 'ms';
+        svg.appendChild(svgElement('rect', rectAttrs));
+        const lab = svgText(cx, y - 6, it.label !== undefined ? it.label : fmt(it.value, 3), { anchor: 'middle', fill: it.highlight ? (it.color || '#3de0c8') : SVG_TEXT_COLOR, size: '10', weight: it.highlight ? '700' : '400' });
+        lab.setAttribute('class', 'qx-annotation');
+        svg.appendChild(lab);
+        svg.appendChild(svgText(cx, pad.top + plotH + 30, it.tick !== undefined ? it.tick : String(idx), { anchor: 'middle', size: '10' }));
+      });
+    }
+
+    /* ---- shared empty hint ---- */
+    function drawEmptyHint(svg, text) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 54, right: 20, top: 34, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const f = drawAxesFrame(svg, size, pad, 0, 10, 0, 10, { xLabel: 'x', yLabel: 'y' });
+      svg.appendChild(svgText(pad.left + plotW / 2, pad.top + plotH / 2, text || t('graph.empty', 'No data to plot.'), { anchor: 'middle', size: '13' }));
+    }
+
+    function polynomialRoots(coeffsDesc) {
+      // numeric roots for degree <= 4 via sampling sign changes + bisection
+      const roots = [];
+      if (!coeffsDesc || !coeffsDesc.length) return roots;
+      const val = (x) => coeffsDesc.reduce((acc, c) => acc * x + c, 0);
+      const N = 400, lo = -20, hi = 20;
+      let px = lo, pv = val(lo);
+      for (let i = 1; i <= N; i++) {
+        const x = lo + (hi - lo) * i / N;
+        const v = val(x);
+        if (isFinite(pv) && isFinite(v) && pv === 0) roots.push(px);
+        else if (isFinite(pv) && isFinite(v) && pv * v < 0) {
+          let a = px, b = x, fa = pv;
+          for (let k = 0; k < 60; k++) {
+            const m = (a + b) / 2, fm = val(m);
+            if (fa * fm <= 0) b = m; else { a = m; fa = fm; }
+          }
+          roots.push((a + b) / 2);
+        }
+        px = x; pv = v;
+      }
+      return roots;
+    }
+
+    /* Scatter of the observations + the fitted line/curve. */
+
+
+    /* ---- probability / statistics visuals ---- */
+    function drawStatsChart(svg, dataArr, result) {
+      if (!svg) return;
+      const arr = (dataArr || []).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+      if (!arr.length) { drawEmptyHint(svg); return; }
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 52, right: 18, top: 36, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const lo = Math.min(result && result.min !== undefined ? Number(result.min) : arr[0], arr[0]);
+      const hi = Math.max(result && result.max !== undefined ? Number(result.max) : arr[arr.length - 1], arr[arr.length - 1]);
+      const range = (hi - lo) || 1;
+      const xMin = lo - range * 0.08, xMax = hi + range * 0.08;
+      const q1 = Number(result.q1), q2 = Number(result.q2), q3 = Number(result.q3);
+      const f = drawAxesFrame(svg, size, pad, xMin, xMax, 0, 10, { xLabel: 'x', yLabel: '', title: 'Box plot + точки данных', yStep: 5 });
+      const toX = f.toX;
+      const yBox = pad.top + plotH * 0.62;
+      const boxH = plotH * 0.22;
+      const yMid = yBox + boxH / 2;
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      // whiskers
+      svg.appendChild(svgElement('line', { x1: toX(lo), y1: yMid, x2: toX(q1), y2: yMid, stroke: accent, 'stroke-width': '2', 'class': 'qx-annotation' }));
+      svg.appendChild(svgElement('line', { x1: toX(q3), y1: yMid, x2: toX(hi), y2: yMid, stroke: accent, 'stroke-width': '2', 'class': 'qx-annotation' }));
+      svg.appendChild(svgElement('line', { x1: toX(lo), y1: yBox, x2: toX(lo), y2: yBox + boxH, stroke: accent, 'stroke-width': '2' }));
+      svg.appendChild(svgElement('line', { x1: toX(hi), y1: yBox, x2: toX(hi), y2: yBox + boxH, stroke: accent, 'stroke-width': '2' }));
+      // box
+      const bx1 = toX(q1), bx2 = toX(q3);
+      const rect = svgElement('rect', { x: bx1, y: yBox, width: Math.max(4, bx2 - bx1), height: boxH, rx: '6', fill: accent, 'fill-opacity': '0.18', stroke: accent, 'stroke-width': '2.2', 'class': 'qx-shape' });
+      svg.appendChild(rect);
+      // median
+      svg.appendChild(svgElement('line', { x1: toX(q2), y1: yBox, x2: toX(q2), y2: yBox + boxH, stroke: accent3, 'stroke-width': '3' }));
+      const mkLab = (x, y, text, color, anchor) => {
+        const el = svgText(x, y, text, { fill: color, anchor: anchor || 'middle', size: '11', weight: '600' });
+        el.setAttribute('class', 'qx-annotation');
+        svg.appendChild(el);
+      };
+      mkLab(toX(lo), yBox - 8, 'min ' + fmt(lo, 2), accent);
+      mkLab(toX(q1), yBox + boxH + 18, 'Q1 ' + fmt(q1, 2), '#8b94b3');
+      mkLab(toX(q2), yBox - 8, 'медиана ' + fmt(q2, 2), accent3);
+      mkLab(toX(q3), yBox + boxH + 18, 'Q3 ' + fmt(q3, 2), '#8b94b3');
+      mkLab(toX(hi), yBox - 8, 'max ' + fmt(hi, 2), accent);
+      // mean diamond
+      const mean = Number(result.mean);
+      if (Number.isFinite(mean)) {
+        const mx = toX(mean);
+        svg.appendChild(svgElement('polygon', { points: mx + ',' + (yMid - 9) + ' ' + (mx + 9) + ',' + yMid + ' ' + mx + ',' + (yMid + 9) + ' ' + (mx - 9) + ',' + yMid, fill: accent2, stroke: '#0b0e17', 'stroke-width': '1.2', 'class': 'qx-marker' }));
+        mkLab(mx, yMid + 30, 'среднее ' + fmt(mean, 2), accent2);
+      }
+      // data points strip above
+      const uniq = [];
+      arr.forEach((v) => { const found = uniq.find((u) => u.v === v); if (found) found.n += 1; else uniq.push({ v: v, n: 1 }); });
+      const maxN = Math.max.apply(null, uniq.map((u) => u.n).concat([1]));
+      uniq.forEach((u, ui) => {
+        for (let k = 0; k < u.n; k++) {
+          const c = svgElement('circle', { cx: toX(u.v), cy: pad.top + plotH * 0.30 - k * 13, r: '4', fill: accent2, 'fill-opacity': '0.85', stroke: '#0b0e17', 'stroke-width': '1', 'class': 'qx-marker' });
+          c.style.animationDelay = (ui * 40 + k * 30) + 'ms';
+          svg.appendChild(c);
+        }
+      });
+      svg.appendChild(svgText(pad.left + 4, pad.top + 16, 'точки: ' + arr.length + '   IQR = ' + fmt(result.iqr, 3), { fill: '#c3cadf', size: '11', weight: '600' }));
+    }
+
+    function drawBayesChart(svg, prior, posterior) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 54, right: 20, top: 40, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const f = drawAxesFrame(svg, size, pad, 0, 1, 0, 1, { xLabel: 'P(A)', yLabel: 'вероятность', title: 'Приор → постериор (Байес)', xStep: 0.2, yStep: 0.2 });
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const baseY = f.toY(0);
+      const bar = (val, color, delay, label) => {
+        const x0 = f.toX(Math.max(0, val - 0.035));
+        const x1 = f.toX(Math.min(1, val + 0.035));
+        const topY = f.toY(val);
+        const rect = svgElement('rect', { x: x0, y: baseY, width: Math.max(6, x1 - x0), height: 0, fill: color, 'fill-opacity': '0.75', stroke: color, 'stroke-width': '1.5', 'class': 'qx-bar' });
+        // animate height via CSS transform-origin bottom + style height trick: use scaleY
+        rect.setAttribute('y', topY);
+        rect.setAttribute('height', Math.max(2, baseY - topY));
+        rect.style.animationDelay = delay + 'ms';
+        svg.appendChild(rect);
+        const el = svgText((x0 + x1) / 2, topY - 8, label, { fill: color, anchor: 'middle', size: '12', weight: '700' });
+        el.setAttribute('class', 'qx-annotation');
+        svg.appendChild(el);
+      };
+      bar(Number(prior) || 0, accent2, 100, 'prior ' + fmt(prior, 3));
+      bar(Number(posterior) || 0, accent3, 450, 'posterior ' + fmt(posterior, 3));
+      mkArrow();
+      function mkArrow() {
+        const x1 = f.toX(Number(prior) || 0), y1 = f.toY(Number(prior) || 0) - 26;
+        const x2 = f.toX(Number(posterior) || 0), y2 = f.toY(Number(posterior) || 0) - 26;
+        if (Math.abs(x2 - x1) < 14) return;
+        const line = svgElement('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#fff', 'stroke-width': '2', 'class': 'qx-arrow' });
+        line.style.setProperty('--qx-len', String(Math.abs(x2 - x1) + 20));
+        line.style.animationDelay = '700ms';
+        svg.appendChild(line);
+        const dir = x2 >= x1 ? 1 : -1;
+        svg.appendChild(svgElement('polygon', { points: x2 + ',' + y2 + ' ' + (x2 - dir * 10) + ',' + (y2 - 5) + ' ' + (x2 - dir * 10) + ',' + (y2 + 5), fill: '#fff', stroke: 'none', 'class': 'qx-marker' }));
+      }
+      drawAnnotationBox(svg, pad.left + 8, pad.top + 6, [
+        'P(A) = ' + fmt(prior, 4),
+        'P(A|B) = ' + fmt(posterior, 4),
+      ], accent3);
+    }
+
+    function drawSimChart(svg, frequencies, theoretical, n, p) {
+      if (!svg) return;
+      const freq = (frequencies || []).map(Number);
+      const theo = (theoretical || []).map(Number);
+      if (!freq.length) { drawEmptyHint(svg); return; }
+      const items = freq.map((v, i) => ({ value: v, tick: String(i), label: fmt(v, 3), color: themeColor('--accent', '#3de0c8'), highlight: theo[i] !== undefined && Math.abs(v - theo[i]) < 1e-12 }));
+      const vmax = Math.max.apply(null, freq.concat(theo).concat([0.01]));
+      // custom: bars for empirical + dots for theoretical
+      if (svg) {
+        clearSvg(svg);
+        const size = svgSize(svg);
+        const pad = { left: 54, right: 20, top: 38, bottom: 46 };
+        const plotW = size.width - pad.left - pad.right;
+        const plotH = size.height - pad.top - pad.bottom;
+        const yMax = vmax * 1.18;
+        const f = drawAxesFrame(svg, size, pad, 0, freq.length, 0, yMax, { xLabel: 'k', yLabel: 'частота', title: 'Эмпирика vs теория  Bin(n=' + fmt(n) + '; p=' + fmt(p, 2) + ')', xStep: 1 });
+        const slot = plotW / freq.length;
+        const bw = Math.min(30, slot * 0.58);
+        const baseY = f.toY(0);
+        freq.forEach((v, i) => {
+          const cx = pad.left + slot * (i + 0.5);
+          const h = v * plotH / yMax;
+          const rect = svgElement('rect', { x: cx - bw / 2, y: baseY - h, width: bw, height: h, rx: '4', fill: themeColor('--accent', '#3de0c8'), 'fill-opacity': '0.6', stroke: themeColor('--accent', '#3de0c8'), 'class': 'qx-bar' });
+          rect.style.animationDelay = (i * 45) + 'ms';
+          svg.appendChild(rect);
+          if (theo[i] !== undefined && Number.isFinite(theo[i])) {
+            const ty = f.toY(theo[i]);
+            const dot = svgElement('circle', { cx: cx, cy: ty, r: '4.4', fill: '#ff7eb6', stroke: '#0b0e17', 'stroke-width': '1.2', 'class': 'qx-marker' });
+            dot.style.animationDelay = (300 + i * 45) + 'ms';
+            svg.appendChild(dot);
+            svg.appendChild(svgElement('line', { x1: cx, y1: Math.min(baseY - h, ty), x2: cx, y2: Math.max(baseY - h, ty), stroke: '#ff7eb6', 'stroke-width': '1.4', 'stroke-dasharray': '3 3', 'class': 'qx-annotation' }));
+          }
+          const lab = svgText(cx, baseY - h - 6, fmt(v, 3), { anchor: 'middle', size: '9' });
+          svg.appendChild(lab);
+        });
+        const leg1 = svgText(pad.left + 8, pad.top + 14, '■ эмпирика', { fill: themeColor('--accent', '#3de0c8'), size: '11', weight: '600' });
+        svg.appendChild(leg1);
+        svg.appendChild(svgText(pad.left + 110, pad.top + 14, '● теория', { fill: '#ff7eb6', size: '11', weight: '600' }));
+      }
+    }
+
+    function drawCombChart(svg, n, k, result) {
+      if (!svg) return;
+      const items = [];
+      const add = (label, val, color) => { const v = Number(val); if (Number.isFinite(v)) items.push({ value: v, tick: label, label: fmt(v, 0), color: color, highlight: false }); };
+      add('n!', result.factorial_n, '#3de0c8');
+      add('P(n)', result.permutations, '#8b7cff');
+      add('A(n,k)', result.arrangements, '#ff7eb6');
+      add('C(n,k)', result.combinations, '#5ef0a0');
+      add('C̄', result.combinations_with_repetition, '#ffb347');
+      if (!items.length) { drawEmptyHint(svg); return; }
+      // log-tolerant: if values huge, annotation says so; bars capped visually by max
+      drawBars(svg, items, Math.max.apply(null, items.map((i) => i.value).concat([1])), { xLabel: '', yLabel: 'значение', title: 'n = ' + fmt(n) + ', k = ' + fmt(k) });
+    }
+
+    function drawNtChart(svg, n, op, result) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 8, right: 8, top: 36, bottom: 18 };
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      svg.appendChild(svgText(size.width / 2, pad.top - 10, 'n = ' + fmt(n), { anchor: 'middle', fill: '#c3cadf', size: '13', weight: '700' }));
+      const text = String(result === undefined || result === null ? '' : result);
+      // factor / divisors chips layout
+      const tokens = text.split(/[^0-9a-zA-Z^*·×]+/).filter(Boolean).slice(0, 14);
+      const cx = size.width / 2;
+      const cy = pad.top + (size.height - pad.top) / 2;
+      const cols = Math.min(5, Math.max(1, tokens.length));
+      const rows = Math.ceil(tokens.length / cols) || 1;
+      const cellW = Math.min(110, (size.width - 40) / cols);
+      const cellH = 40;
+      const x0 = cx - (cols * cellW) / 2;
+      const y0 = cy - (rows * cellH) / 2;
+      tokens.forEach((tok, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = x0 + col * cellW + 6, y = y0 + row * cellH;
+        const rect = svgElement('rect', { x: x, y: y, width: cellW - 12, height: cellH - 10, rx: '10', fill: i % 3 === 0 ? accent : (i % 3 === 1 ? accent2 : accent3), 'fill-opacity': '0.16', stroke: i % 3 === 0 ? accent : (i % 3 === 1 ? accent2 : accent3), 'stroke-width': '1.6', 'class': 'qx-bar' });
+        rect.style.animationDelay = (i * 70) + 'ms';
+        svg.appendChild(rect);
+        const el = svgText(x + (cellW - 12) / 2, y + (cellH - 10) / 2 + 5, tok, { anchor: 'middle', fill: '#e6ebf7', size: '13', weight: '700' });
+        el.setAttribute('class', 'qx-annotation');
+        svg.appendChild(el);
+      });
+      if (!tokens.length) {
+        svg.appendChild(svgText(cx, cy + 5, text || '—', { anchor: 'middle', fill: '#c3cadf', size: '14', weight: '700' }));
+      }
+    }
+
+    function parseComplexValue(str) {
+      // returns {re, im} or null; handles "a+bi", "a-bi", "a", "bi"
+      const s = String(str || '').trim().replace(/\s+/g, '').replace('−', '-').toLowerCase();
+      if (!s) return null;
+      const num = '(?:\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?)';
+      let m = s.match(new RegExp('^([+-]?' + num + ')?([+-]?' + num + ')?i$'));
+      if (m) {
+        const rePart = m[1] !== undefined && m[1] !== null && m[1] !== '' && m[1] !== '+' && m[1] !== '-' ? Number(m[1]) : 0;
+        let imPart;
+        if (m[2] === 'i' || m[2] === '+i') imPart = 1;
+        else if (m[2] === '-i') imPart = -1;
+        else if (m[2]) imPart = Number(String(m[2]).replace(/i$/, '')) || 0;
+        else imPart = 0;
+        if (!Number.isFinite(rePart) || !Number.isFinite(imPart)) return null;
+        return { re: rePart, im: imPart };
+      }
+      m = s.match(new RegExp('^([+-]?' + num + ')$'));
+      if (m) { const v = Number(m[1]); return Number.isFinite(v) ? { re: v, im: 0 } : null; }
+      m = s.match(new RegExp('^([+-]?' + num + ')([+-]' + num + ')i$'));
+      if (m) {
+        const re = Number(m[1]), im = Number(m[2]);
+        return (Number.isFinite(re) && Number.isFinite(im)) ? { re: re, im: im } : null;
+      }
+      m = s.match(new RegExp('^([+-]?' + num + ')?([+-]?)i$'));
+      if (m) {
+        const re = m[1] ? Number(m[1]) : 0;
+        const im = m[2] === '-' ? -1 : 1;
+        return { re: re, im: im };
+      }
+      return null;
+    }
+
+    function fmtComplexObj(z) {
+      if (!z) return '—';
+      const re = fmt(z.re, 3), imAbs = fmt(Math.abs(z.im), 3);
+      if (Math.abs(z.im) < 1e-12) return re;
+      if (Math.abs(z.re) < 1e-12) return (z.im < 0 ? '−' : '') + imAbs + 'i';
+      return re + (z.im < 0 ? ' − ' : ' + ') + imAbs + 'i';
+    }
+
+    function drawComplexChart(svg, z1s, z2s, op, resultText) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 56, right: 24, top: 38, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const z1 = parseComplexValue(z1s);
+      const z2 = parseComplexValue(z2s);
+      let res = z1 && z2 ? null : null;
+      // compute result for common ops where both present
+      if (z1 && z2) {
+        if (op === 'add') res = { re: z1.re + z2.re, im: z1.im + z2.im };
+        else if (op === 'subtract') res = { re: z1.re - z2.re, im: z1.im - z2.im };
+        else if (op === 'multiply') res = { re: z1.re * z2.re - z1.im * z2.im, im: z1.re * z2.im + z1.im * z2.re };
+        else if (op === 'divide') { const d = z2.re * z2.re + z2.im * z2.im; if (d > 0) res = { re: (z1.re * z2.re + z1.im * z2.im) / d, im: (z1.im * z2.re - z1.re * z2.im) / d }; }
+      }
+      if (z1 && op === 'conjugate') res = { re: z1.re, im: -z1.im };
+      const parsedResult = parseComplexValue(String(resultText || '').replace(/\s/g, ''));
+      if (!res && parsedResult) res = parsedResult;
+      const zs = [z1, z2, res].filter(Boolean);
+      if (!zs.length) { drawEmptyHint(svg, 'Введите z1 и z2'); return; }
+      const maxV = Math.max(2, Math.max.apply(null, zs.map((z) => Math.max(Math.abs(z.re), Math.abs(z.im))).concat([1]))) * 1.35;
+      const xMin = -maxV, xMax = maxV * 1.25, yMin = -maxV, yMax = maxV * 1.25;
+      const f = drawAxesFrame(svg, size, pad, xMin, xMax, yMin, yMax, { xLabel: 'Re', yLabel: 'Im', title: 'Комплексная плоскость' });
+      const toX = (re) => pad.left + (re - xMin) * plotW / (xMax - xMin);
+      const toY = (im) => pad.top + (yMax - im) * plotH / (yMax - yMin);
+      const O = { x: toX(0), y: toY(0) };
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const arrow = (z, color, label, delay) => {
+        const ex = toX(z.re), ey = toY(z.im);
+        const line = svgElement('line', { x1: O.x, y1: O.y, x2: ex, y2: ey, stroke: color, 'stroke-width': '2.8', 'stroke-linecap': 'round', 'class': 'qx-arrow' });
+        line.style.setProperty('--qx-len', String(Math.hypot(ex - O.x, ey - O.y)));
+        line.style.animationDelay = delay + 'ms';
+        svg.appendChild(line);
+        const ang = Math.atan2(ey - O.y, ex - O.x);
+        const head = 11;
+        const pts = [ex + ' ' + ey, (ex - head * Math.cos(ang - Math.PI / 6)) + ' ' + (ey - head * Math.sin(ang - Math.PI / 6)), (ex - head * Math.cos(ang + Math.PI / 6)) + ' ' + (ey - head * Math.sin(ang + Math.PI / 6))].join(', ');
+        svg.appendChild(svgElement('polygon', { points: pts, fill: color, 'class': 'qx-marker' }));
+        const mod = Math.hypot(z.re, z.im);
+        const argDeg = (Math.atan2(z.im, z.re) * 180 / Math.PI);
+        drawMarker(svg, ex, ey, color, label + ' = ' + fmtComplexObj(z), ex >= O.x ? 10 : -10, ey >= O.y ? 16 : -10);
+        // dashed projections
+        guideDash(svg, ex, ey, ex, O.y, color);
+        guideDash(svg, O.x, ey, ex, ey, color);
+        // modulus circle
+        const modPx = Math.hypot(ex - O.x, ey - O.y);
+        svg.appendChild(svgElement('circle', { cx: O.x, cy: O.y, r: modPx, fill: 'none', stroke: color, 'stroke-opacity': '0.35', 'stroke-width': '1.2', 'stroke-dasharray': '4 4', 'class': 'qx-annotation' }));
+        const lab = svgText(O.x + modPx * 0.72, O.y - modPx * 0.72 - 6, '|z| = ' + fmt(mod, 3) + (Math.abs(argDeg) > 0.01 ? '  arg ≈ ' + fmt(argDeg, 1) + '°' : ''), { fill: color, size: '11', weight: '600' });
+        lab.setAttribute('class', 'qx-annotation');
+        svg.appendChild(lab);
+      };
+      if (z1) arrow(z1, accent, 'z1', 100);
+      if (z2) arrow(z2, accent2, 'z2', 400);
+      if (res && (op === 'add' || op === 'subtract' || op === 'multiply' || op === 'divide' || op === 'conjugate' || parsedResult)) {
+        arrow(res, accent3, 'result', 700);
+      }
+      drawMarker(svg, O.x, O.y, '#a9b3cc', 'O', -16, 14);
+    }
+
+    function drawPolyChart(svg, expr) {
+      if (!svg) return;
+      const pts = sampleExpr(expr, -5, 5, 200);
+      if (pts.length < 2) { drawEmptyHint(svg, 'Не удалось построить график'); return; }
+      drawSeries(svg, [{ points: pts, color: themeColor('--accent', '#3de0c8'), label: 'y = f(x)' }], { xMin: -5, xMax: 5, xLabel: 'x', yLabel: 'f(x)', title: expr });
+    }
+
+
+    /* ---- calculus visuals ---- */
+    function drawDerivChart(svg, expr, point, valueText) {
+      if (!svg) return;
+      const hasPoint = point !== undefined && point !== null && point !== '' && Number.isFinite(Number(point));
+      const center = hasPoint ? Number(point) : 0;
+      const span = 5;
+      const pts = sampleExpr(expr, center - span, center + span, 160);
+      if (pts.length < 2) { drawEmptyHint(svg); return; }
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      // derivative numeric points
+      const dpts = [];
+      const hN = 0.02;
+      for (let i = 0; i <= 80; i++) {
+        const x = center - span + 2 * span * i / 80;
+        const d = (evalExpr(expr, x + hN) - evalExpr(expr, x - hN)) / (2 * hN);
+        if (Number.isFinite(d) && Math.abs(d) < 1e6) dpts.push({ x: x, y: d });
+      }
+      const markers = [];
+      if (hasPoint) {
+        const fx = evalExpr(expr, center);
+        const dv = Number(String(valueText == null ? '' : valueText).replace(',', '.').replace('−', '-'));
+        markers.push({ x: center, y: fx, color: accent2, label: 'f(' + fmt(center, 2) + ') = ' + fmt(fx, 3), guides: true });
+        if (Number.isFinite(dv)) markers.push({ x: center, y: dv, color: accent3, label: "f' = " + fmt(dv, 3), guides: false });
+      }
+      // tangent line at point (for drawing inside drawSeries we add a 2-point lin series)
+      const series = [{ points: pts, color: accent, label: 'f(x)' }];
+      if (dpts.length > 1) series.push({ points: dpts, color: accent3, label: "f'(x)", width: '1.8' });
+      if (hasPoint) {
+        const fx = evalExpr(expr, center);
+        const dv = Number(String(valueText == null ? '' : valueText).replace(',', '.').replace('−', '-'));
+        if (Number.isFinite(fx) && Number.isFinite(dv)) {
+          const x1 = center - span * 0.55, x2 = center + span * 0.55;
+          series.push({ points: [{ x: x1, y: fx + dv * (x1 - center) }, { x: x2, y: fx + dv * (x2 - center) }], color: '#ffb347', width: '1.6', label: 'касательная' });
+        }
+      }
+      drawSeries(svg, series, { markers: markers, xLabel: 'x', yLabel: 'y', title: hasPoint ? "f' в точке x = " + fmt(center, 2) : 'Производная' });
+    }
+
+    function drawIntegralChart(svg, expr, a, b) {
+      if (!svg) return;
+      const hasBounds = a !== undefined && b !== undefined && Number.isFinite(Number(a)) && Number.isFinite(Number(b));
+      const lo = hasBounds ? Math.min(Number(a), Number(b)) : -4;
+      const hi = hasBounds ? Math.max(Number(a), Number(b)) : 4;
+      const pts = sampleExpr(expr, lo, hi, 160);
+      if (pts.length < 2) { drawEmptyHint(svg); return; }
+      const markers = [];
+      if (hasBounds) {
+        markers.push({ x: Number(a), y: evalExpr(expr, Number(a)), color: '#ffb347', label: 'a = ' + fmt(Number(a), 2), guides: true });
+        markers.push({ x: Number(b), y: evalExpr(expr, Number(b)), color: '#ffb347', label: 'b = ' + fmt(Number(b), 2), guides: true });
+      }
+      drawSeries(svg, [{ points: pts, color: themeColor('--accent', '#3de0c8'), label: 'f(x)' }], {
+        markers: markers, xLabel: 'x', yLabel: 'f(x)', title: hasBounds ? '∫[a, b] f(x) dx — площадь под графиком' : '∫ f(x) dx', fillUnder: hasBounds, xMin: lo, xMax: hi,
+      });
+    }
+
+    function drawLimitChart(svg, expr, pointText, data) {
+      if (!svg) return;
+      const pt = Number(String(pointText || '').trim().replace(',', '.'));
+      if (!Number.isFinite(pt)) { drawEmptyHint(svg); return; }
+      const span = 3;
+      const lo = pt - span, hi = pt + span;
+      const pts = [];
+      const N = 200;
+      for (let i = 0; i <= N; i++) {
+        const x = lo + (hi - lo) * i / N;
+        if (Math.abs(x - pt) < (hi - lo) / N * 0.6) continue;
+        const y = evalExpr(expr, x);
+        if (Number.isFinite(y) && Math.abs(y) < 1e6) pts.push({ x: x, y: y });
+      }
+      if (pts.length < 4) { drawEmptyHint(svg); return; }
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const markers = [];
+      const limVal = data && (data.value !== undefined ? Number(String(data.value).replace('−', '-')) : (data.left !== undefined ? Number(String(data.left).replace('−', '-')) : NaN));
+      const leftVal = data && data.left !== undefined ? Number(String(data.left).replace('−', '-')) : NaN;
+      const rightVal = data && data.right !== undefined ? Number(String(data.right).replace('−', '-')) : NaN;
+      const guides = [{ vertical: true, x: pt, label: 'x → ' + fmt(pt, 2), color: '#ffb347' }];
+      if (Number.isFinite(leftVal)) guides.push({ vertical: false, y: leftVal, label: 'L− = ' + fmt(leftVal, 3), color: accent });
+      if (Number.isFinite(rightVal) && Math.abs(rightVal - leftVal) > 1e-9) guides.push({ vertical: false, y: rightVal, label: 'L+ = ' + fmt(rightVal, 3), color: accent3 });
+      if (Number.isFinite(limVal)) markers.push({ x: pt, y: limVal, color: '#ffb347', label: 'предел = ' + fmt(limVal, 3) });
+      drawSeries(svg, [{ points: pts, color: accent, label: 'f(x)' }], { markers: markers, guides: guides, xLabel: 'x', yLabel: 'f(x)', title: 'x → ' + fmt(pt, 2) });
+    }
+
+    /* ---- numerical visuals ---- */
+    function drawBisectChart(svg, expr, a, b, data) {
+      if (!svg) return;
+      const lo = Math.min(Number(a), Number(b)), hi = Math.max(Number(a), Number(b));
+      const padX = (hi - lo) * 0.08 || 1;
+      const pts = sampleExpr(expr, lo - padX, hi + padX, 160);
+      const markers = [];
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      (data.table || []).slice(0, 14).forEach((row, i) => {
+        if (Number.isFinite(Number(row.x)) && Number.isFinite(Number(row.f_x))) {
+          markers.push({ x: Number(row.x), y: Number(row.f_x), color: i === (data.table.length - 1) ? accent3 : '#ffb347', label: i === 0 || i === (data.table.length - 1) ? '(' + fmt(Number(row.x), 3) + '; ' + fmt(Number(row.f_x), 3) + ')' : '', labelDx: 8, labelDy: -8 });
+        }
+        if (Number.isFinite(Number(row.a)) && Number.isFinite(Number(row.f_x))) { /* interval hint below */ }
+      });
+      if (Number.isFinite(Number(data.root))) {
+        markers.push({ x: Number(data.root), y: 0, color: accent3, label: 'x* ≈ ' + fmt(Number(data.root), 4), guides: true });
+      }
+      const series = [{ points: pts, color: accent, label: 'f(x)' }];
+      // interval segments shrinking on x-axis
+      (data.table || []).forEach((row, i) => {
+        if (i % 3 !== 0) return;
+        const ya = evalExpr(expr, Number(row.a)), yb = evalExpr(expr, Number(row.b));
+        if (Number.isFinite(ya)) series.push({ points: [{ x: Number(row.a), y: ya }, { x: Number(row.a), y: 0 }], color: '#8b94b3', width: '1.1' });
+        if (Number.isFinite(yb)) series.push({ points: [{ x: Number(row.b), y: yb }, { x: Number(row.b), y: 0 }], color: '#8b94b3', width: '1.1' });
+      });
+      drawSeries(svg, series, { markers: markers, xLabel: 'x', yLabel: 'f(x)', title: 'Бисекция: [a, b] сужается к корню', xMin: lo - padX, xMax: hi + padX });
+    }
+
+    function drawNewtonChart(svg, expr, data, x0) {
+      if (!svg) return;
+      const xs = (data.table || []).map((r) => Number(r.x)).filter(Number.isFinite);
+      const base = xs.length ? xs[0] : Number(x0);
+      const root = Number.isFinite(Number(data.root)) ? Number(data.root) : base;
+      const lo = Math.min(base, root) - 1.5;
+      const hi = Math.max(base, root) + 1.5;
+      const pts = sampleExpr(expr, lo, hi, 160);
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const series = [{ points: pts, color: accent, label: 'f(x)' }];
+      const markers = [];
+      (data.table || []).forEach((row, i) => {
+        const x = Number(row.x), fx = Number(row.f_x), xn = Number(row.x_new);
+        if (Number.isFinite(x) && Number.isFinite(fx)) markers.push({ x: x, y: fx, color: '#ffb347', label: i === 0 ? fmt(x, 3) : '' });
+        if (Number.isFinite(x) && Number.isFinite(fx) && Number.isFinite(xn)) {
+          const df = Number(row.df_x);
+          // tangent segment
+          const x1 = x - 0.7, x2 = xn;
+          if (Number.isFinite(df)) {
+            series.push({ points: [{ x: x1, y: fx + df * (x1 - x) }, { x: xn, y: 0 }], color: i === 0 ? accent3 : '#8b7cff', width: '1.8' });
+          }
+          series.push({ points: [{ x: xn, y: 0 }, { x: xn, y: evalExpr(expr, xn) }], color: '#5ef0a0', width: '1.4' });
+        }
+      });
+      if (Number.isFinite(root)) markers.push({ x: root, y: 0, color: accent3, label: 'x* ≈ ' + fmt(root, 4), guides: true });
+      drawSeries(svg, series, { markers: markers, xLabel: 'x', yLabel: 'f(x)', title: 'Ньютон: касательные сходятся к корню', xMin: lo, xMax: hi });
+    }
+
+    function drawNumIntChart(svg, expr, a, b, n, data) {
+      if (!svg) return;
+      const lo = Math.min(Number(a), Number(b)), hi = Math.max(Number(a), Number(b));
+      const pts = sampleExpr(expr, lo, hi, 160);
+      if (pts.length < 2) { drawEmptyHint(svg); return; }
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const series = [{ points: pts, color: accent, label: 'f(x)' }];
+      const steps = Math.max(2, Math.min(28, Math.round(n) || 12));
+      const h = (hi - lo) / steps;
+      const markers = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = lo + h * i;
+        const y = evalExpr(expr, x);
+        if (Number.isFinite(y)) {
+          markers.push({ x: x, y: y, color: accent2, label: i === 0 || i === steps ? fmt(x, 2) : '' });
+        }
+        if (i < steps && Number.isFinite(y)) {
+          const yNext = evalExpr(expr, x + h);
+          const yAvg = (y + (Number.isFinite(yNext) ? yNext : y)) / 2;
+          series.push({ points: [{ x: x, y: y }, { x: x, y: 0 }, { x: x + h, y: 0 }, { x: x + h, y: yNext }].filter((q) => Number.isFinite(q.y)), color: '#ffb347', width: '1.1' });
+          void yAvg;
+        }
+      }
+      drawSeries(svg, series, { markers: markers, xLabel: 'x', yLabel: 'f(x)', title: 'Трапеции: ∫ ≈ ' + fmt(data.trapezoidal, 4) + (data.simpson !== null && data.simpson !== undefined ? '  Simpson ≈ ' + fmt(data.simpson, 4) : ''), fillUnder: true, xMin: lo, xMax: hi, yMin: Math.min(0, Math.min.apply(null, pts.map((q) => q.y))) });
+    }
+
+    function drawDiffChart(svg, expr, x, h, data) {
+      if (!svg) return;
+      const xc = Number(x), hh = Math.abs(Number(h)) || 0.1;
+      const span = Math.max(2.5, hh * 6);
+      const pts = sampleExpr(expr, xc - span, xc + span, 160);
+      if (pts.length < 2) { drawEmptyHint(svg); return; }
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const fx = evalExpr(expr, xc);
+      const fPlus = evalExpr(expr, xc + hh), fMinus = evalExpr(expr, xc - hh);
+      const series = [{ points: pts, color: accent, label: 'f(x)' }];
+      const markers = [];
+      if (Number.isFinite(fx)) markers.push({ x: xc, y: fx, color: accent2, label: 'f(' + fmt(xc, 3) + ')', guides: true });
+      if (Number.isFinite(fPlus)) markers.push({ x: xc + hh, y: fPlus, color: accent3, label: 'x+h' });
+      if (Number.isFinite(fMinus)) markers.push({ x: xc - hh, y: fMinus, color: accent3, label: 'x−h' });
+      // secant through x-h, x, x+h extremes
+      if (Number.isFinite(fMinus) && Number.isFinite(fPlus)) {
+        const x1 = xc - span * 0.7, x2 = xc + span * 0.7;
+        const slope = (fPlus - fMinus) / (2 * hh);
+        series.push({ points: [{ x: x1, y: fx + slope * (x1 - xc) }, { x: x2, y: fx + slope * (x2 - xc) }], color: '#ffb347', width: '1.8', label: 'секущая' });
+      }
+      drawSeries(svg, series, { markers: markers, xLabel: 'x', yLabel: 'f(x)', title: "f'(" + fmt(xc, 3) + ") ≈ " + fmt(data.approx, 4) + '  (h = ' + fmt(hh, 5) + ')', xMin: xc - span, xMax: xc + span });
+    }
+
+    function drawInterpChart(svg, points, coefficients, xEval, value) {
+      if (!svg) return;
+      const pts = (points || []).map((pt) => ({ x: Number(pt.x), y: Number(pt.y) })).filter((pt) => Number.isFinite(pt.x) && Number.isFinite(pt.y)).sort((a, b) => a.x - b.x);
+      if (!pts.length) { drawEmptyHint(svg); return; }
+      const xMin = pts[0].x, xMax = pts[pts.length - 1].x;
+      const span = (xMax - xMin) || 1;
+      const lo = xMin - span * 0.12, hi = xMax + span * 0.12;
+      // polynomial from coefficients descending
+      const polyVal = (x) => (coefficients || []).reduce((acc, c) => acc * x + Number(c), 0);
+      const curve = [];
+      for (let i = 0; i <= 140; i++) {
+        const x = lo + (hi - lo) * i / 140;
+        const y = polyVal(x);
+        if (Number.isFinite(y) && Math.abs(y) < 1e8) curve.push({ x: x, y: y });
+      }
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const accent3 = themeColor('--accent-3', '#ff7eb6');
+      const markers = pts.map((pt) => ({ x: pt.x, y: pt.y, color: accent2, label: '(' + fmt(pt.x, 2) + '; ' + fmt(pt.y, 2) + ')', guides: false }));
+      const xe = Number(xEval);
+      if (Number.isFinite(xe) && Number.isFinite(Number(value))) {
+        markers.push({ x: xe, y: Number(value), color: accent3, label: 'P(' + fmt(xe, 2) + ') = ' + fmt(Number(value), 3), guides: true });
+      }
+      drawSeries(svg, [{ points: curve.length > 1 ? curve : pts, color: accent, label: 'P(x)', dots: true }], { markers: markers, xLabel: 'x', yLabel: 'y', title: 'Интерполяция P(x) через заданные точки', xMin: lo, xMax: hi });
+    }
+
+
+    /* ---- planimetry figures ---- */
+    function drawPlanimetry(svg, shape, payload, data) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 44, right: 24, top: 36, bottom: 44 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const cx = pad.left + plotW / 2;
+      const cy = pad.top + plotH / 2;
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const mk = (tag, attrs, delay) => {
+        const el = svgElement(tag, attrs);
+        el.setAttribute('class', 'qx-shape');
+        if (delay) el.style.animationDelay = delay + 'ms';
+        svg.appendChild(el);
+        return el;
+      };
+      const ann = (x, y, text, color, anchor, sizeF) => {
+        const el = svgText(x, y, text, { fill: color, anchor: anchor || 'middle', size: sizeF || '12', weight: '600' });
+        el.setAttribute('class', 'qx-annotation');
+        svg.appendChild(el);
+        return el;
+      };
+      const dimLine = (x1, y1, x2, y2, color) => {
+        svg.appendChild(svgElement('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: color, 'stroke-width': '1.6', 'class': 'qx-annotation' }));
+        svg.appendChild(svgElement('line', { x1: x1 - 4, y1: y1 - 4, x2: x1 + 4, y2: y1 + 4, stroke: color, 'stroke-width': '1.6' }));
+        svg.appendChild(svgElement('line', { x1: x2 - 4, y1: y2 - 4, x2: x2 + 4, y2: y2 + 4, stroke: color, 'stroke-width': '1.6' }));
+      };
+
+      svg.appendChild(svgText(pad.left + plotW / 2, pad.top - 8, t('result.area', 'Area') + ' = ' + fmt(data.area, 3) + (data.perimeter !== undefined ? '   P = ' + fmt(data.perimeter, 3) : ''), { anchor: 'middle', fill: '#c3cadf', size: '12', weight: '600' }));
+      svg.appendChild(svgText(10, pad.top + 12, '', {}));
+
+      if (shape === 'circle') {
+        const r = Math.abs(Number(payload.r)) || 1;
+        const Rpx = Math.min(plotW, plotH) * 0.42;
+        const scale = Rpx / r;
+        mk('circle', { cx: cx, cy: cy, r: Rpx, fill: accent, 'fill-opacity': '0.10', stroke: accent, 'stroke-width': '2.4' }, 100);
+        // radius
+        svg.appendChild(svgElement('line', { x1: cx, y1: cy, x2: cx + Rpx, y2: cy, stroke: accent2, 'stroke-width': '2', 'class': 'qx-arrow' }));
+        ann(cx + Rpx / 2, cy - 8, 'R = ' + fmt(r, 3), accent2);
+        // diameter (dashed)
+        svg.appendChild(svgElement('line', { x1: cx - Rpx, y1: cy, x2: cx + Rpx, y2: cy, stroke: '#8b94b3', 'stroke-width': '1.2', 'stroke-dasharray': '5 4', 'class': 'qx-annotation' }));
+        ann(cx, cy + Rpx + 22, 'd = 2R = ' + fmt(2 * r, 3), '#8b94b3');
+        drawMarker(svg, cx, cy, accent, 'O', 8, 14);
+        drawAnnotationBox(svg, pad.left + 6, pad.top + 6, ['C = ' + fmt(data.circumference, 3), 'S = ' + fmt(data.area, 3)], accent);
+        return;
+      }
+
+      if (shape === 'rectangle') {
+        const w = Math.abs(Number(payload.w)) || 1;
+        const h = Math.abs(Number(payload.h)) || 1;
+        const sc = Math.min(plotW * 0.8 / w, plotH * 0.72 / h);
+        const W = w * sc, H = h * sc;
+        const x0 = cx - W / 2, y0 = cy - H / 2;
+        mk('rect', { x: x0, y: y0, width: W, height: H, rx: '6', fill: accent, 'fill-opacity': '0.10', stroke: accent, 'stroke-width': '2.4' }, 100);
+        // diagonal
+        svg.appendChild(svgElement('line', { x1: x0, y1: y0 + H, x2: x0 + W, y2: y0, stroke: accent2, 'stroke-width': '1.8', 'stroke-dasharray': '5 4', 'class': 'qx-annotation' }));
+        if (data.diagonal !== undefined) ann(x0 + W / 2, y0 + H / 2 - 8, 'd = ' + fmt(data.diagonal, 3), accent2);
+        dimLine(x0, y0 + H + 18, x0 + W, y0 + H + 18, accent);
+        ann(cx, y0 + H + 34, 'a = ' + fmt(w, 3), accent);
+        dimLine(x0 + W + 18, y0, x0 + W + 18, y0 + H, accent);
+        const sideAnn = svgText(x0 + W + 26, cy + 4, 'b = ' + fmt(h, 3), { fill: accent, size: '12', weight: '600' });
+        sideAnn.setAttribute('class', 'qx-annotation');
+        svg.appendChild(sideAnn);
+        ann(x0 + 12, y0 + H - 10, 'A', '#a9b3cc', 'start', '11');
+        ann(x0 + W - 12, y0 + 16, 'C', '#a9b3cc', 'end', '11');
+        drawAnnotationBox(svg, pad.left + 6, pad.top + 6, ['S = ' + fmt(data.area, 3), 'P = ' + fmt(data.perimeter, 3)], accent);
+        return;
+      }
+
+      // triangle by three sides: place A=(0,0), B=(c,0), C by law of cosines
+      const a = Math.abs(Number(payload.a)) || 1;
+      const b = Math.abs(Number(payload.b)) || 1;
+      const c = Math.abs(Number(payload.c)) || 1;
+      let xC = (c * c + b * b - a * a) / (2 * c);
+      let yC2 = b * b - xC * xC;
+      let yC = yC2 > 0 ? Math.sqrt(yC2) : 0.01;
+      const wRange = Math.max(c, xC) - Math.min(0, xC);
+      const sc = Math.min(plotW * 0.82 / wRange, plotH * 0.72 / yC);
+      const ox = cx - (Math.min(0, xC) + wRange / 2) * sc;
+      const oy = cy + (yC / 2) * sc;
+      const A = { x: ox, y: oy };
+      const B = { x: ox + c * sc, y: oy };
+      const C = { x: ox + xC * sc, y: oy - yC * sc };
+      mk('polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + C.x + ',' + C.y, fill: accent, 'fill-opacity': '0.10', stroke: accent, 'stroke-width': '2.4' }, 100);
+      // altitude from C
+      svg.appendChild(svgElement('line', { x1: C.x, y1: C.y, x2: C.x, y2: oy, stroke: accent2, 'stroke-width': '1.6', 'stroke-dasharray': '5 4', 'class': 'qx-annotation' }));
+      // right-angle mark at foot
+      const s = 10;
+      svg.appendChild(svgElement('polyline', { points: (C.x) + ',' + (oy - s) + ' ' + (C.x + s) + ',' + (oy - s) + ' ' + (C.x + s) + ',' + oy, fill: 'none', stroke: accent2, 'stroke-width': '1.4' }));
+      // circumcircle + incenter hints
+      if (data.circumradius) {
+        const Rpx = Math.min(Number(data.circumradius) * sc, Math.min(plotW, plotH) * 0.48);
+        const ccx = (A.x + B.x + C.x) / 3, ccy = (A.y + B.y + C.y) / 3;
+        svg.appendChild(svgElement('circle', { cx: ccx, cy: ccy, r: Math.abs(Rpx), fill: 'none', stroke: '#8b94b3', 'stroke-width': '1.1', 'stroke-dasharray': '4 4', 'class': 'qx-annotation' }));
+        ann(ccx, ccy - Math.abs(Rpx) - 6, 'R = ' + fmt(data.circumradius, 3), '#8b94b3');
+      }
+      ann((B.x + C.x) / 2 + 14, (B.y + C.y) / 2, 'a = ' + fmt(a, 3), accent, 'start');
+      ann((A.x + C.x) / 2 - 14, (A.y + C.y) / 2, 'b = ' + fmt(b, 3), accent, 'end');
+      ann((A.x + B.x) / 2, oy + 20, 'c = ' + fmt(c, 3), accent);
+      ann(A.x - 6, A.y + 16, 'A', '#a9b3cc', 'end', '12');
+      ann(B.x + 6, B.y + 16, 'B', '#a9b3cc', 'start', '12');
+      ann(C.x, C.y - 10, 'C', '#a9b3cc', 'middle', '12');
+      if (Array.isArray(data.angles) && data.angles.length >= 3) {
+        ann(A.x + 26, A.y - 12, '∠A ' + fmt(data.angles[0], 1) + '°', accent2, 'start', '10');
+        ann(B.x - 26, B.y - 12, '∠B ' + fmt(data.angles[1], 1) + '°', accent2, 'end', '10');
+      }
+      drawAnnotationBox(svg, pad.left + 6, pad.top + 6, [
+        'S = ' + fmt(data.area, 3),
+        'P = ' + fmt(data.perimeter, 3),
+        ...(data.inradius ? ['r = ' + fmt(data.inradius, 3)] : []),
+      ], accent);
+    }
+
+    /* ---- stereometry figures (axonometric) ---- */
+    function drawStereometry(svg, shape, payload, data) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
+      const pad = { left: 40, right: 24, top: 40, bottom: 40 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const cx = pad.left + plotW / 2;
+      const cy = pad.top + plotH / 2;
+      const accent = themeColor('--accent', '#3de0c8');
+      const accent2 = themeColor('--accent-2', '#8b7cff');
+      const ann = (x, y, text, color, anchor) => {
+        const el = svgText(x, y, text, { fill: color, anchor: anchor || 'middle', size: '12', weight: '600' });
+        el.setAttribute('class', 'qx-annotation');
+        svg.appendChild(el);
+      };
+      svg.appendChild(svgText(pad.left + plotW / 2, pad.top - 10, t('result.volume', 'Volume') + ' = ' + fmt(data.volume, 3) + '   S = ' + fmt(data.surface_area, 3), { anchor: 'middle', fill: '#c3cadf', size: '12', weight: '600' }));
+
+      const mk = (tag, attrs, delay) => {
+        const el = svgElement(tag, attrs);
+        el.setAttribute('class', 'qx-shape');
+        if (delay) el.style.animationDelay = (delay || 0) + 'ms';
+        svg.appendChild(el);
+        return el;
+      };
+
+      if (shape === 'sphere') {
+        const r = Math.abs(Number(payload.r)) || 1;
+        const Rpx = Math.min(plotW, plotH) * 0.40;
+        mk('circle', { cx: cx, cy: cy, r: Rpx, fill: accent, 'fill-opacity': '0.12', stroke: accent, 'stroke-width': '2.4' }, 100);
+        mk('ellipse', { cx: cx, cy: cy, rx: Rpx, ry: Rpx * 0.34, fill: 'none', stroke: accent2, 'stroke-width': '1.4', 'stroke-dasharray': '5 4' }, 300);
+        svg.appendChild(svgElement('line', { x1: cx, y1: cy, x2: cx + Rpx * 0.72, y2: cy - Rpx * 0.72, stroke: accent2, 'stroke-width': '2', 'class': 'qx-arrow' }));
+        ann(cx + Rpx * 0.42, cy - Rpx * 0.42 - 8, 'R = ' + fmt(r, 3), accent2);
+        drawMarker(svg, cx, cy, accent2, 'O', 8, 14);
+        ann(cx, cy + Rpx + 24, 'd = ' + fmt(2 * r, 3), '#8b94b3');
+        return;
+      }
+
+      if (shape === 'cylinder') {
+        const r = Math.abs(Number(payload.r)) || 1;
+        const h = Math.abs(Number(payload.h)) || 1;
+        const sc = Math.min(plotW * 0.62 / (2 * r), plotH * 0.66 / h);
+        const W = 2 * r * sc, H = h * sc;
+        const x0 = cx - W / 2, x1 = cx + W / 2, yTop = cy - H / 2, yBot = cy + H / 2;
+        mk('rect', { x: x0, y: yTop, width: W, height: H, fill: accent, 'fill-opacity': '0.08', stroke: 'none' }, 80);
+        // body sides
+        svg.appendChild(svgElement('line', { x1: x0, y1: yTop, x2: x0, y2: yBot, stroke: accent, 'stroke-width': '2.2' }));
+        svg.appendChild(svgElement('line', { x1: x1, y1: yTop, x2: x1, y2: yBot, stroke: accent, 'stroke-width': '2.2' }));
+        mk('ellipse', { cx: cx, cy: yTop, rx: W / 2, ry: W * 0.14, fill: accent, 'fill-opacity': '0.18', stroke: accent, 'stroke-width': '2' }, 150);
+        mk('path', { d: 'M' + x0 + ' ' + yBot + ' A ' + (W / 2) + ' ' + (W * 0.14) + ' 0 0 0 ' + x1 + ' ' + yBot, fill: 'none', stroke: accent, 'stroke-width': '2' }, 250);
+        svg.appendChild(svgElement('line', { x1: cx, y1: yTop, x2: cx + W / 2, y2: yTop, stroke: accent2, 'stroke-width': '1.8', 'class': 'qx-arrow' }));
+        ann(cx + W / 4, yTop - 10, 'R = ' + fmt(r, 3), accent2);
+        svg.appendChild(svgElement('line', { x1: x1 + 22, y1: yTop, x2: x1 + 22, y2: yBot, stroke: accent2, 'stroke-width': '1.8' }));
+        const hAnn = svgText(x1 + 30, cy + 4, 'h = ' + fmt(h, 3), { fill: accent2, size: '12', weight: '600' });
+        hAnn.setAttribute('class', 'qx-annotation');
+        svg.appendChild(hAnn);
+        return;
+      }
+
+      if (shape === 'cone') {
+        const r = Math.abs(Number(payload.r)) || 1;
+        const h = Math.abs(Number(payload.h)) || 1;
+        const sc = Math.min(plotW * 0.60 / (2 * r), plotH * 0.68 / h);
+        const W = 2 * r * sc, H = h * sc;
+        const x0 = cx - W / 2, x1 = cx + W / 2, yTop = cy - H / 2, yBot = cy + H / 2;
+        mk('polygon', { points: cx + ',' + yTop + ' ' + x0 + ',' + yBot + ' ' + x1 + ',' + yBot, fill: accent, 'fill-opacity': '0.10', stroke: accent, 'stroke-width': '2.2' }, 100);
+        mk('ellipse', { cx: cx, cy: yBot, rx: W / 2, ry: W * 0.14, fill: accent, 'fill-opacity': '0.16', stroke: accent, 'stroke-width': '2' }, 200);
+        // slant height
+        if (data.slant_height !== undefined) {
+          svg.appendChild(svgElement('line', { x1: cx, y1: yTop, x2: x1, y2: yBot, stroke: accent2, 'stroke-width': '1.8', 'stroke-dasharray': '5 4', 'class': 'qx-annotation' }));
+          ann((cx + x1) / 2 + 16, (yTop + yBot) / 2, 'l = ' + fmt(data.slant_height, 3), accent2, 'start');
+        }
+        svg.appendChild(svgElement('line', { x1: cx + W / 2 + 18, y1: yTop, x2: cx + W / 2 + 18, y2: yBot, stroke: accent2, 'stroke-width': '1.8' }));
+        const hAnn = svgText(cx + W / 2 + 26, cy + 4, 'h = ' + fmt(h, 3), { fill: accent2, size: '12', weight: '600' });
+        svg.appendChild(hAnn);
+        svg.appendChild(svgElement('line', { x1: cx, y1: yTop, x2: cx, y2: yBot, stroke: '#8b94b3', 'stroke-width': '1.2', 'stroke-dasharray': '4 4' }));
+        ann(cx, yBot + 26, 'R = ' + fmt(r, 3), accent);
+        return;
+      }
+
+      // box (axonometric)
+      const a = Math.abs(Number(payload.a)) || 1;
+      const b = Math.abs(Number(payload.b)) || 1;
+      const c = Math.abs(Number(payload.c)) || 1;
+      const depth = Math.min(a, b, c) * 0.55;
+      const sc = Math.min(plotW * 0.62 / (a + depth * 0.7), plotH * 0.62 / (c + depth * 0.5));
+      const W = a * sc, Hb = b * sc, D = c * sc, shX = depth * sc * 0.7, shY = depth * sc * 0.45;
+      const x0 = cx - W / 2 - shX / 2, y0 = cy - Hb / 2 - shY / 2;
+      const P = (x, y, z) => ({ x: x0 + x + z * shX, y: y0 + Hb - y - z * shY });
+      const v = {
+        A: P(0, 0, 0), B: P(W, 0, 0), C: P(W, Hb, 0), D: P(0, Hb, 0),
+        A1: P(0, 0, D), B1: P(W, 0, D), C1: P(W, Hb, D), D1: P(0, Hb, D),
+      };
+      const faces = [
+        [v.A, v.B, v.C, v.D], [v.B, v.B1, v.C1, v.C], [v.D, v.C, v.C1, v.D1], [v.B1, v.A1, v.D1, v.C1],
+      ];
+      faces.forEach((f, i) => {
+        mk('polygon', { points: f.map((pt) => pt.x.toFixed(1) + ',' + pt.y.toFixed(1)).join(' '), fill: accent, 'fill-opacity': i === 3 ? '0.16' : '0.07', stroke: accent, 'stroke-width': '1.6' }, 100 + i * 90);
+      });
+      const edge = (p1, p2, color, w) => svg.appendChild(svgElement('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: color || accent, 'stroke-width': w || '1.8' }));
+      edge(v.A, v.B); edge(v.B, v.C); edge(v.C, v.D); edge(v.D, v.A);
+      edge(v.A, v.A1, accent2); edge(v.B, v.B1, accent2); edge(v.C, v.C1, accent2); edge(v.D, v.D1, accent2);
+      edge(v.A1, v.B1); edge(v.B1, v.C1); edge(v.C1, v.D1); edge(v.D1, v.A1);
+      if (data.diagonal !== undefined) {
+        svg.appendChild(svgElement('line', { x1: v.A.x, y1: v.A.y, x2: v.C1.x, y2: v.C1.y, stroke: '#ff7eb6', 'stroke-width': '2', 'stroke-dasharray': '6 4', 'class': 'qx-annotation' }));
+        ann((v.A.x + v.C1.x) / 2, (v.A.y + v.C1.y) / 2 - 10, 'd = ' + fmt(data.diagonal, 3), '#ff7eb6');
+      }
+      ann(v.B.x - v.A.x > 0 ? (v.A.x + v.B.x) / 2 : cx, v.A.y + 22, 'a = ' + fmt(a, 3), accent);
+      ann(v.B.x + 20, (v.B.y + v.C.y) / 2, 'b = ' + fmt(b, 3), accent, 'start');
+      ann(v.A1.x - 16, (v.A1.y + v.A.y) / 2, 'c = ' + fmt(c, 3), accent, 'end');
+    }
+
+
+    function drawFitChart(svg, xs, ys, fitted, title) {
+      if (!svg) return;
+      const pairs = xs.map((x, i) => ({ x: Number(x), yObs: Number(ys[i]), yFit: Number(fitted[i]) }))
+        .filter((d) => Number.isFinite(d.x) && Number.isFinite(d.yFit))
         .sort((a, b) => a.x - b.x);
-      const markers = xs
-        .map((x, index) => ({
-          x: Number(x),
-          y: Number(ys[index]),
-          color: themeColor('--accent-2', '#8b7cff'),
-        }))
-        .filter((marker) => Number.isFinite(marker.x) && Number.isFinite(marker.y));
-      drawSeries(svg, [{ points, color: themeColor('--accent', '#3de0c8') }], {
+      const xMin = pairs.length ? pairs[0].x : 0;
+      const xMax = pairs.length ? pairs[pairs.length - 1].x : 1;
+      const span = (xMax - xMin) || 1;
+      const padX = span * 0.06;
+      // smooth fitted curve between the extreme observations
+      const curve = [];
+      for (let i = 0; i <= 80; i++) {
+        const x = xMin - padX + (span + 2 * padX) * i / 80;
+        const idx = pairs.reduce((best, d, di) => Math.abs(d.x - x) < Math.abs(pairs[best].x - x) ? di : best, 0);
+        let y;
+        if (pairs.length >= 2) {
+          const j = Math.min(pairs.length - 2, Math.max(0, pairs.findIndex((d, k) => k < pairs.length - 1 && x >= d.x && x <= pairs[k + 1].x)));
+          const a = pairs[j < 0 ? 0 : j], b = pairs[(j < 0 ? 0 : j) + 1] || a;
+          const f = b.x === a.x ? 0 : (x - a.x) / (b.x - a.x);
+          y = a.yFit + (b.yFit - a.yFit) * f;
+        } else { y = pairs.length ? pairs[0].yFit : 0; }
+        if (Number.isFinite(y)) curve.push({ x: x, y: y });
+      }
+      if (curve.length < 2 && pairs.length) curve.push.apply(curve, pairs.map((d) => ({ x: d.x, y: d.yFit })));
+      const markers = pairs.map((d) => ({ x: d.x, y: d.yObs, color: themeColor('--accent-2', '#8b7cff'), label: '(' + fmt(d.x, 2) + '; ' + fmt(d.yObs, 2) + ')' }));
+      drawSeries(svg, [{ points: curve, color: themeColor('--accent', '#3de0c8'), label: title || 'fit', dots: true }], {
         markers,
         xLabel: 'x',
         yLabel: 'y',
+        title: title || '',
+        xMin: xMin - padX, xMax: xMax + padX,
       });
     }
 
@@ -914,15 +1874,11 @@
       for (let value = from; value <= to; value += 1) {
         points.push({ x: value, y: binomialPmf(n, value, p) });
       }
-      drawSeries(svg, [{ points, color: themeColor('--accent', '#3de0c8') }], {
-        markers: [{
-          x: k,
-          y: binomialPmf(n, k, p),
-          color: themeColor('--accent-3', '#ff7eb6'),
-          label: 'k = ' + k,
-        }],
-        xLabel: 'k',
-        yLabel: 'P(X = k)',
+      const items = points.map((pt) => ({ value: pt.y, tick: String(pt.x), label: fmt(pt.y, 3), color: themeColor('--accent', '#3de0c8'), highlight: pt.x === k }));
+      const pk = binomialPmf(n, k, p);
+      drawBars(svg, items, Math.max(pk, Math.max.apply(null, points.map((pt) => pt.y).concat([0.01]))), {
+        xLabel: 'k', yLabel: 'P(X = k)',
+        title: 'Bin(' + n + '; ' + fmt(p, 3) + '),  P(X = ' + fmt(k) + ') = ' + fmt(pk, 4),
       });
     }
 
@@ -937,10 +1893,18 @@
       }
       const z = (x - mu) / spread;
       const density = Math.exp(-0.5 * z * z) / (spread * Math.sqrt(2 * Math.PI));
-      drawSeries(svg, [{ points, color: themeColor('--accent', '#3de0c8') }], {
-        markers: [{ x, y: density, color: themeColor('--accent-3', '#ff7eb6'), label: 'x = ' + fmt(x) }],
+      const peak = 1 / (spread * Math.sqrt(2 * Math.PI));
+      drawSeries(svg, [{ points, color: themeColor('--accent', '#3de0c8'), label: 'φ(x)' }], {
+        markers: [
+          { x: mu, y: peak, color: themeColor('--accent-2', '#8b7cff'), label: 'μ = ' + fmt(mu, 2), guides: true },
+          { x: x, y: density, color: themeColor('--accent-3', '#ff7eb6'), label: 'x = ' + fmt(x, 2) + ', φ = ' + fmt(density, 4), guides: true },
+          { x: mu - spread, y: Math.exp(-0.5) * peak, color: '#5ef0a0', label: 'μ−σ' },
+          { x: mu + spread, y: Math.exp(-0.5) * peak, color: '#5ef0a0', label: 'μ+σ' },
+        ],
         xLabel: 'x',
         yLabel: 'φ(x)',
+        title: 'N(μ = ' + fmt(mu, 2) + '; σ = ' + fmt(spread, 2) + ')',
+        yMin: 0,
       });
     }
 
@@ -1000,88 +1964,145 @@
       }
     }
 
-    function drawVectorGraph(svg, u, v) {
+
+    function drawGeoGraph(svg, p, a, b, data) {
       if (!svg) return;
       clearSvg(svg);
       const size = svgSize(svg);
-      const pad = 38;
+      const pad = { left: 54, right: 22, top: 36, bottom: 46 };
+      const plotW = size.width - pad.left - pad.right;
+      const plotH = size.height - pad.top - pad.bottom;
+      const nums = (arr) => (arr || []).map((n) => Number(n) || 0);
+      const P3 = nums(p), A3 = nums(a), B3 = nums(b);
+      const all = P3.concat(A3, B3);
+      const maxV = Math.max(3, Math.max.apply(null, all.map(Math.abs).concat([1]))) * 1.3;
+      const proj = (pt) => ({ x: pad.left + plotW / 2 + (pt[0] + pt[2] * 0.45) * plotW / (2 * maxV), y: pad.top + plotH / 2 - (pt[1] + pt[2] * 0.35) * plotH / (2 * maxV) });
+      const A = proj(A3), B = proj(B3), P = proj(P3);
+      const Mpt = [ (A3[0]+B3[0])/2, (A3[1]+B3[1])/2, ((A3[2]||0)+(B3[2]||0))/2 ];
+      const M = proj(Mpt);
+      const frame = drawAxesFrame(svg, size, pad, -maxV, maxV, -maxV, maxV, { xLabel: 'x', yLabel: 'y', title: 'A, B, P (3D → проекция)' });
+
+      const seg = (p1, p2, color, w, delay, dashed) => {
+        const attrs = { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: color, 'stroke-width': w || '2', 'class': 'qx-arrow' };
+        if (dashed) attrs['stroke-dasharray'] = '5 4';
+        const line = svgElement('line', attrs);
+        line.style.setProperty('--qx-len', String(Math.max(20, Math.hypot(p2.x - p1.x, p2.y - p1.y))));
+        if (delay) line.style.animationDelay = delay + 'ms';
+        svg.appendChild(line);
+      };
+      // triangle ABP fill
+      svg.appendChild(svgElement('polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + P.x + ',' + P.y, fill: '#3de0c8', 'fill-opacity': '0.12', stroke: 'none', 'class': 'qx-shape' }));
+      seg(A, B, '#3de0c8', 2.4, 100);
+      seg(B, P, '#8b7cff', 2.2, 350);
+      seg(P, A, '#ff7eb6', 2.2, 600);
+      seg(A, M, '#a9b3cc', 1.4, 800, true);
+      seg(P, M, '#ffb347', 1.8, 950, true);
+
+      const dot = (pt, color, label, sub) => {
+        drawMarker(svg, pt.x, pt.y, color, label + (sub ? ' ' + sub : ''), 9, -8);
+      };
+      dot(A, '#3de0c8', 'A', '(' + fmt(A3[0], 1) + '; ' + fmt(A3[1], 1) + '; ' + fmt(A3[2], 1) + ')');
+      dot(B, '#8b7cff', 'B', '(' + fmt(B3[0], 1) + '; ' + fmt(B3[1], 1) + '; ' + fmt(B3[2], 1) + ')');
+      dot(P, '#ff7eb6', 'P', '(' + fmt(P3[0], 1) + '; ' + fmt(P3[1], 1) + '; ' + fmt(P3[2], 1) + ')');
+      dot(M, '#ffb347', 'M');
+      const midAB = svgText((A.x + B.x) / 2, (A.y + B.y) / 2 - 10, '|AB| = ' + fmt(data.distance_ab, 3), { anchor: 'middle', fill: '#3de0c8', size: '12', weight: '700' });
+      midAB.setAttribute('class', 'qx-annotation');
+      svg.appendChild(midAB);
+      drawAnnotationBox(svg, pad.left + 8, pad.top + 6, [
+        'dist(P, AB) = ' + fmt(data.distance_p_line_ab, 3),
+        'S(ABP) = ' + fmt(data.triangle_area_abp, 3),
+      ], '#ffb347');
+    }
+
+    function drawVectorGraph(svg, u, v, sumVec, diffVec) {
+      if (!svg) return;
+      clearSvg(svg);
+      const size = svgSize(svg);
       const width = size.width;
       const height = size.height;
-      const ux = Number(u[0] || 0);
-      const uy = Number(u[1] || 0);
-      const vx = Number(v[0] || 0);
-      const vy = Number(v[1] || 0);
-      const maxValue = Math.max(1, Math.abs(ux), Math.abs(uy), Math.abs(vx), Math.abs(vy));
-      const scale = Math.min((width - pad * 2) / (maxValue * 2.4), (height - pad * 2) / (maxValue * 2.4));
-      const originX = width / 2;
-      const originY = height / 2;
+      const pad = { left: 52, right: 22, top: 34, bottom: 44 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const toNum = (arr) => (arr || []).map((n) => Number(n) || 0);
+      const U = toNum(u).slice(0, 3);
+      const V = toNum(v).slice(0, 3);
+      const is3d = U.length >= 3 || V.length >= 3;
+      const ax = (arr, i) => (arr && arr.length > i ? Number(arr[i]) || 0 : 0);
+      const ux = ax(U, 0), uy = ax(U, 1), uz = ax(U, 2);
+      const vx = ax(V, 0), vy = ax(V, 1), vz = ax(V, 2);
+      const sx = ax(toNum(sumVec), 0), sy = ax(toNum(sumVec), 1), sz = ax(toNum(sumVec), 2);
+      const dx = ax(toNum(diffVec), 0), dy = ax(toNum(diffVec), 1), dz = ax(toNum(diffVec), 2);
+      const pts2d = [];
+      const proj = (x, y, z) => {
+        if (is3d) return { x: x + z * 0.45, y: y + z * 0.35 };
+        return { x: x, y: y };
+      };
+      [ux, uy, uz, vx, vy, vz, sx, sy, sz, dx, dy, dz].forEach((n) => pts2d.push(Math.abs(n)));
+      const maxV = Math.max(2, Math.max.apply(null, pts2d.concat([1])));
+      const xMin = -(maxV * 1.25), xMax = maxV * 1.55;
+      const yMin = -(maxV * 1.15), yMax = maxV * 1.45;
+      const toX = (val) => pad.left + (val - xMin) * plotW / (xMax - xMin);
+      const toY = (val) => pad.top + (yMax - val) * plotH / (yMax - yMin);
+      const P = (x, y, z) => { const q = proj(x, y, z); return { x: toX(q.x), y: toY(q.y) }; };
 
-      const grid = svgElement('g', { stroke: '#7a84a6', 'stroke-opacity': '0.18', 'stroke-width': '1' });
-      for (let index = -2; index <= 2; index += 1) {
-        const x = originX + index * (width / 6);
-        const y = originY + index * (height / 6);
-        grid.appendChild(svgElement('line', { x1: x, y1: pad, x2: x, y2: height - pad }));
-        grid.appendChild(svgElement('line', { x1: pad, y1: y, x2: width - pad, y2: y }));
-      }
-      svg.appendChild(grid);
-      svg.appendChild(
-        svgElement('line', {
-          x1: pad,
-          y1: originY,
-          x2: width - pad,
-          y2: originY,
-          stroke: '#a9b3cc',
-          'stroke-width': '1.4',
-        })
-      );
-      svg.appendChild(
-        svgElement('line', {
-          x1: originX,
-          y1: pad,
-          x2: originX,
-          y2: height - pad,
-          stroke: '#a9b3cc',
-          'stroke-width': '1.4',
-        })
-      );
+      const frame = drawAxesFrame(svg, size, pad, xMin, xMax, yMin, yMax, { xLabel: 'x', yLabel: 'y', title: is3d ? 'u, v (3D → проекция)' : 'u, v' });
+      const O = P(0, 0, 0);
 
-      const drawArrow = (x, y, color, label) => {
-        const endX = originX + x * scale;
-        const endY = originY - y * scale;
-        svg.appendChild(
-          svgElement('line', {
-            x1: originX,
-            y1: originY,
-            x2: endX,
-            y2: endY,
-            stroke: color,
-            'stroke-width': '2.8',
-            'stroke-linecap': 'round',
-          })
-        );
-        const angle = Math.atan2(endY - originY, endX - originX);
-        const head = 8;
-        const points = [
-          endX + ' ' + endY,
-          endX - head * Math.cos(angle - Math.PI / 6) + ' ' + (endY - head * Math.sin(angle - Math.PI / 6)),
-          endX - head * Math.cos(angle + Math.PI / 6) + ' ' + (endY - head * Math.sin(angle + Math.PI / 6)),
-        ].join(', ');
-        svg.appendChild(svgElement('polygon', { points: points, fill: color }));
-        const text = svgElement('text', {
-          x: endX + (endX >= originX ? 7 : -7),
-          y: endY + (endY >= originY ? 16 : -8),
-          fill: color,
-          'font-family': 'monospace',
-          'font-size': '12',
-          'font-weight': '600',
-          'text-anchor': endX >= originX ? 'start' : 'end',
-        });
-        text.textContent = label;
-        svg.appendChild(text);
+      const arrow = (from, toP, color, label, width, delay, dashed) => {
+        const lineAttrs = { x1: from.x, y1: from.y, x2: toP.x, y2: toP.y, stroke: color, 'stroke-width': width || '2.8', 'stroke-linecap': 'round', 'class': 'qx-arrow' };
+        if (dashed) lineAttrs['stroke-dasharray'] = 'none';
+        const line = svgElement('line', lineAttrs);
+        svg.appendChild(line);
+        const len = Math.hypot(toP.x - from.x, toP.y - from.y);
+        line.style.setProperty('--qx-len', String(Math.max(20, len)));
+        if (delay) line.style.animationDelay = delay + 'ms';
+        const angle = Math.atan2(toP.y - from.y, toP.x - from.x);
+        const head = 11;
+        const pts = [toP.x + ' ' + toP.y,
+          (toP.x - head * Math.cos(angle - Math.PI / 6)) + ' ' + (toP.y - head * Math.sin(angle - Math.PI / 6)),
+          (toP.x - head * Math.cos(angle + Math.PI / 6)) + ' ' + (toP.y - head * Math.sin(angle + Math.PI / 6))].join(', ');
+        const poly = svgElement('polygon', { points: pts, fill: color, 'class': 'qx-marker' });
+        if (delay) poly.style.animationDelay = (delay + 350) + 'ms';
+        svg.appendChild(poly);
+        if (label) {
+          const lx = toP.x + (toP.x >= from.x ? 8 : -8);
+          const ly = toP.y + (toP.y >= from.y ? 16 : -8);
+          const anchor = toP.x >= from.x ? 'start' : 'end';
+          const te = svgText(lx, ly, label, { fill: color, size: '13', weight: '700', anchor: anchor });
+          te.setAttribute('class', 'qx-annotation');
+          svg.appendChild(te);
+        }
       };
 
-      drawArrow(ux, uy, (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3de0c8'), 'u');
-      drawArrow(vx, vy, (getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim() || '#8b7cff'), 'v');
+      // dashed guides from tips to axes
+      const tipU = P(ux, uy, uz), tipV = P(vx, vy, vz);
+      guideDash(svg, tipU.x, tipU.y, tipU.x, toY(0), '#3de0c8');
+      guideDash(svg, O.x, tipU.y, tipU.x, tipU.y, '#3de0c8');
+      guideDash(svg, tipV.x, tipV.y, tipV.x, toY(0), '#8b7cff');
+      guideDash(svg, O.x, tipV.y, tipV.x, tipV.y, '#8b7cff');
+
+      // parallelogram for the sum
+      const tipS = P(sx, sy, sz);
+      const midU = P(ux, uy, uz);
+      const midV = P(vx, vy, vz);
+      const parAttrs = { d: 'M' + O.x + ' ' + O.y + ' L' + midU.x + ' ' + midU.y + ' L' + tipS.x + ' ' + tipS.y + ' L' + midV.x + ' ' + midV.y + ' Z', fill: '#3de0c8', 'fill-opacity': '0.10', stroke: 'none', 'class': 'qx-shape' };
+      svg.appendChild(svgElement('path', parAttrs));
+
+      const cul = themeColor('--accent', '#3de0c8');
+      const cvl = themeColor('--accent-2', '#8b7cff');
+      const csum = themeColor('--accent-3', '#ff7eb6');
+      arrow(O, tipU, cul, 'u (' + fmt(ux, 2) + '; ' + fmt(uy, 2) + (is3d ? '; ' + fmt(uz, 2) : '') + ')', 3, 100);
+      arrow(O, tipV, cvl, 'v (' + fmt(vx, 2) + '; ' + fmt(vy, 2) + (is3d ? '; ' + fmt(vz, 2) : '') + ')', 3, 350);
+      if (sumVec) arrow(O, tipS, csum, 'u+v', 2.6, 600);
+      if (diffVec) {
+        const tipD = P(dx, dy, dz);
+        arrow(midV, tipD, '#5ef0a0', 'u−v', 2.2, 800, true);
+      }
+      drawMarker(svg, O.x, O.y, '#a9b3cc', 'O', -16, 14);
+      drawAnnotationBox(svg, pad.left + 8, pad.top + 6, [
+        '|u| = ' + fmt(Math.hypot(ux, uy, uz), 3),
+        '|v| = ' + fmt(Math.hypot(vx, vy, vz), 3),
+      ], cul);
     }
 
     /* ------------------------------------------------------------------ */
@@ -1180,7 +2201,7 @@
         }
         case 'lu': return 'P = ' + mat(data.P) + '\\\\ L = ' + mat(data.L) + '\\\\ U = ' + mat(data.U);
         case 'properties':
-          return '\\operatorname{rank} A = ' + num(data.rank) + ',\\quad \\det A = ' + num(data.determinant) + ',\\quad \\operatorname{tr} A = ' + num(data.trace);
+          return '\\operatorname{rank} A = ' + num(data.rank) + '\\\\ \\det A = ' + num(data.determinant) + '\\\\ \\operatorname{tr} A = ' + num(data.trace) + '\\\\ \\kappa(A) = ' + num(data.condition) + '\\\\ \\eta(A) = ' + num(data.nullity);
         default:
           return '';
       }
@@ -1951,6 +2972,7 @@
         const payload = { expr };
         if (pointRaw !== '') payload.point = numberValue('c-point', t('label.point', 'Point'));
         const data = await api('/api/calculus/derivative', payload);
+        drawDerivChart($('c-svg'), expr, payload.point, friendlyValue(data.value));
         return pointRaw !== ''
           ? "f'(" + fmt(payload.point) + ') = ' + friendlyValue(data.value)
           : "f'(x) = " + friendlyValue(data.value);
@@ -1975,6 +2997,7 @@
           payload.b = numberValue('i-b', t('label.to', 'To'));
         }
         const data = await api('/api/calculus/integral', payload);
+        drawIntegralChart($('i-svg'), expr, payload.a, payload.b);
         return payload.a !== undefined
           ? '∫[' + fmt(payload.a) + ', ' + fmt(payload.b) + '] f(x) dx = ' + friendlyValue(data.value)
           : '∫ f(x) dx = ' + friendlyValue(data.value);
@@ -1992,6 +3015,7 @@
         if (!point) throw new Error(t('msg.enter_point', 'Enter a point.'));
         const direction = textValue('lim-direction') || 'both';
         const data = await api('/api/calculus/limit', { expr, point, direction });
+        drawLimitChart($('lim-svg'), expr, point, data);
         if (direction === 'both') {
           const verdict = data.left === data.right
             ? t('result.limit_equal', 'The limits are equal — the limit exists')
@@ -2017,7 +3041,12 @@
       if (data.derivative) lines.push("f'(x) = " + data.derivative);
       if (data.second_derivative) lines.push("f''(x) = " + data.second_derivative);
       lines.push('');
-      lines.push(t('graph.zeros', 'Zeros') + ': ' + (data.zeros && data.zeros.length ? data.zeros.map((v) => fmt(v)).join(', ') : t('graph.none', 'none')));
+      if (data.zeros && data.zeros.length) {
+        lines.push(t('graph.zeros', 'Zeros') + ':');
+        data.zeros.forEach((v) => lines.push('  x = ' + fmt(v)));
+      } else {
+        lines.push(t('graph.zeros', 'Zeros') + ': ' + t('graph.none', 'none'));
+      }
       if (Array.isArray(data.extrema) && data.extrema.length) {
         lines.push(t('graph.extrema', 'Extrema') + ':');
         data.extrema.forEach((item) => {
@@ -2081,21 +3110,32 @@
         const svg = $('func-svg');
         if (svg) {
           const markers = [];
-          (analysis.zeros || []).forEach((x) => markers.push({ x, y: 0, color: '#ffb347', label: '0' }));
+          (analysis.zeros || []).forEach((x) => markers.push({ x, y: 0, color: '#ffb347', label: 'x = ' + fmt(x, 2), guides: true }));
           (analysis.extrema || []).forEach((item) => {
+            const isMax = item.kind === 'max';
             markers.push({
               x: item.x,
               y: item.y,
-              color: item.kind === 'max' ? (getComputedStyle(document.documentElement).getPropertyValue('--accent-3').trim() || '#ff7eb6') : '#5ef0a0',
-              label: item.kind === 'max' ? t('graph.max', 'maximum') : t('graph.min', 'minimum'),
+              color: isMax ? themeColor('--accent-3', '#ff7eb6') : '#5ef0a0',
+              label: (isMax ? t('graph.max', 'maximum') : t('graph.min', 'minimum')) + ' (' + fmt(item.x, 2) + '; ' + fmt(item.y, 2) + ')',
+              guides: true,
             });
           });
-          drawSeries(svg, [{ points: evaluation.points || [], color: (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3de0c8') }], {
+          (analysis.zeros || []).forEach((x) => {
+            const idx = markers.findIndex((m) => Math.abs(m.x - x) < 1e-9 && Math.abs(m.y) < 1e-9);
+            if (idx >= 0) markers[idx].label = 'x = ' + fmt(x, 2);
+          });
+          const guides = (analysis.asymptotes || []).map((item) => item.kind === 'vertical'
+            ? { vertical: true, x: item.x, label: 'x = ' + fmt(item.x, 2) }
+            : { vertical: false, y: item.y, label: 'y = ' + fmt(item.y, 2) });
+          drawSeries(svg, [{ points: evaluation.points || [], color: themeColor('--accent', '#3de0c8'), label: 'f(x)' }], {
             xMin,
             xMax,
             markers,
+            guides,
             xLabel: 'x',
             yLabel: 'f(x)',
+            title: 'f(x) = ' + expr,
           });
         }
         const info = $('func-info');
@@ -2127,7 +3167,7 @@
         const y = listValue('r-y', 'Y');
         if (x.length !== y.length) throw new Error(t('msg.same_count', 'X and Y must have the same count.'));
         const data = await api('/api/regression/linear', { x, y });
-        drawFitChart($('reg-svg'), x, y, data.predictions || []);
+        drawFitChart($('reg-svg'), x, y, data.predictions || [], 'y = ' + fmt(data.slope, 3) + 'x ' + (data.intercept >= 0 ? '+ ' : '− ') + fmt(Math.abs(data.intercept), 3));
         return [
           'y = ' + fmt(data.slope) + 'x ' + (data.intercept >= 0 ? '+ ' : '− ') + fmt(Math.abs(data.intercept)),
           '',
@@ -2135,8 +3175,10 @@
           'MSE = ' + fmt(data.mse),
           'RMSE = ' + fmt(data.rmse),
           '',
-          t('result.predictions', 'Predictions') + ': ' + fmt(data.predictions),
-          t('result.residuals', 'Residuals') + ': ' + fmt(data.residuals),
+          t('result.predictions', 'Predictions') + ':',
+          ...(data.predictions || []).map((v, idx) => '  y' + (idx + 1) + ' = ' + fmt(v)),
+          t('result.residuals', 'Residuals') + ':',
+          ...(data.residuals || []).map((v, idx) => '  e' + (idx + 1) + ' = ' + fmt(v)),
         ].join('\n');
       },
     });
@@ -2151,7 +3193,7 @@
         if (x.length !== y.length) throw new Error(t('msg.same_count', 'X and Y must have the same count.'));
         const degree = Math.max(1, Math.min(12, numberValue('rp-degree', t('label.degree', 'Degree'))));
         const data = await api('/api/regression/polynomial', { x, y, degree });
-        drawFitChart($('rp-svg'), x, y, data.predictions || []);
+        drawFitChart($('rp-svg'), x, y, data.predictions || [], 'y = ' + polynomialText(data.coefficients, 'x', true));
         return [
           'y = ' + polynomialText(data.coefficients, 'x', true),
           '',
@@ -2160,9 +3202,12 @@
           'MSE = ' + fmt(data.mse),
           'RMSE = ' + fmt(data.rmse),
           '',
-          t('result.coefficients', 'Coefficients') + ' (a₀…aₙ): ' + fmt(data.coefficients),
-          t('result.predictions', 'Predictions') + ': ' + fmt(data.predictions),
-          t('result.residuals', 'Residuals') + ': ' + fmt(data.residuals),
+          t('result.coefficients', 'Coefficients') + ' (a₀…aₙ):',
+          ...(data.coefficients || []).map((v, idx) => '  a' + idx + ' = ' + fmt(v)),
+          t('result.predictions', 'Predictions') + ':',
+          ...(data.predictions || []).map((v, idx) => '  y' + (idx + 1) + ' = ' + fmt(v)),
+          t('result.residuals', 'Residuals') + ':',
+          ...(data.residuals || []).map((v, idx) => '  e' + (idx + 1) + ' = ' + fmt(v)),
         ].join('\n');
       },
     });
@@ -2186,13 +3231,14 @@
           'u + v = ' + fmt(data.add),
           'u − v = ' + fmt(data.sub),
           'u · v = ' + fmt(data.dot),
-          '∠(u, v) = ' + fmt(data.angle_deg) + '° (' + fmt(data.angle_rad) + ' rad)',
+          '∠(u, v) = ' + fmt(data.angle_deg) + '°',
+          '∠(u, v) = ' + fmt(data.angle_rad) + ' rad',
           t('result.orthogonal', 'Orthogonal') + ': ' + fmt(data.orthogonal),
           t('result.collinear', 'Collinear') + ': ' + fmt(data.collinear),
           'proj_v(u) = ' + fmt(data.proj_u_on_v),
         ];
         if (data.cross !== undefined) lines.push('u × v = ' + fmt(data.cross));
-        drawVectorGraph($('vec-svg'), u, v);
+        drawVectorGraph($('vec-svg'), u, v, data.add, data.sub);
         return lines.join('\n');
       },
     });
@@ -2209,6 +3255,7 @@
           throw new Error(t('msg.three_dimensional', 'Points must be three-dimensional.'));
         }
         const data = await api('/api/geometry/analyze', { p, a, b });
+        drawGeoGraph($('geo-svg'), p, a, b, data);
         return [
           '|AB| = ' + fmt(data.distance_ab),
           t('result.midpoint', 'Midpoint AB') + ' = ' + fmt(data.midpoint_ab),
@@ -2293,6 +3340,7 @@
           };
         }
         const data = await api('/api/geometry/planimetry', payload);
+        drawPlanimetry($('pl-svg'), shape, payload, data);
         const kindLabels = {
           equilateral: t('result.kind.equilateral', 'Equilateral'),
           isosceles: t('result.kind.isosceles', 'Isosceles'),
@@ -2383,6 +3431,7 @@
           };
         }
         const data = await api('/api/geometry/stereometry', payload);
+        drawStereometry($('st-svg'), shape, payload, data);
         const lines = [
           t('result.volume', 'Volume') + ' = ' + fmt(data.volume),
           t('result.surface_area', 'Surface area') + ' = ' + fmt(data.surface_area),
@@ -2406,6 +3455,7 @@
         const n = numberValue('comb-n', 'n');
         const k = numberValue('comb-k', 'k');
         const data = await api('/api/probability/combinatorics', { n, k });
+        drawCombChart($('comb-svg'), n, k, data);
         return [
           'n! = ' + fmt(data.factorial_n),
           'P(n) = ' + fmt(data.permutations),
@@ -2460,6 +3510,7 @@
       handler: async () => {
         const data = listValue('stats-data', t('label.data', 'Data'));
         const result = await api('/api/probability/stats', { data });
+        drawStatsChart($('stats-svg'), data, result);
         return [
           'n = ' + fmt(result.n),
           t('result.mean', 'Mean') + ' = ' + fmt(result.mean),
@@ -2469,8 +3520,11 @@
           t('result.variance_population', 'Variance (population)') + ' = ' + fmt(result.variance_population),
           t('result.std_sample', 'Std (sample)') + ' = ' + fmt(result.std_sample),
           t('result.std_population', 'Std (population)') + ' = ' + fmt(result.std_population),
-          'Q1 = ' + fmt(result.q1) + ', Q2 = ' + fmt(result.q2) + ', Q3 = ' + fmt(result.q3),
-          'min = ' + fmt(result.min) + ', max = ' + fmt(result.max),
+          'Q1 = ' + fmt(result.q1),
+          'Q2 = ' + fmt(result.q2),
+          'Q3 = ' + fmt(result.q3),
+          'min = ' + fmt(result.min),
+          'max = ' + fmt(result.max),
           t('result.range', 'Range') + ' = ' + fmt(result.range),
           'IQR = ' + fmt(result.iqr),
         ].join('\n');
@@ -2486,6 +3540,7 @@
         const sensitivity = numberValue('bayes-sens', 'P(B|A)');
         const specificity = numberValue('bayes-spec', 'P(¬B|¬A)');
         const data = await api('/api/probability/bayes', { prior, sensitivity, specificity });
+        drawBayesChart($('bayes-svg'), prior, data.posterior);
         return [
           'P(A|B) = ' + fmt(data.posterior),
           'P(B) = ' + fmt(data.p_b),
@@ -2512,13 +3567,16 @@
         const payload = { n, trials, p };
         if (seedRaw !== '') payload.seed = numberValue('sim-seed', 'seed');
         const data = await api('/api/probability/simulate', payload);
+        drawSimChart($('sim-svg'), data.frequencies, data.theoretical, data.n, data.p);
         const rows = (data.frequencies || []).map((frequency, index) => [
           index,
           frequency,
           data.theoretical && data.theoretical[index] !== undefined ? data.theoretical[index] : '',
         ]);
         return [
-          'n = ' + fmt(data.n) + ', p = ' + fmt(data.p) + ', runs = ' + fmt(data.trials),
+          'n = ' + fmt(data.n),
+          'p = ' + fmt(data.p),
+          'runs = ' + fmt(data.trials),
           'E[X] = ' + fmt(data.mean),
           'Var(X) = ' + fmt(data.variance),
           '',
@@ -2541,6 +3599,7 @@
         const a = numberValue('bisect-a', 'a');
         const b = numberValue('bisect-b', 'b');
         const data = await api('/api/numerical/bisection', { expr, a, b });
+        drawBisectChart($('bisect-svg'), expr, a, b, data);
         const rows = (data.table || []).map((row) => [row.iter, row.a, row.b, row.x, row.f_x, row.error]);
         return [
           t('result.root', 'Root') + ': x ≈ ' + fmt(data.root),
@@ -2563,6 +3622,7 @@
         if (!dfExpr) throw new Error(t('msg.enter_derivative', 'Enter the derivative.'));
         const x0 = numberValue('newton-x0', 'x₀');
         const data = await api('/api/numerical/newton', { expr, df_expr: dfExpr, x0 });
+        drawNewtonChart($('newton-svg'), expr, data, x0);
         const rows = (data.table || []).map((row) => [row.iter, row.x, row.f_x, row.df_x, row.x_new, row.error]);
         return [
           t('result.root', 'Root') + ': x ≈ ' + fmt(data.root),
@@ -2585,6 +3645,7 @@
         const b = numberValue('numint-b', 'b');
         const n = Math.max(2, Math.min(100000, numberValue('numint-n', 'n')));
         const data = await api('/api/numerical/integrate', { expr, a, b, n });
+        drawNumIntChart($('numint-svg'), expr, a, b, Math.min(24, n), data);
         return [
           'n = ' + fmt(data.n),
           t('result.trapezoidal', 'Trapezoidal') + ' = ' + fmt(data.trapezoidal),
@@ -2604,6 +3665,7 @@
         const h = numberValue('nd-h', 'h');
         const method = textValue('nd-method') || 'central';
         const data = await api('/api/numerical/differentiate', { expr, x, h, method });
+        drawDiffChart($('nd-svg'), expr, x, h, data);
         return [
           t('result.method', 'Method') + ': ' + methodLabel(data.method),
           "f'(" + fmt(x) + ') ≈ ' + fmt(data.approx),
@@ -2623,6 +3685,7 @@
         if (!points) throw new Error(t('msg.enter_values', 'Enter points.'));
         const xEval = numberValue('ni-x', 'x');
         const data = await api('/api/numerical/interpolate', { points, x_eval: xEval });
+        drawInterpChart($('ni-svg'), data.points || [], data.coefficients, xEval, data.value);
         return [
           'P(x) = ' + polynomialText(data.coefficients, 'x', false),
           'P(' + fmt(xEval) + ') = ' + fmt(data.value),
@@ -2692,6 +3755,7 @@
           op: $('complex-op').value,
         });
         const out = $('complex-out');
+        drawComplexChart($('complex-svg'), textValue('complex-z1'), textValue('complex-z2'), $('complex-op').value, friendlyValue(data.result));
         if (out) {
           out.textContent = friendlyValue(data.result);
           if (data.latex && renderMathInto(out, data.latex)) {
@@ -2711,6 +3775,7 @@
           op: $('nt-op').value,
         });
         const out = $('nt-out');
+        drawNtChart($('nt-svg'), numberValue('nt-n', 'n'), $('nt-op').value, data.result);
         if (out) {
           out.textContent = friendlyValue(data.result);
           if (data.latex && renderMathInto(out, data.latex)) {
@@ -2730,6 +3795,7 @@
           xval: textValue('poly-xval'),
         });
         const out = $('poly-out');
+        drawPolyChart($('poly-svg'), textValue('poly-expr'));
         if (out) {
           out.textContent = friendlyValue(data.result);
           if (data.latex && renderMathInto(out, data.latex)) {

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=9">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/laboratory.css') }}?v=10">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/katex-quantix.css') }}?v=2">
 {% endblock %}
@@ -559,6 +559,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="c-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="c-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="c-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -600,6 +601,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="i-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="i-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="i-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -645,6 +647,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="lim-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="lim-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="lim-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -853,6 +856,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="geo-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="geo-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="geo-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -903,6 +907,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="pl-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="pl-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="pl-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -954,6 +959,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="st-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="st-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="st-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -991,6 +997,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="comb-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="comb-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="comb-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1112,6 +1119,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="stats-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="stats-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="stats-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1151,6 +1159,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="bayes-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="bayes-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="bayes-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1198,6 +1207,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="sim-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="sim-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="sim-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1239,6 +1249,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="bisect-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="bisect-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="bisect-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1278,6 +1289,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="newton-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="newton-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="newton-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1323,6 +1335,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="numint-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="numint-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="numint-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1373,6 +1386,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="nd-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="nd-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="nd-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1410,6 +1424,7 @@
               <div class="result-head"><span class="result-badge" data-i18n="result.badge">Result</span><button type="button" class="copy-btn" data-copy-target="ni-out" data-i18n="result.copy_btn">Copy</button></div>
               <div class="lab-result" id="ni-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
             </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="ni-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
           </div>
         </div>
       </div>
@@ -1585,6 +1600,7 @@
             <div class="result-head"><span class="result-badge">Result</span></div>
             <div class="lab-result" id="complex-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
           </div>
+<div class="graph-area"><div class="graph-plot"><svg class="graph-svg" id="complex-svg" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
         </div>
       </div>
     </div>
@@ -1631,6 +1647,7 @@
             <div class="result-head"><span class="result-badge">Result</span></div>
             <div class="lab-result" id="nt-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
           </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="nt-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
         </div>
       </div>
     </div>
@@ -1677,6 +1694,7 @@
             <div class="result-head"><span class="result-badge">Result</span></div>
             <div class="lab-result" id="poly-out"><span class="empty-text" data-i18n="common.no_data">No calculation yet</span></div>
           </div>
+<div class="graph-area"><div class="graph-plot graph-plot--small"><svg class="graph-svg" id="poly-svg" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet"></svg></div></div>
         </div>
       </div>
     </div>
@@ -1700,5 +1718,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/pages/matrix.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=9"></script>
+<script src="{{ url_for('static', filename='js/pages/laboratory.js') }}?v=10"></script>
 {% endblock %}
