@@ -125,6 +125,7 @@
 
     function fmt(value, digits) {
       if (value === null || value === undefined || value === '') return '—';
+      if (Array.isArray(value)) return value.map((item) => fmt(item, digits)).join(', ');
       if (typeof value === 'boolean') return value ? t('common.yes', 'Yes') : t('common.no', 'No');
       if (typeof value === 'number') {
         if (Number.isNaN(value)) return 'NaN';
@@ -407,12 +408,16 @@
     function listValue(id, label) {
       const raw = textValue(id);
       if (!raw) throw new Error(t('msg.empty_field', 'Fill in all required fields.') + ' (' + label + ')');
-      const values = raw
-        .replace(/[;,]/g, ' ')
+      let cleaned = raw.replace(/;/g, ' ');
+      // A comma between two digits is a decimal comma ("1,5" -> 1.5);
+      // any other comma is just a separator ("1, 2, 3").
+      cleaned = cleaned.replace(/(\d),(\d)/g, '$1.$2');
+      cleaned = cleaned.replace(/,/g, ' ');
+      const values = cleaned
         .split(/\s+/)
         .filter(Boolean)
         .map((token) => {
-          const value = Number(token.replace(',', '.'));
+          const value = Number(token);
           if (!Number.isFinite(value)) throw new Error(t('msg.invalid_number', 'Enter a valid number.') + ' (' + label + ')');
           return value;
         });
@@ -802,9 +807,12 @@
         if (entry.label) {
           const labelPt = entry.labelPoint || entryPoints.find((pt) => pt && Number.isFinite(pt.x) && Number.isFinite(pt.y));
           if (labelPt && Number.isFinite(labelPt.x) && Number.isFinite(labelPt.y)) {
-            const lx = Math.min(Math.max(toX(labelPt.x) + 8, pad.left + 4), pad.left + plotWidth - 70);
+            let lx = Math.min(Math.max(toX(labelPt.x) + 8, pad.left + 4), pad.left + plotWidth - 8);
+            const estW = String(entry.label).length * 7.2;
+            let anchor = 'start';
+            if (lx + estW > pad.left + plotWidth - 4) { anchor = 'end'; lx = pad.left + plotWidth - 4; }
             const ly = Math.max(toY(labelPt.y) - 10, pad.top + 14);
-            const tEl = svgText(lx, ly, entry.label, { fill: color, size: '12', weight: '700' });
+            const tEl = svgText(lx, ly, entry.label, { fill: color, size: '12', weight: '700', anchor: anchor });
             tEl.setAttribute('class', 'qx-annotation');
             svg.appendChild(tEl);
           }
@@ -822,9 +830,12 @@
           g.style.animationDelay = (250 + idx * 120) + 'ms';
           g.appendChild(svgElement('circle', { cx: x, cy: y, r: marker.r || '4.6', fill: color, stroke: '#0b0e17', 'stroke-width': '1.3' }));
           if (marker.label) {
-            const lx = marker.labelDx !== undefined ? x + marker.labelDx : Math.min(x + 9, pad.left + plotWidth - 8);
+            let lx = marker.labelDx !== undefined ? x + marker.labelDx : Math.min(x + 9, pad.left + plotWidth - 8);
             const ly = marker.labelDy !== undefined ? y + marker.labelDy : y - 9;
-            const anchor = marker.anchor || (lx > x + 30 ? 'end' : 'start');
+            let anchor = marker.anchor || (lx > x + 30 ? 'end' : 'start');
+            const mEst = String(marker.label).length * 6.6;
+            if (anchor === 'start' && lx + mEst > pad.left + plotWidth - 4) { anchor = 'end'; lx = pad.left + plotWidth - 4; }
+            if (anchor === 'end' && lx - mEst < pad.left + 2) { anchor = 'start'; lx = pad.left + 2; }
             const textEl = svgText(lx, ly, marker.label, { fill: color, size: '11', weight: '600', anchor: anchor });
             g.appendChild(textEl);
           }
@@ -964,25 +975,45 @@
     function evalExpr(expr, x) {
       try {
         const s = String(expr || '')
+          .replace(/\|([^|\n]+)\|/g, 'Math.abs($1)')
           .replace(/\^/g, '**')
           .replace(/\bsin\b/g, 'Math.sin').replace(/\bcos\b/g, 'Math.cos').replace(/\btan\b/g, 'Math.tan')
           .replace(/\bsqrt\b/g, 'Math.sqrt').replace(/\bexp\b/g, 'Math.exp')
           .replace(/\blog\b/g, 'Math.log10').replace(/\bln\b/g, 'Math.log').replace(/\babs\b/g, 'Math.abs')
+          .replace(/\basin\b/g, 'Math.asin').replace(/\bacos\b/g, 'Math.acos').replace(/\batan\b/g, 'Math.atan')
+          .replace(/\bsinh\b/g, 'Math.sinh').replace(/\bcosh\b/g, 'Math.cosh').replace(/\btanh\b/g, 'Math.tanh')
           .replace(/\bpi\b/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
         if (!/^[0-9a-zA-Z()+\-*/%.\s]+$/.test(s)) return NaN;
         const fn = new Function('x', '"use strict"; return (' + s + ');');
         const v = fn(Number(x));
-        return Number(v);
+        return typeof v === 'number' ? v : NaN;
       } catch (e) { return NaN; }
     }
 
     function sampleExpr(expr, xMin, xMax, n) {
-      const pts = [];
+      const raw = [];
       const count = n || 160;
       for (let i = 0; i <= count; i++) {
         const x = xMin + (xMax - xMin) * i / count;
         const y = evalExpr(expr, x);
-        if (Number.isFinite(y) && Math.abs(y) < 1e7) pts.push({ x: x, y: y });
+        raw.push(Number.isFinite(y) && Math.abs(y) < 1e7 ? { x: x, y: y } : null);
+      }
+      // Break the polyline at discontinuities: when consecutive valid points
+      // jump by a large amount relative to the local slope, insert a gap so
+      // drawSeries starts a new segment instead of drawing a near-vertical
+      // slash across the chart (tan, 1/x, ...).
+      const pts = [];
+      let prev = null;
+      for (let i = 0; i < raw.length; i++) {
+        const cur = raw[i];
+        if (cur === null) { prev = null; continue; }
+        if (prev) {
+          const jump = Math.abs(cur.y - prev.y);
+          const scale = Math.max(1, Math.abs(prev.y), Math.abs(cur.y));
+          if (jump > scale * 4 && jump > 2) { pts.push({ x: cur.x, y: NaN }); }
+        }
+        pts.push(cur);
+        prev = cur;
       }
       return pts;
     }
@@ -1058,6 +1089,7 @@
     /* ---- probability / statistics visuals ---- */
     function drawStatsChart(svg, dataArr, result) {
       if (!svg) return;
+      result = result || {};
       const arr = (dataArr || []).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
       if (!arr.length) { drawEmptyHint(svg); return; }
       clearSvg(svg);
@@ -1069,7 +1101,10 @@
       const hi = Math.max(result && result.max !== undefined ? Number(result.max) : arr[arr.length - 1], arr[arr.length - 1]);
       const range = (hi - lo) || 1;
       const xMin = lo - range * 0.08, xMax = hi + range * 0.08;
-      const q1 = Number(result.q1), q2 = Number(result.q2), q3 = Number(result.q3);
+      const _quant = (arr2, q) => { const s = arr2.slice().sort((a2, b2) => a2 - b2); const pos = q * (s.length - 1); const base = Math.floor(pos); const rest = pos - base; return s[base + 1] !== undefined ? s[base] + rest * (s[base + 1] - s[base]) : s[base]; };
+      const q1 = Number.isFinite(Number(result.q1)) ? Number(result.q1) : _quant(arr, 0.25);
+      const q2 = Number.isFinite(Number(result.q2)) ? Number(result.q2) : _quant(arr, 0.5);
+      const q3 = Number.isFinite(Number(result.q3)) ? Number(result.q3) : _quant(arr, 0.75);
       const f = drawAxesFrame(svg, size, pad, xMin, xMax, 0, 10, { xLabel: 'x', yLabel: '', title: 'Box plot + точки данных', yStep: 5 });
       const toX = f.toX;
       const yBox = pad.top + plotH * 0.62;
@@ -1094,11 +1129,12 @@
         el.setAttribute('class', 'qx-annotation');
         svg.appendChild(el);
       };
-      mkLab(toX(lo), yBox - 8, 'min ' + fmt(lo, 2), accent);
+      mkLab(Math.max(toX(lo), pad.left + 4), yBox - 8, 'min ' + fmt(lo, 2), accent, 'start');
       mkLab(toX(q1), yBox + boxH + 18, 'Q1 ' + fmt(q1, 2), '#8b94b3');
-      mkLab(toX(q2), yBox - 8, 'медиана ' + fmt(q2, 2), accent3);
+      const medClose = Math.abs(toX(q2) - toX(lo)) < 70 || Math.abs(toX(q2) - toX(hi)) < 70;
+      mkLab(toX(q2), yBox - (medClose ? 24 : 8), 'медиана ' + fmt(q2, 2), accent3);
       mkLab(toX(q3), yBox + boxH + 18, 'Q3 ' + fmt(q3, 2), '#8b94b3');
-      mkLab(toX(hi), yBox - 8, 'max ' + fmt(hi, 2), accent);
+      mkLab(Math.min(toX(hi), pad.left + plotW - 4), yBox - 8, 'max ' + fmt(hi, 2), accent, 'end');
       // mean diamond
       const mean = Number(result.mean);
       if (Number.isFinite(mean)) {
@@ -1110,11 +1146,19 @@
       const uniq = [];
       arr.forEach((v) => { const found = uniq.find((u) => u.v === v); if (found) found.n += 1; else uniq.push({ v: v, n: 1 }); });
       const maxN = Math.max.apply(null, uniq.map((u) => u.n).concat([1]));
+      const stackBaseY = pad.top + plotH * 0.30;
+      const stackMaxRows = Math.max(1, Math.floor((stackBaseY - pad.top - 8) / 13));
       uniq.forEach((u, ui) => {
-        for (let k = 0; k < u.n; k++) {
-          const c = svgElement('circle', { cx: toX(u.v), cy: pad.top + plotH * 0.30 - k * 13, r: '4', fill: accent2, 'fill-opacity': '0.85', stroke: '#0b0e17', 'stroke-width': '1', 'class': 'qx-marker' });
+        const shown = Math.min(u.n, stackMaxRows);
+        for (let k = 0; k < shown; k++) {
+          const c = svgElement('circle', { cx: toX(u.v), cy: stackBaseY - k * 13, r: '4', fill: accent2, 'fill-opacity': '0.85', stroke: '#0b0e17', 'stroke-width': '1', 'class': 'qx-marker' });
           c.style.animationDelay = (ui * 40 + k * 30) + 'ms';
           svg.appendChild(c);
+        }
+        if (u.n > stackMaxRows) {
+          const more = svgText(toX(u.v), stackBaseY - shown * 13 - 2, '+' + (u.n - stackMaxRows), { anchor: 'middle', fill: accent2, size: '10', weight: '700' });
+          more.setAttribute('class', 'qx-annotation');
+          svg.appendChild(more);
         }
       });
       svg.appendChild(svgText(pad.left + 4, pad.top + 16, 'точки: ' + arr.length + '   IQR = ' + fmt(result.iqr, 3), { fill: '#c3cadf', size: '11', weight: '600' }));
@@ -1168,8 +1212,8 @@
 
     function drawSimChart(svg, frequencies, theoretical, n, p) {
       if (!svg) return;
-      const freq = (frequencies || []).map(Number);
-      const theo = (theoretical || []).map(Number);
+      const freq = (frequencies || []).map(Number).map((v) => (Number.isFinite(v) ? v : 0));
+      const theo = (theoretical || []).map(Number).map((v) => (Number.isFinite(v) ? v : NaN));
       if (!freq.length) { drawEmptyHint(svg); return; }
       const items = freq.map((v, i) => ({ value: v, tick: String(i), label: fmt(v, 3), color: themeColor('--accent', '#3de0c8'), highlight: theo[i] !== undefined && Math.abs(v - theo[i]) < 1e-12 }));
       const vmax = Math.max.apply(null, freq.concat(theo).concat([0.01]));
@@ -1209,16 +1253,29 @@
 
     function drawCombChart(svg, n, k, result) {
       if (!svg) return;
+      result = result || {};
       const items = [];
-      const add = (label, val, color) => { const v = Number(val); if (Number.isFinite(v)) items.push({ value: v, tick: label, label: fmt(v, 0), color: color, highlight: false }); };
+      let skippedBig = 0;
+      const add = (label, val, color) => {
+        if (val === null || val === undefined || val === '') return;
+        const v = Number(val);
+        if (Number.isFinite(v)) items.push({ value: v, tick: label, label: fmt(v, 0), color: color, highlight: false });
+        else skippedBig += 1;
+      };
       add('n!', result.factorial_n, '#3de0c8');
       add('P(n)', result.permutations, '#8b7cff');
       add('A(n,k)', result.arrangements, '#ff7eb6');
       add('C(n,k)', result.combinations, '#5ef0a0');
       add('C̄', result.combinations_with_repetition, '#ffb347');
-      if (!items.length) { drawEmptyHint(svg); return; }
-      // log-tolerant: if values huge, annotation says so; bars capped visually by max
-      drawBars(svg, items, Math.max.apply(null, items.map((i) => i.value).concat([1])), { xLabel: '', yLabel: 'значение', title: 'n = ' + fmt(n) + ', k = ' + fmt(k) });
+      if (!items.length) { drawEmptyHint(svg, skippedBig ? 'Значения слишком велики для графика' : ''); return; }
+      const maxAbs = Math.max.apply(null, items.map((i) => i.value).concat([1]));
+      // When values span many orders of magnitude, small bars vanish; warn in the title.
+      const minPos = Math.min.apply(null, items.map((i) => i.value).filter((v) => v > 0).concat([maxAbs]));
+      const hugeSpread = maxAbs > 0 && minPos > 0 && maxAbs / minPos > 1e6;
+      drawBars(svg, items.map((it) => ({ ...it, label: it.value >= 1e12 ? it.label : fmt(it.value, 0) })), maxAbs, {
+        xLabel: '', yLabel: 'значение',
+        title: 'n = ' + fmt(n) + ', k = ' + fmt(k) + (hugeSpread ? '  (масштаб логарифмический по смыслу — малые бары почти невидимы)' : '') + (skippedBig ? '  (пропущено слишком больших значений: ' + skippedBig + ')' : ''),
+      });
     }
 
     function drawNtChart(svg, n, op, result) {
@@ -1232,7 +1289,18 @@
       svg.appendChild(svgText(size.width / 2, pad.top - 10, 'n = ' + fmt(n), { anchor: 'middle', fill: '#c3cadf', size: '13', weight: '700' }));
       const text = String(result === undefined || result === null ? '' : result);
       // factor / divisors chips layout
-      const tokens = text.split(/[^0-9a-zA-Z^*·×]+/).filter(Boolean).slice(0, 14);
+      let tokens;
+      const dictMatch = text.match(/^\{(.+)\}$/);
+      if (dictMatch) {
+        tokens = dictMatch[1].split(',').map((part) => part.trim()).filter(Boolean).map((pair) => {
+          const seg = pair.split(':').map((x) => x.trim());
+          if (seg.length !== 2) return pair;
+          const expNum = Number(seg[1]);
+          return expNum === 1 ? seg[0] : seg[0] + '^' + seg[1];
+        }).slice(0, 14);
+      } else {
+        tokens = text.split(/[^0-9a-zA-Z^*·×\-_]+/).filter(Boolean).slice(0, 14);
+      }
       const cx = size.width / 2;
       const cy = pad.top + (size.height - pad.top) / 2;
       const cols = Math.min(5, Math.max(1, tokens.length));
@@ -1257,34 +1325,33 @@
     }
 
     function parseComplexValue(str) {
-      // returns {re, im} or null; handles "a+bi", "a-bi", "a", "bi"
-      const s = String(str || '').trim().replace(/\s+/g, '').replace('−', '-').toLowerCase();
+      // {re, im} | null. Handles "a+bi", "a-bi", "bi", "i", "a", fractions "5i/2", "-1/2+5i/2".
+      let s = String(str || '').trim().replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
       if (!s) return null;
-      const num = '(?:\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?)';
-      let m = s.match(new RegExp('^([+-]?' + num + ')?([+-]?' + num + ')?i$'));
-      if (m) {
-        const rePart = m[1] !== undefined && m[1] !== null && m[1] !== '' && m[1] !== '+' && m[1] !== '-' ? Number(m[1]) : 0;
-        let imPart;
-        if (m[2] === 'i' || m[2] === '+i') imPart = 1;
-        else if (m[2] === '-i') imPart = -1;
-        else if (m[2]) imPart = Number(String(m[2]).replace(/i$/, '')) || 0;
-        else imPart = 0;
-        if (!Number.isFinite(rePart) || !Number.isFinite(imPart)) return null;
-        return { re: rePart, im: imPart };
-      }
-      m = s.match(new RegExp('^([+-]?' + num + ')$'));
-      if (m) { const v = Number(m[1]); return Number.isFinite(v) ? { re: v, im: 0 } : null; }
+      s = s.replace(/(?:([+-]?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?)))?i\/(\d+(?:\.\d+)?)/g, (whole, coef, den) => {
+        const c = coef ? Number(coef) : 1;
+        const v = c / Number(den);
+        if (!Number.isFinite(v)) return whole;
+        const sign = v < 0 ? '-' : (String(coef || '').startsWith('+') ? '+' : '');
+        return sign + Math.abs(v) + 'i';
+      });
+      const num = '(?:\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?(?:/\\d+(?:\\.\\d+)?)?)';
+      const val = (tok) => {
+        if (tok === undefined || tok === null || tok === '') return 0;
+        const parts = String(tok).split('/');
+        const v = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(tok);
+        return Number.isFinite(v) ? v : NaN;
+      };
+      if (s === 'i' || s === '+i') return { re: 0, im: 1 };
+      if (s === '-i') return { re: 0, im: -1 };
+      let m = s.match(new RegExp('^([+-]?' + num + ')i$'));
+      if (m) { const im = val(m[1]); return Number.isFinite(im) ? { re: 0, im: im } : null; }
       m = s.match(new RegExp('^([+-]?' + num + ')([+-]' + num + ')i$'));
-      if (m) {
-        const re = Number(m[1]), im = Number(m[2]);
-        return (Number.isFinite(re) && Number.isFinite(im)) ? { re: re, im: im } : null;
-      }
-      m = s.match(new RegExp('^([+-]?' + num + ')?([+-]?)i$'));
-      if (m) {
-        const re = m[1] ? Number(m[1]) : 0;
-        const im = m[2] === '-' ? -1 : 1;
-        return { re: re, im: im };
-      }
+      if (m) { const re = val(m[1]); const im = val(m[2]); return (Number.isFinite(re) && Number.isFinite(im)) ? { re: re, im: im } : null; }
+      m = s.match(new RegExp('^([+-]?' + num + ')([+-])i$'));
+      if (m) { const re = val(m[1]); return Number.isFinite(re) ? { re: re, im: m[2] === '-' ? -1 : 1 } : null; }
+      m = s.match(new RegExp('^([+-]?' + num + ')$'));
+      if (m) { const re = val(m[1]); return Number.isFinite(re) ? { re: re, im: 0 } : null; }
       return null;
     }
 
@@ -1305,16 +1372,28 @@
       const plotH = size.height - pad.top - pad.bottom;
       const z1 = parseComplexValue(z1s);
       const z2 = parseComplexValue(z2s);
-      let res = z1 && z2 ? null : null;
-      // compute result for common ops where both present
+      let res = null;
       if (z1 && z2) {
         if (op === 'add') res = { re: z1.re + z2.re, im: z1.im + z2.im };
         else if (op === 'subtract') res = { re: z1.re - z2.re, im: z1.im - z2.im };
         else if (op === 'multiply') res = { re: z1.re * z2.re - z1.im * z2.im, im: z1.re * z2.im + z1.im * z2.re };
         else if (op === 'divide') { const d = z2.re * z2.re + z2.im * z2.im; if (d > 0) res = { re: (z1.re * z2.re + z1.im * z2.im) / d, im: (z1.im * z2.re - z1.re * z2.im) / d }; }
+        else if (op === 'power') {
+          // only integer powers are drawn as a point
+          if (Number.isInteger(z2.re) && Math.abs(z2.im) < 1e-12 && Math.abs(z2.re) <= 12) {
+            const exp = z2.re;
+            let rr = 1, ri = 0;
+            const eAbs = Math.abs(exp);
+            for (let ii = 0; ii < eAbs; ii++) { const nr = rr * z1.re - ri * z1.im; const ni = rr * z1.im + ri * z1.re; rr = nr; ri = ni; }
+            if (exp < 0) { const d = rr * rr + ri * ri; if (d > 0) { rr = rr / d; ri = -ri / d; } else res = null; }
+            if (Number.isFinite(rr) && Number.isFinite(ri)) res = { re: rr, im: ri };
+          }
+        }
       }
       if (z1 && op === 'conjugate') res = { re: z1.re, im: -z1.im };
-      const parsedResult = parseComplexValue(String(resultText || '').replace(/\s/g, ''));
+      if (z1 && op === 'modulus') res = { re: Math.hypot(z1.re, z1.im), im: 0 };
+      if (z1 && op === 'argument') res = { re: Math.atan2(z1.im, z1.re), im: 0 };
+      const parsedResult = parseComplexValue(String(resultText || '').replace(/\s/g, '').replace(/\*/g, '').replace(/I/g, 'i'));
       if (!res && parsedResult) res = parsedResult;
       const zs = [z1, z2, res].filter(Boolean);
       if (!zs.length) { drawEmptyHint(svg, 'Введите z1 и z2'); return; }
@@ -1352,8 +1431,13 @@
       };
       if (z1) arrow(z1, accent, 'z1', 100);
       if (z2) arrow(z2, accent2, 'z2', 400);
-      if (res && (op === 'add' || op === 'subtract' || op === 'multiply' || op === 'divide' || op === 'conjugate' || parsedResult)) {
+      if (res && op !== 'modulus' && op !== 'argument') {
         arrow(res, accent3, 'result', 700);
+      } else if (res && z1) {
+        const modTxt = op === 'modulus' ? '|z1| = ' + fmt(res.re, 3) : 'arg(z1) ≈ ' + fmt(res.re * 180 / Math.PI, 1) + '°';
+        const labEl = svgText(O.x + 10, O.y - 12, modTxt, { fill: accent3, size: '12', weight: '700' });
+        labEl.setAttribute('class', 'qx-annotation');
+        svg.appendChild(labEl);
       }
       drawMarker(svg, O.x, O.y, '#a9b3cc', 'O', -16, 14);
     }
@@ -1389,7 +1473,7 @@
       if (hasPoint) {
         const fx = evalExpr(expr, center);
         const dv = Number(String(valueText == null ? '' : valueText).replace(',', '.').replace('−', '-'));
-        markers.push({ x: center, y: fx, color: accent2, label: 'f(' + fmt(center, 2) + ') = ' + fmt(fx, 3), guides: true });
+        if (Number.isFinite(fx)) markers.push({ x: center, y: fx, color: accent2, label: 'f(' + fmt(center, 2) + ') = ' + fmt(fx, 3), guides: true });
         if (Number.isFinite(dv)) markers.push({ x: center, y: dv, color: accent3, label: "f' = " + fmt(dv, 3), guides: false });
       }
       // tangent line at point (for drawing inside drawSeries we add a 2-point lin series)
@@ -1425,9 +1509,11 @@
 
     function drawLimitChart(svg, expr, pointText, data) {
       if (!svg) return;
-      const pt = Number(String(pointText || '').trim().replace(',', '.'));
+      const ptRaw = String(pointText || '').trim();
+      let pt = evalExpr(ptRaw.replace(',', '.'), 0);
+      if (!Number.isFinite(pt)) pt = Number(ptRaw.replace(',', '.'));
       if (!Number.isFinite(pt)) { drawEmptyHint(svg); return; }
-      const span = 3;
+      const span = Math.min(50, Math.max(2, Math.abs(pt) * 0.3));
       const lo = pt - span, hi = pt + span;
       const pts = [];
       const N = 200;
@@ -1436,6 +1522,11 @@
         if (Math.abs(x - pt) < (hi - lo) / N * 0.6) continue;
         const y = evalExpr(expr, x);
         if (Number.isFinite(y) && Math.abs(y) < 1e6) pts.push({ x: x, y: y });
+      }
+      for (let gi = pts.length - 1; gi > 0; gi--) {
+        const dyv = Math.abs(pts[gi].y - pts[gi - 1].y);
+        const scv = Math.max(1, Math.abs(pts[gi].y), Math.abs(pts[gi - 1].y));
+        if (dyv > scv * 4 && dyv > 2) pts.splice(gi, 0, { x: pts[gi].x, y: NaN });
       }
       if (pts.length < 4) { drawEmptyHint(svg); return; }
       const accent = themeColor('--accent', '#3de0c8');
@@ -1447,22 +1538,32 @@
       const guides = [{ vertical: true, x: pt, label: 'x → ' + fmt(pt, 2), color: '#ffb347' }];
       if (Number.isFinite(leftVal)) guides.push({ vertical: false, y: leftVal, label: 'L− = ' + fmt(leftVal, 3), color: accent });
       if (Number.isFinite(rightVal) && Math.abs(rightVal - leftVal) > 1e-9) guides.push({ vertical: false, y: rightVal, label: 'L+ = ' + fmt(rightVal, 3), color: accent3 });
-      if (Number.isFinite(limVal)) markers.push({ x: pt, y: limVal, color: '#ffb347', label: 'предел = ' + fmt(limVal, 3) });
+      const hasBothSides = data && data.left !== undefined && data.right !== undefined;
+      const sidesEqual = !hasBothSides || data.equal === true || (Number.isFinite(leftVal) && Number.isFinite(rightVal) && Math.abs(leftVal - rightVal) <= 1e-9);
+      if (sidesEqual) {
+        if (Number.isFinite(limVal)) markers.push({ x: pt, y: limVal, color: '#ffb347', label: 'предел = ' + fmt(limVal, 3) });
+      } else {
+        if (Number.isFinite(leftVal)) markers.push({ x: pt, y: leftVal, color: accent, label: 'L− = ' + fmt(leftVal, 3) });
+        if (Number.isFinite(rightVal)) markers.push({ x: pt, y: rightVal, color: accent3, label: 'L+ = ' + fmt(rightVal, 3) });
+      }
       drawSeries(svg, [{ points: pts, color: accent, label: 'f(x)' }], { markers: markers, guides: guides, xLabel: 'x', yLabel: 'f(x)', title: 'x → ' + fmt(pt, 2) });
     }
 
     /* ---- numerical visuals ---- */
     function drawBisectChart(svg, expr, a, b, data) {
       if (!svg) return;
+      data = data || {};
       const lo = Math.min(Number(a), Number(b)), hi = Math.max(Number(a), Number(b));
       const padX = (hi - lo) * 0.08 || 1;
       const pts = sampleExpr(expr, lo - padX, hi + padX, 160);
       const markers = [];
       const accent = themeColor('--accent', '#3de0c8');
       const accent3 = themeColor('--accent-3', '#ff7eb6');
-      (data.table || []).slice(0, 14).forEach((row, i) => {
-        if (Number.isFinite(Number(row.x)) && Number.isFinite(Number(row.f_x))) {
-          markers.push({ x: Number(row.x), y: Number(row.f_x), color: i === (data.table.length - 1) ? accent3 : '#ffb347', label: i === 0 || i === (data.table.length - 1) ? '(' + fmt(Number(row.x), 3) + '; ' + fmt(Number(row.f_x), 3) + ')' : '', labelDx: 8, labelDy: -8 });
+      const tableRows = data.table || [];
+      tableRows.forEach((row, i) => {
+        const isLastRow = i === tableRows.length - 1;
+        if ((i < 14 || isLastRow) && Number.isFinite(Number(row.x)) && Number.isFinite(Number(row.f_x))) {
+          markers.push({ x: Number(row.x), y: Number(row.f_x), color: isLastRow ? accent3 : '#ffb347', label: i === 0 || isLastRow ? '(' + fmt(Number(row.x), 3) + '; ' + fmt(Number(row.f_x), 3) + ')' : '', labelDx: 8, labelDy: -8 });
         }
         if (Number.isFinite(Number(row.a)) && Number.isFinite(Number(row.f_x))) { /* interval hint below */ }
       });
@@ -1482,6 +1583,7 @@
 
     function drawNewtonChart(svg, expr, data, x0) {
       if (!svg) return;
+      data = data || {};
       const xs = (data.table || []).map((r) => Number(r.x)).filter(Number.isFinite);
       const base = xs.length ? xs[0] : Number(x0);
       const root = Number.isFinite(Number(data.root)) ? Number(data.root) : base;
@@ -1511,6 +1613,7 @@
 
     function drawNumIntChart(svg, expr, a, b, n, data) {
       if (!svg) return;
+      data = data || {};
       const lo = Math.min(Number(a), Number(b)), hi = Math.max(Number(a), Number(b));
       const pts = sampleExpr(expr, lo, hi, 160);
       if (pts.length < 2) { drawEmptyHint(svg); return; }
@@ -1538,6 +1641,7 @@
 
     function drawDiffChart(svg, expr, x, h, data) {
       if (!svg) return;
+      data = data || {};
       const xc = Number(x), hh = Math.abs(Number(h)) || 0.1;
       const span = Math.max(2.5, hh * 6);
       const pts = sampleExpr(expr, xc - span, xc + span, 160);
@@ -1553,7 +1657,7 @@
       if (Number.isFinite(fPlus)) markers.push({ x: xc + hh, y: fPlus, color: accent3, label: 'x+h' });
       if (Number.isFinite(fMinus)) markers.push({ x: xc - hh, y: fMinus, color: accent3, label: 'x−h' });
       // secant through x-h, x, x+h extremes
-      if (Number.isFinite(fMinus) && Number.isFinite(fPlus)) {
+      if (Number.isFinite(fMinus) && Number.isFinite(fPlus) && Number.isFinite(fx) && hh > 0) {
         const x1 = xc - span * 0.7, x2 = xc + span * 0.7;
         const slope = (fPlus - fMinus) / (2 * hh);
         series.push({ points: [{ x: x1, y: fx + slope * (x1 - xc) }, { x: x2, y: fx + slope * (x2 - xc) }], color: '#ffb347', width: '1.8', label: 'секущая' });
@@ -1591,6 +1695,8 @@
     /* ---- planimetry figures ---- */
     function drawPlanimetry(svg, shape, payload, data) {
       if (!svg) return;
+      data = data || {}; payload = payload || {};
+      if (data.area === undefined && data.volume === undefined) { drawEmptyHint(svg); return; }
       clearSvg(svg);
       const size = svgSize(svg);
       const pad = { left: 44, right: 24, top: 36, bottom: 44 };
@@ -1682,10 +1788,18 @@
       svg.appendChild(svgElement('polyline', { points: (C.x) + ',' + (oy - s) + ' ' + (C.x + s) + ',' + (oy - s) + ' ' + (C.x + s) + ',' + oy, fill: 'none', stroke: accent2, 'stroke-width': '1.4' }));
       // circumcircle + incenter hints
       if (data.circumradius) {
-        const Rpx = Math.min(Number(data.circumradius) * sc, Math.min(plotW, plotH) * 0.48);
-        const ccx = (A.x + B.x + C.x) / 3, ccy = (A.y + B.y + C.y) / 3;
-        svg.appendChild(svgElement('circle', { cx: ccx, cy: ccy, r: Math.abs(Rpx), fill: 'none', stroke: '#8b94b3', 'stroke-width': '1.1', 'stroke-dasharray': '4 4', 'class': 'qx-annotation' }));
-        ann(ccx, ccy - Math.abs(Rpx) - 6, 'R = ' + fmt(data.circumradius, 3), '#8b94b3');
+        const denom2 = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+        if (Math.abs(denom2) > 1e-9) {
+          const a2 = A.x * A.x + A.y * A.y, b2v = B.x * B.x + B.y * B.y, c2v = C.x * C.x + C.y * C.y;
+          const ccx = (a2 * (B.y - C.y) + b2v * (C.y - A.y) + c2v * (A.y - B.y)) / denom2;
+          const ccy = (a2 * (C.x - B.x) + b2v * (A.x - C.x) + c2v * (B.x - A.x)) / denom2;
+          const Rpx = Math.hypot(A.x - ccx, A.y - ccy);
+          if (Rpx <= Math.max(plotW, plotH) * 0.95) {
+            svg.appendChild(svgElement('circle', { cx: ccx, cy: ccy, r: Rpx, fill: 'none', stroke: '#8b94b3', 'stroke-width': '1.1', 'stroke-dasharray': '4 4', 'class': 'qx-annotation' }));
+            const labY = ccy - Rpx - 6 >= pad.top + 10 ? ccy - Rpx - 6 : ccy + Rpx + 16;
+            ann(ccx, labY, 'R = ' + fmt(data.circumradius, 3), '#8b94b3');
+          }
+        }
       }
       ann((B.x + C.x) / 2 + 14, (B.y + C.y) / 2, 'a = ' + fmt(a, 3), accent, 'start');
       ann((A.x + C.x) / 2 - 14, (A.y + C.y) / 2, 'b = ' + fmt(b, 3), accent, 'end');
@@ -1707,6 +1821,8 @@
     /* ---- stereometry figures (axonometric) ---- */
     function drawStereometry(svg, shape, payload, data) {
       if (!svg) return;
+      data = data || {}; payload = payload || {};
+      if (data.volume === undefined) { drawEmptyHint(svg); return; }
       clearSvg(svg);
       const size = svgSize(svg);
       const pad = { left: 40, right: 24, top: 40, bottom: 40 };
@@ -1820,9 +1936,13 @@
 
     function drawFitChart(svg, xs, ys, fitted, title) {
       if (!svg) return;
-      const pairs = xs.map((x, i) => ({ x: Number(x), yObs: Number(ys[i]), yFit: Number(fitted[i]) }))
+      const _xs = Array.isArray(xs) ? xs : [];
+      const _ys = Array.isArray(ys) ? ys : [];
+      const _fit = Array.isArray(fitted) ? fitted : [];
+      const pairs = _xs.map((x, i) => ({ x: Number(x), yObs: Number(_ys[i]), yFit: Number(_fit[i]) }))
         .filter((d) => Number.isFinite(d.x) && Number.isFinite(d.yFit))
         .sort((a, b) => a.x - b.x);
+      if (!pairs.length) { drawEmptyHint(svg); return; }
       const xMin = pairs.length ? pairs[0].x : 0;
       const xMax = pairs.length ? pairs[pairs.length - 1].x : 1;
       const span = (xMax - xMin) || 1;
@@ -1854,11 +1974,16 @@
 
     function binomialPmf(n, k, p) {
       if (k < 0 || k > n) return 0;
-      let coefficient = 1;
-      for (let index = 1; index <= k; index += 1) {
-        coefficient = (coefficient * (n - k + index)) / index;
-      }
-      return coefficient * Math.pow(p, k) * Math.pow(1 - p, n - k);
+      const nn = Number(n), kk = Number(k), pp = Number(p);
+      if (!Number.isFinite(nn) || !Number.isFinite(kk) || !Number.isFinite(pp) || pp < 0 || pp > 1) return 0;
+      if (pp === 0) return kk === 0 ? 1 : 0;
+      if (pp === 1) return kk === nn ? 1 : 0;
+      // log-space to avoid Infinity * 0 for large n
+      let logC = 0;
+      const m = Math.min(kk, nn - kk);
+      for (let i = 1; i <= m; i++) logC += Math.log(nn - m + i) - Math.log(i);
+      const v = Math.exp(logC + kk * Math.log(pp) + (nn - kk) * Math.log(1 - pp));
+      return Number.isFinite(v) ? v : 0;
     }
 
     function drawBinomialChart(svg, n, k, p) {
@@ -1884,7 +2009,10 @@
 
     function drawNormalChart(svg, x, mu, sigma) {
       if (!svg) return;
-      const spread = Math.abs(sigma) > 1e-9 ? Math.abs(sigma) : 1;
+      const _mu = Number.isFinite(Number(mu)) ? Number(mu) : 0;
+      const _sig = Number(sigma);
+      const spread = Number.isFinite(_sig) && Math.abs(_sig) > 1e-9 ? Math.abs(_sig) : 1;
+      mu = _mu;
       const points = [];
       for (let step = 0; step <= 120; step += 1) {
         const value = mu - 4 * spread + (8 * spread * step) / 120;
@@ -1967,6 +2095,7 @@
 
     function drawGeoGraph(svg, p, a, b, data) {
       if (!svg) return;
+      data = data || {};
       clearSvg(svg);
       const size = svgSize(svg);
       const pad = { left: 54, right: 22, top: 36, bottom: 46 };
@@ -2050,7 +2179,7 @@
 
       const arrow = (from, toP, color, label, width, delay, dashed) => {
         const lineAttrs = { x1: from.x, y1: from.y, x2: toP.x, y2: toP.y, stroke: color, 'stroke-width': width || '2.8', 'stroke-linecap': 'round', 'class': 'qx-arrow' };
-        if (dashed) lineAttrs['stroke-dasharray'] = 'none';
+        if (dashed) { lineAttrs['stroke-dasharray'] = '6 4'; lineAttrs['class'] = 'qx-guide-slant'; }
         const line = svgElement('line', lineAttrs);
         svg.appendChild(line);
         const len = Math.hypot(toP.x - from.x, toP.y - from.y);
@@ -2095,8 +2224,7 @@
       arrow(O, tipV, cvl, 'v (' + fmt(vx, 2) + '; ' + fmt(vy, 2) + (is3d ? '; ' + fmt(vz, 2) : '') + ')', 3, 350);
       if (sumVec) arrow(O, tipS, csum, 'u+v', 2.6, 600);
       if (diffVec) {
-        const tipD = P(dx, dy, dz);
-        arrow(midV, tipD, '#5ef0a0', 'u−v', 2.2, 800, true);
+        arrow(midV, midU, '#5ef0a0', 'u−v', 2.2, 800, true);
       }
       drawMarker(svg, O.x, O.y, '#a9b3cc', 'O', -16, 14);
       drawAnnotationBox(svg, pad.left + 8, pad.top + 6, [
@@ -3231,8 +3359,10 @@
           'u + v = ' + fmt(data.add),
           'u − v = ' + fmt(data.sub),
           'u · v = ' + fmt(data.dot),
-          '∠(u, v) = ' + fmt(data.angle_deg) + '°',
-          '∠(u, v) = ' + fmt(data.angle_rad) + ' rad',
+          data.angle_deg === null || data.angle_deg === undefined
+            ? '∠(u, v): ' + t('result.angle_undefined', 'undefined for the zero vector')
+            : '∠(u, v) = ' + fmt(data.angle_deg) + '°',
+          data.angle_rad === null || data.angle_rad === undefined ? '' : '∠(u, v) = ' + fmt(data.angle_rad) + ' rad',
           t('result.orthogonal', 'Orthogonal') + ': ' + fmt(data.orthogonal),
           t('result.collinear', 'Collinear') + ': ' + fmt(data.collinear),
           'proj_v(u) = ' + fmt(data.proj_u_on_v),
@@ -3710,10 +3840,13 @@
         const data = await api('/api/numerical/ode', { expr, x0, y0, x_end: xEnd, h, method });
         const points = data.points || [];
         const last = points.length ? points[points.length - 1] : null;
+        const plotPoints = points.length > 600
+          ? points.filter((pt, idx) => idx % Math.ceil(points.length / 600) === 0 || idx === points.length - 1)
+          : points;
         drawSeries(
           $('ode-svg'),
-          [{ points: points, color: method === 'euler' ? (getComputedStyle(document.documentElement).getPropertyValue('--accent-3').trim() || '#ff7eb6') : (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3de0c8') }],
-          { xLabel: 'x', yLabel: 'y' }
+          [{ points: plotPoints, color: method === 'euler' ? (getComputedStyle(document.documentElement).getPropertyValue('--accent-3').trim() || '#ff7eb6') : (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3de0c8'), label: 'y(x)' }],
+          { xLabel: 'x', yLabel: 'y', title: 'y(x), ' + methodLabel(method) + (last ? '  y(' + fmt(last.x, 2) + ') ≈ ' + fmt(last.y, 3) : '') }
         );
         const visiblePoints = points.length > 80 ? points.slice(0, 40).concat(points.slice(-40)) : points;
         const table = formatTable(['x', 'y'], visiblePoints.map((point) => [point.x, point.y]));
@@ -3749,18 +3882,23 @@
     if (complexForm) {
       complexForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const data = await api('/api/advanced/complex', {
-          z1: textValue('complex-z1'),
-          z2: textValue('complex-z2'),
-          op: $('complex-op').value,
-        });
         const out = $('complex-out');
-        drawComplexChart($('complex-svg'), textValue('complex-z1'), textValue('complex-z2'), $('complex-op').value, friendlyValue(data.result));
-        if (out) {
-          out.textContent = friendlyValue(data.result);
-          if (data.latex && renderMathInto(out, data.latex)) {
-            out.dataset.plain = friendlyValue(data.result);
+        try {
+          const data = await api('/api/advanced/complex', {
+            z1: textValue('complex-z1'),
+            z2: textValue('complex-z2'),
+            op: $('complex-op').value,
+          });
+          drawComplexChart($('complex-svg'), textValue('complex-z1'), textValue('complex-z2'), $('complex-op').value, friendlyValue(data.result));
+          if (out) {
+            out.textContent = friendlyValue(data.result);
+            if (data.latex && renderMathInto(out, data.latex)) {
+              out.dataset.plain = friendlyValue(data.result);
+            }
           }
+        } catch (error) {
+          if (out) out.textContent = t('common.error', 'Error') + ': ' + (error && error.message ? error.message : String(error));
+          drawComplexChart($('complex-svg'), textValue('complex-z1'), textValue('complex-z2'), $('complex-op').value, '');
         }
       });
     }
@@ -3769,18 +3907,23 @@
     if (ntForm) {
       ntForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const data = await api('/api/advanced/number-theory', {
-          n: numberValue('nt-n', 'n'),
-          m: textValue('nt-m'),
-          op: $('nt-op').value,
-        });
         const out = $('nt-out');
-        drawNtChart($('nt-svg'), numberValue('nt-n', 'n'), $('nt-op').value, data.result);
-        if (out) {
-          out.textContent = friendlyValue(data.result);
-          if (data.latex && renderMathInto(out, data.latex)) {
-            out.dataset.plain = friendlyValue(data.result);
+        try {
+          const data = await api('/api/advanced/number-theory', {
+            n: numberValue('nt-n', 'n'),
+            m: textValue('nt-m'),
+            op: $('nt-op').value,
+          });
+          drawNtChart($('nt-svg'), numberValue('nt-n', 'n'), $('nt-op').value, data.result);
+          if (out) {
+            out.textContent = friendlyValue(data.result);
+            if (data.latex && renderMathInto(out, data.latex)) {
+              out.dataset.plain = friendlyValue(data.result);
+            }
           }
+        } catch (error) {
+          if (out) out.textContent = t('common.error', 'Error') + ': ' + (error && error.message ? error.message : String(error));
+          drawEmptyHint($('nt-svg'), error && error.message ? String(error.message).slice(0, 60) : '');
         }
       });
     }
@@ -3789,18 +3932,23 @@
     if (polyForm) {
       polyForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const data = await api('/api/advanced/polynomial', {
-          expr: textValue('poly-expr'),
-          op: $('poly-op').value,
-          xval: textValue('poly-xval'),
-        });
         const out = $('poly-out');
-        drawPolyChart($('poly-svg'), textValue('poly-expr'));
-        if (out) {
-          out.textContent = friendlyValue(data.result);
-          if (data.latex && renderMathInto(out, data.latex)) {
-            out.dataset.plain = friendlyValue(data.result);
+        try {
+          const data = await api('/api/advanced/polynomial', {
+            expr: textValue('poly-expr'),
+            op: $('poly-op').value,
+            xval: textValue('poly-xval'),
+          });
+          drawPolyChart($('poly-svg'), textValue('poly-expr'));
+          if (out) {
+            out.textContent = friendlyValue(data.result);
+            if (data.latex && renderMathInto(out, data.latex)) {
+              out.dataset.plain = friendlyValue(data.result);
+            }
           }
+        } catch (error) {
+          if (out) out.textContent = t('common.error', 'Error') + ': ' + (error && error.message ? error.message : String(error));
+          drawEmptyHint($('poly-svg'), error && error.message ? String(error.message).slice(0, 60) : '');
         }
       });
     }

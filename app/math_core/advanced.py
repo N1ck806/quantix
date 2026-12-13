@@ -375,6 +375,8 @@ def combinatorics(n, k):
     n, k = int(n), int(k)
     if n < 0 or k < 0:
         raise ValueError("n и k должны быть неотрицательными")
+    if n > 1000:
+        raise ValueError("n слишком большое; максимум 1000")
     if k > n:
         raise ValueError("k не может быть больше n")
     return {
@@ -414,8 +416,8 @@ def bayes(prior, sensitivity, specificity):
 def simulate_binomial(n, p, trials=1000, seed=None):
     n, trials = int(n), int(trials)
     p = float(p)
-    if n < 0 or trials < 1 or trials > 1000000:
-        raise ValueError("Проверьте n и число испытаний")
+    if n < 0 or n > 200 or trials < 1 or trials > 100000:
+        raise ValueError("Проверьте n (0..200) и число испытаний (1..100000)")
     if not (0 <= p <= 1):
         raise ValueError("p должно быть в диапазоне [0, 1]")
     rng = random.Random(seed)

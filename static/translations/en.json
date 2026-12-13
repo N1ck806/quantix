@@ -1177,5 +1177,6 @@
   "home.features_eyebrow": "Features",
   "home.tools_eyebrow": "Laboratory",
   "home.workflow_eyebrow": "How it works",
-  "hero.stat.sections": "sections"
+  "hero.stat.sections": "sections",
+  "result.angle_undefined": "Angle is undefined for the zero vector"
 }

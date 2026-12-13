@@ -904,3 +904,15 @@ html[data-reduced-motion="1"] .graph-svg .qx-area-fill { animation: none; opacit
 
 /* no horizontal page scroll from lab blocks at any width */
 .workspace, .tool-page, .tool-layout, .calc-layout { max-width: 100%; }
+
+/* dashed projections/annotation lines: keep dashes even inside animated svg */
+.graph-svg .qx-guide {
+  stroke-dasharray: 5 4 !important;
+  stroke-dashoffset: 0;
+  animation: qxFadeIn 0.7s ease 0.3s both;
+}
+.graph-svg .qx-guide-slant {
+  stroke-dasharray: 6 4 !important;
+  stroke-dashoffset: 0;
+  animation: qxFadeIn 0.7s ease 0.3s both;
+}

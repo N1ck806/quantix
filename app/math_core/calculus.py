@@ -1,5 +1,6 @@
 """Math core: calculus with SymPy."""
 
+import math
 from itertools import pairwise
 
 import sympy as sp
@@ -20,6 +21,8 @@ def derivative(expr_str, point=None, order=1):
     if point is None:
         return str(d)
     val = d.subs(x, point)
+    if val.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or val.is_finite is False:
+        raise ValueError("Производная не существует в этой точке (особенность или разрыв)")
     return float(val.evalf())
 
 
@@ -30,6 +33,8 @@ def integral(expr_str, a=None, b=None):
     if a is None or b is None:
         raise ValueError("both limits required for definite integral")
     val = integrate(expr, (x, a, b))
+    if val.has(sp.Integral) or val.has(sp.zoo, sp.nan) or val.is_finite is False:
+        raise ValueError("Интеграл не сходится или не берётся через особенность внутри отрезка")
     return float(val.evalf())
 
 
@@ -214,7 +219,7 @@ def evaluate_function(expr_str, x_values):
         try:
             yv = f(xv)
             yv = float(sp.N(yv))
-            if abs(yv) > 1e300:
+            if not math.isfinite(yv) or abs(yv) > 1e300:
                 yv = None
         except Exception:
             yv = None

@@ -488,17 +488,21 @@ def api_vector_ops():
             return _err("Provide both vectors")
         if len(u) != len(v):
             return _err("Vectors must have the same dimension")
+        len_u = vector_length(u)
+        len_v = vector_length(v)
+        angle_rad = vector_angle(u, v) if len_u > 0 and len_v > 0 else None
         res = {
-            "length_u": vector_length(u),
-            "length_v": vector_length(v),
+            "length_u": len_u,
+            "length_v": len_v,
             "add": vector_add(u, v),
             "sub": vector_sub(u, v),
             "dot": dot_product(u, v),
-            "angle_rad": vector_angle(u, v),
-            "angle_deg": math.degrees(vector_angle(u, v)),
+            "angle_rad": angle_rad,
+            "angle_deg": math.degrees(angle_rad) if angle_rad is not None else None,
+            "angle_defined": angle_rad is not None,
             "orthogonal": are_orthogonal(u, v),
             "collinear": are_collinear(u, v),
-            "proj_u_on_v": vector_projection(u, v),
+            "proj_u_on_v": vector_projection(u, v) if len_v > 0 else None,
         }
         if len(u) == 3:
             res["cross"] = cross_product(u, v)
@@ -646,11 +650,21 @@ def api_bisection():
         f_expr, x_sym = _parse_expression_1d(expr)
         f = lambdify(x_sym, f_expr, modules=["math"])
         root, iters, table = bisection(f, a, b, tol=tol, max_iter=max_iter)
+        def _num(v):
+            try:
+                r = float(v)
+            except (TypeError, ValueError):
+                return None
+            return r if math.isfinite(r) else None
+        table = [
+            {k: _num(v) for k, v in row.items()}
+            for row in table
+        ]
         return _ok({
-            "root": root,
+            "root": _num(root),
             "iterations": iters,
             "table": table,
-            "f_root": float(f(root)),
+            "f_root": _num(f(root)),
         })
     except Exception as e:
         return _err(str(e))
@@ -671,11 +685,21 @@ def api_newton():
         f = lambdify(x_sym, f_expr, modules=["math"])
         df_func = lambdify(x_sym, df, modules=["math"])
         root, iters, table = newton(f, df_func, x0, tol=tol, max_iter=max_iter)
+        def _num(v):
+            try:
+                r = float(v)
+            except (TypeError, ValueError):
+                return None
+            return r if math.isfinite(r) else None
+        table = [
+            {k: _num(v) for k, v in row.items()}
+            for row in table
+        ]
         return _ok({
-            "root": root,
+            "root": _num(root),
             "iterations": iters,
             "table": table,
-            "f_root": float(f(root)),
+            "f_root": _num(f(root)),
         })
     except Exception as e:
         return _err(str(e))
@@ -1164,10 +1188,16 @@ def api_simulate():
         require_fields(data, ["n", "p"])
         seed = data.get("seed")
         seed = int(seed) if seed not in (None, "") else None
+        n_req = int(data["n"])
+        trials_req = int(data.get("trials", 1000))
+        if not (0 <= n_req <= 200):
+            return _err("n должно быть от 0 до 200")
+        if not (1 <= trials_req <= 100000):
+            return _err("Число прогонов должно быть от 1 до 100000")
         return _ok(simulate_binomial(
-            data["n"],
+            n_req,
             data["p"],
-            int(data.get("trials", 1000)),
+            trials_req,
             seed,
         ))
     except Exception as e:
@@ -1245,31 +1275,46 @@ def api_ode():
 def api_advanced_complex():
     data = request.get_json(silent=True) or {}
     try:
-        def _complex(text):
-            text = str(text).replace("i", "I").replace("j", "I")
-            text = re.sub(r"(\d)I", r"\1*I", text)
-            return sp.sympify(text)
-        z1 = _complex(data.get("z1", "0"))
-        z2 = _complex(data.get("z2", "0"))
+        def _complex(text, field):
+            raw = str(text if text is not None else "").strip()
+            if raw == "":
+                raise ValueError(f"Введите число {field}")
+            cleaned = raw.replace("i", "I").replace("j", "I")
+            cleaned = re.sub(r"(\d)I", r"\1*I", cleaned)
+            value = sp.sympify(cleaned)
+            value = sp.expand_complex(value)
+            if value.has(sp.Symbol) or value.free_symbols:
+                raise ValueError(f"Некорректное комплексное число {field}: {raw}")
+            return value
+
         op = str(data.get("op", "add")).lower()
-        if op == "add":
-            result = z1 + z2
-        elif op == "subtract":
-            result = z1 - z2
-        elif op == "multiply":
-            result = z1 * z2
-        elif op == "divide":
-            result = z1 / z2
-        elif op == "power":
-            result = z1 ** z2
-        elif op == "conjugate":
+        if op not in {"add", "subtract", "multiply", "divide", "power", "conjugate", "modulus", "argument"}:
+            return _err("Неизвестная операция")
+        z1 = _complex(data.get("z1", ""), "z1")
+        if op == "conjugate":
             result = sp.conjugate(z1)
         elif op == "modulus":
             result = sp.Abs(z1)
         elif op == "argument":
             result = sp.arg(z1)
         else:
-            return _err("Неизвестная операция")
+            z2 = _complex(data.get("z2", ""), "z2")
+            if op == "add":
+                result = z1 + z2
+            elif op == "subtract":
+                result = z1 - z2
+            elif op == "multiply":
+                result = z1 * z2
+            elif op == "divide":
+                if sp.simplify(z2) == 0:
+                    return _err("Деление на ноль: z2 не может быть нулём")
+                result = sp.simplify(z1 / z2)
+            else:  # power
+                if z1 == 0 and (z2 == 0 or (getattr(z2, 'is_number', False) and z2.is_real is not False and sp.N(z2).is_real and float(sp.re(sp.N(z2))) < 0)):
+                    return _err("0 в отрицательной степени не существует")
+                result = sp.simplify(z1 ** z2)
+        if result is sp.zoo or result is sp.nan or getattr(result, "is_finite", None) is False or result.has(sp.zoo, sp.nan):
+            return _err("Результат не существует (деление на ноль)")
         return _ok({
             "result": str(result),
             "latex": sp_expr_to_latex(result),
@@ -1284,7 +1329,11 @@ def api_advanced_number_theory():
     try:
         n = int(data.get("n", 0))
         m = int(data.get("m", 0)) if data.get("m") not in (None, "") else None
+        if abs(n) > 10**18 or (m is not None and abs(m) > 10**18):
+            return _err("Числа слишком большие; введите значения до 10^18 по модулю")
         op = str(data.get("op", "gcd")).lower()
+        if op in {"factor", "phi", "isprime", "divisors"} and n == 0:
+            return _err("Нуль нельзя разложить на множители; введите ненулевое n")
         if op == "gcd":
             if m is None:
                 return _err("Нужны два числа")
@@ -1317,9 +1366,18 @@ def api_advanced_polynomial():
     data = request.get_json(silent=True) or {}
     try:
         expr_text = str(data.get("expr", "x**2 - 4"))
+        if len(expr_text) > 2000:
+            return _err("Выражение слишком длинное")
         x = sp.symbols("x")
         poly = sp.sympify(expr_text)
         op = str(data.get("op", "roots")).lower()
+        if op in {"roots", "factor", "degree"}:
+            try:
+                _poly = sp.Poly(poly, x)
+            except Exception:
+                return _err("Нужен многочлен от x, например x**2 - 4")
+            if _poly.degree() is not None and _poly.degree() > 12:
+                return _err("Степень многочлена не должна превышать 12")
         xval = data.get("xval")
         if op == "roots":
             result = sp.solve(poly, x)
