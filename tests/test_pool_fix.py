@@ -38,9 +38,13 @@ def test_release_discards_dead_connection():
     pool = FakePool()
     raw = FakeRaw(broken=True)
     pc = _PooledConnection(raw, pool, shared=True)
-    pc.release()  # must not raise TypeError, must not putconn the corpse
-    assert raw.close_calls == 1, "dead socket must be closed directly"
-    assert pool.putconn_calls == [], "dead connection must not return to the pool"
+    pc.release()  # must not raise TypeError
+    # The dead socket goes back through putconn(): the pool sees
+    # TransactionStatus.UNKNOWN on return, discards it and grows a
+    # replacement in the same slot. Closing the socket directly would
+    # leak the slot forever - shorts the pool until getconn times out.
+    assert pool.putconn_calls == [raw]
+    assert raw.close_calls == 0, "the pool, not us, closes the corpse"
 
 
 def test_release_returns_live_connection():

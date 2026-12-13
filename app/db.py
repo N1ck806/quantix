@@ -384,18 +384,23 @@ _pool = None
 
 
 def _discard(pool, raw):
-    """Close a raw connection instead of returning it to the pool.
+    """Drop a bad connection from a checked-out slot, via the pool.
 
-    ``putconn()`` takes no ``close`` argument in psycopg_pool 3.3: passing
-    one raises TypeError, the connection never comes back, and the pool
-    runs dry (PoolTimeout in load_user). Closing the socket directly is
-    the supported way to drop a bad connection; the pool notices the
-    closed socket on the next checkout and opens a replacement.
+    The connection must go back through ``putconn()``, not a direct
+    close: the pool then sees the broken socket, discards it and opens
+    a replacement in the same slot. Closing the socket behind the
+    pool's back leaves the slot counted as live forever, and each such
+    corpse quietly shrinks the pool until ``getconn`` times out.
+    A closed connection is still safe to hand to ``putconn()``: the
+    pool detects TransactionStatus.UNKNOWN on return and replaces it.
     """
     try:
-        raw.close()
+        pool.putconn(raw)
     except Exception:
-        pass
+        try:
+            raw.close()
+        except Exception:
+            pass
 
 
 def _get_pool():
@@ -412,6 +417,8 @@ def _get_pool():
             _pool_url(),
             min_size=1,
             max_size=12,
+            timeout=5,
+            max_idle=300,
             kwargs={"autocommit": True, "prepare_threshold": None},
             open=True,
         )
@@ -479,15 +486,12 @@ class _PooledConnection:
             return
         self._returned = True
         raw = self._inner._raw
+        # Always hand the connection back to the pool, even a dead one:
+        # putconn() makes the pool discard a broken socket and open a
+        # replacement, so the slot is never lost. Closing the socket
+        # directly would leak the slot (see _discard).
         try:
-            dead = raw.closed or raw.broken
-        except Exception:
-            dead = None
-        try:
-            if dead:
-                _discard(self._pool, raw)
-            else:
-                self._pool.putconn(raw)
+            self._pool.putconn(raw)
         except Exception:
             pass
 
@@ -497,18 +501,11 @@ class _PooledConnection:
             return
         self._returned = True
         raw = self._inner._raw
-        # A connection whose socket died mid-request must be closed, not
-        # returned: the pool would hand the corpse to the next request.
-        dead_status = None
+        # Same rule as close(): a dead socket goes through putconn() so
+        # the pool discards it and grows a replacement instead of the
+        # slot leaking forever.
         try:
-            dead_status = raw.closed or raw.broken
-        except Exception:
-            dead_status = None
-        try:
-            if dead_status:
-                _discard(self._pool, raw)
-            else:
-                self._pool.putconn(raw)
+            self._pool.putconn(raw)
         except Exception:
             pass
 
@@ -561,9 +558,11 @@ def connect(timeout=10, row_factory=True):
             # Pool momentarily empty (busy second, or a stale socket being
             # replaced): wait once more instead of failing the request.
             # Only a timeout is retried; real errors (bad URL, auth) raise.
+            # The retry stays under the gunicorn worker timeout so a dead
+            # pool degrades to a fast 500, not a 120 s hang and a kill.
             if exc.__class__.__name__ != "PoolTimeout":
                 raise
-            raw = pool.getconn(timeout=30)
+            raw = pool.getconn(timeout=10)
         pooled = _PooledConnection(raw, pool, shared=shared)
         if shared:
             try:
