@@ -58,7 +58,7 @@ def is_future(value):
 
 def initials(first_name, last_name):
     letters = []
-    for value in (first_name or "", last_name or ""):
+    for value in (last_name or "", first_name or ""):
         value = value.strip()
         if value:
             letters.append(value[0].upper())
@@ -94,8 +94,8 @@ def normalize_phone_value(value):
 def profile_completion(user):
     """Return a completion percentage plus a checklist for the profile page."""
     fields = [
-        ("profile.first_name", "Имя", bool((user.get("first_name") or "").strip())),
         ("profile.last_name", "Фамилия", bool((user.get("last_name") or "").strip())),
+        ("profile.first_name", "Имя", bool((user.get("first_name") or "").strip())),
         ("profile.patronymic", "Отчество", bool((user.get("patronymic") or "").strip())),
         ("profile.email", "Email", bool(user.get("email") and user.get("email_verified_at"))),
         ("profile.telegram", "Telegram", bool(user.get("telegram_chat_id"))),

@@ -1010,6 +1010,39 @@ def create_app(config=None):
     def health():
         return jsonify({"ok": True, "status": "healthy", "service": "quantix"})
 
+    @app.route("/favicon.ico")
+    @app.route("/favicon.png")
+    @app.route("/apple-touch-icon.png")
+    def favicon():
+        try:
+            return send_from_directory(app.static_folder, "svg/logo.svg")
+        except Exception:
+            return jsonify({"error": "not found"}), 404
+
+    @app.route("/robots.txt")
+    def robots_txt():
+        return ("User-agent: *\nAllow: /\n"
+                "Disallow: /api/\nDisallow: /auth/\nDisallow: /account/\nDisallow: /settings\n"
+                "Disallow: /admin/\nDisallow: /_internal/\n"
+                "Sitemap: https://quantixmath.site/sitemap.xml\n", 200, {"Content-Type": "text/plain; charset=utf-8"})
+
+    @app.route("/sitemap.xml")
+    def sitemap_xml():
+        urls = [
+            ("/", "1.0"),
+            ("/library/", "0.9"),
+            ("/learning/", "0.9"),
+            ("/laboratory/", "0.9"),
+        ]
+        lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ]
+        for path, priority in urls:
+            lines.append(f"<url><loc>https://quantixmath.site{path}</loc><priority>{priority}</priority></url>")
+        lines.append("</urlset>")
+        return ("\n".join(lines), 200, {"Content-Type": "application/xml; charset=utf-8"})
+
     @app.route("/sw.js", methods=["GET"])
     def service_worker():
         """Serve the service worker from the site root.
@@ -1063,7 +1096,12 @@ def create_app(config=None):
         user_id = session.get("user_id")
         if user_id:
             from app.models.user import User
-            user = User.get_by_id(int(user_id))
+            try:
+                user = User.get_by_id(int(user_id))
+            except Exception:
+                app.logger.debug("load_user failed", exc_info=True)
+                user = None
+                session.pop("user_id", None)
             if user is not None and getattr(user, "is_banned", False):
                 # Banned account: drop the session silently. The admin
                 # who banned them keeps their own session (different id).

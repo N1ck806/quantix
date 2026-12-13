@@ -190,9 +190,17 @@ _PG_INTEGRITY_ERRORS = (
 
 def _is_conn_loss(exc):
     """True when the error means the socket died, not the query is wrong."""
-    return exc.__class__.__name__ in (
-        "OperationalError", "InterfaceError",
-    )
+    name = exc.__class__.__name__
+    if name in ("OperationalError", "InterfaceError"):
+        return True
+    # Supabase pooler drops idle sockets; psycopg then reports them as an
+    # OperationalError string we already retry on, but a bad TLS record
+    # can surface with a different class name.
+    text = str(exc).lower()
+    return any(mark in text for mark in (
+        "ssl", "eof", "broken pipe", "connection reset", "closed",
+        "bad record mac", "terminating connection", "server closed",
+    ))
 
 
 def _reraise_as_integrity(exc):
@@ -470,8 +478,16 @@ class _PooledConnection:
         if self._returned:
             return
         self._returned = True
+        raw = self._inner._raw
         try:
-            self._pool.putconn(self._inner._raw)
+            dead = raw.closed or raw.broken
+        except Exception:
+            dead = None
+        try:
+            if dead:
+                _discard(self._pool, raw)
+            else:
+                self._pool.putconn(raw)
         except Exception:
             pass
 

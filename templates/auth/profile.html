@@ -48,7 +48,7 @@
 
         <div class="cab-identity">
           <span class="cab-kicker"><span class="cab-kicker__pulse"></span><span data-i18n="profile.cabinet">Личный кабинет</span><span class="cab-kicker__sep">/</span><span>{{ s.level_label }}</span></span>
-          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}<a class="cab-gear" href="{{ url_for('main.settings') }}#account-profile" aria-label="Edit profile" title="Edit profile" data-i18n-aria-label="profile.edit" data-i18n-title="profile.edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a></h1>
+          <h1 class="cab-title">{{ user.last_name }} <span>{{ user.first_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}<a class="cab-gear" href="{{ url_for('main.settings') }}#account-profile" aria-label="Edit profile" title="Edit profile" data-i18n-aria-label="profile.edit" data-i18n-title="profile.edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></a></h1>
           <div class="cab-meta">
             <span>{{ user.phone }}</span>
             <span class="cab-meta__sep" aria-hidden="true"></span>
@@ -755,8 +755,8 @@
             <a href="{{ url_for('main.settings') }}#account-profile" class="account-card__edit" data-i18n="profile.edit_short">Изменить</a>
           </div>
           <dl class="account-details">
-            <div><dt data-i18n="profile.first_name">Имя</dt><dd>{{ user.first_name }}</dd></div>
             <div><dt data-i18n="profile.last_name">Фамилия</dt><dd>{{ user.last_name }}</dd></div>
+            <div><dt data-i18n="profile.first_name">Имя</dt><dd>{{ user.first_name }}</dd></div>
             <div><dt data-i18n="profile.patronymic">Отчество</dt><dd>{{ user.patronymic or '—' }}</dd></div>
             <div><dt data-i18n="profile.phone">Телефон</dt><dd>{{ user.phone }}</dd></div>
             <div><dt data-i18n="profile.city">Город</dt><dd>{{ user.city or '—' }}</dd></div>
@@ -937,7 +937,7 @@
         </div>
         <div class="cab-identity">
           <span class="cab-kicker"><span class="cab-kicker__pulse"></span><span data-i18n="profile.public_profile">Профиль пользователя</span></span>
-          <h1 class="cab-title">{{ user.first_name }} <span>{{ user.last_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}</h1>
+          <h1 class="cab-title">{{ user.last_name }} <span>{{ user.first_name }}</span>{% if user.patronymic %}<small>{{ user.patronymic }}</small>{% endif %}</h1>
           <div class="account-meta cab-meta">
             <span><span class="account-meta__icon">🗓</span><span data-i18n="profile.member_since">Участник с</span> {{ profile.created_display }}</span>
             {% if user.city %}<span><span class="account-meta__icon">📍</span>{{ user.city }}</span>{% endif %}

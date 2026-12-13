@@ -96,12 +96,12 @@
             <form method="POST" action="{{ url_for('account.update_profile') }}" class="account-form">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <div class="account-field">
-                <label for="profile-first-name" data-i18n="settings.first_name">Имя</label>
-                <input id="profile-first-name" class="account-input" type="text" name="first_name" maxlength="50" required autocomplete="given-name" value="{{ g.user.first_name or '' }}">
-              </div>
-              <div class="account-field">
                 <label for="profile-last-name" data-i18n="settings.last_name">Фамилия</label>
                 <input id="profile-last-name" class="account-input" type="text" name="last_name" maxlength="50" required autocomplete="family-name" value="{{ g.user.last_name or '' }}">
+              </div>
+              <div class="account-field">
+                <label for="profile-first-name" data-i18n="settings.first_name">Имя</label>
+                <input id="profile-first-name" class="account-input" type="text" name="first_name" maxlength="50" required autocomplete="given-name" value="{{ g.user.first_name or '' }}">
               </div>
               <div class="account-field">
                 <label for="profile-patronymic" data-i18n="settings.patronymic">Отчество</label>
