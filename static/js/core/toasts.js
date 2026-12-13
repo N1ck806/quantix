@@ -48,6 +48,16 @@
     if (['success', 'error', 'warning', 'info'].indexOf(kind) === -1) kind = 'info';
     options = options || {};
 
+    /* "Уведомления браузера": mirror the toast as a system notification
+       when the user allowed it and granted permission. */
+    try {
+      var prefs = window.QuantixPrefs;
+      if (prefs && prefs.get('desktopNotifications') === '1'
+          && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(TITLES[lang()][kind], { body: String(message || ''), silent: true });
+      }
+    } catch (e) {}
+
     var toast = document.createElement('div');
     toast.className = 'qx-toast qx-toast--' + kind;
     toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
@@ -79,6 +89,14 @@
     toast.append(icon, text, closeButton);
     var host = stack();
     host.appendChild(toast);
+
+    /* "Звук уведомлений" gates the toast sound. */
+    try {
+      var prefs = window.QuantixPrefs;
+      if (prefs && typeof prefs.playSound === 'function' && prefs.get('soundNotifications') === '1') {
+        prefs.playSound(false, 'notification');
+      }
+    } catch (e) {}
 
     var ms = options.duration != null ? options.duration : durationFor(kind);
     if (ms > 0) {

@@ -3,9 +3,9 @@
   --bg-0: #0b0e17;
   --bg-1: #11162a;
   --bg-2: #1a2040;
-  --surface-1: color-mix(in srgb, var(--bg-base) 78%, var(--text-1) 4%);
-  --surface-2: color-mix(in srgb, var(--bg-base) 62%, var(--text-1) 8%);
-  --surface-3: color-mix(in srgb, var(--bg-base) 46%, var(--text-1) 14%);
+  --surface-1: color-mix(in srgb, var(--bg-base) calc(78% * var(--glass-opacity, 0.8) / 0.8), var(--text-1) 4%);
+  --surface-2: color-mix(in srgb, var(--bg-base) calc(62% * var(--glass-opacity, 0.8) / 0.8), var(--text-1) 8%);
+  --surface-3: color-mix(in srgb, var(--bg-base) calc(46% * var(--glass-opacity, 0.8) / 0.8), var(--text-1) 14%);
   /* Opaque surfaces for overlays that must not show page content through. */
   --surface-solid: color-mix(in srgb, var(--bg-base) 94%, var(--text-1) 6%);
   --surface-solid-2: color-mix(in srgb, var(--bg-base) 88%, var(--text-1) 12%);
@@ -20,9 +20,9 @@
   --success: #5ef0a0;
   --border: color-mix(in srgb, var(--text-1) 8%, transparent);
   --border-strong: color-mix(in srgb, var(--text-1) 16%, transparent);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.25);
-  --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
-  --shadow-lg: 0 20px 60px rgba(0,0,0,0.45);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,calc(0.25 * var(--shadow-intensity, 1)));
+  --shadow-md: 0 8px 24px rgba(0,0,0,calc(0.35 * var(--shadow-intensity, 1)));
+  --shadow-lg: 0 20px 60px rgba(0,0,0,calc(0.45 * var(--shadow-intensity, 1)));
   --glow: 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
   --radius-sm: 6px;
   --radius-md: 12px;

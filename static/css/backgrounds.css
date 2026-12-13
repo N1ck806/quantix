@@ -198,6 +198,8 @@ html:not([data-wallpaper-on="1"]) .qx-bg__wallpaper { display: none; }
 }
 html[data-animations-off="1"] .qx-bg__wallpaper::before,
 html[data-animations-off="1"] .qx-bg__wallpaper::after,
+html[data-anim-fps="30"] .qx-bg__wallpaper::before,
+html[data-anim-fps="30"] .qx-bg__wallpaper::after,
 html[data-reduced-motion="1"] .qx-bg__wallpaper::before,
 html[data-reduced-motion="1"] .qx-bg__wallpaper::after { animation: none !important; }
 html[data-animations-off="1"] .qx-bg__wallpaper { opacity: 0; }

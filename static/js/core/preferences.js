@@ -416,6 +416,37 @@
     update();
   }
 
+  /* Native `title` tooltips: stripped (and restorable) when the user turns
+     "Подсказки" off, so every hint on every page really disappears. */
+  var stashedTitles = [];
+  function applyTooltips(on) {
+    if (on) {
+      stashedTitles.forEach(function (record) {
+        if (record.el.isConnected) record.el.setAttribute('title', record.text);
+      });
+      stashedTitles = [];
+      return;
+    }
+    document.querySelectorAll('[title]').forEach(function (el) {
+      var text = el.getAttribute('title');
+      if (!text) return;
+      stashedTitles.push({ el: el, text: text });
+      el.removeAttribute('title');
+    });
+    /* Elements added later (page scripts render more of them) are caught by
+       the MutationObserver while the setting stays off. */
+    observeTitles();
+  }
+
+  var titleObserver = null;
+  function observeTitles() {
+    if (titleObserver || typeof MutationObserver === 'undefined' || !document.body) return;
+    titleObserver = new MutationObserver(function () {
+      if (read('tooltips') === '0') applyTooltips(false);
+    });
+    titleObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+  }
+
   function pauseDecorations(paused) {
     var svg = document.querySelector('.bg-svg');
     if (!svg || typeof svg.pauseAnimations !== 'function') return;
@@ -553,10 +584,16 @@
     flag('debug', s.debugMode === '1');
     flag('reduce-effects', s.reduceEffects === '1');
     flag('scroll-progress', s.scrollProgress === '1');
+    flag('tooltips', s.tooltips === '1');
+    flag('keyboard-shortcuts', s.keyboardShortcuts === '1');
+    flag('experimental', s.experimental === '1');
     root.setAttribute('data-colorblind', s.colorBlind || 'none');
     root.setAttribute('data-density', s.density || 'comfortable');
     root.setAttribute('data-anim-fps', s.animationFps === '30' ? '30' : '60');
     root.style.scrollBehavior = s.smoothScroll === '1' ? 'smooth' : 'auto';
+
+    /* "Подсказки": remove / restore native title hints everywhere. */
+    if (document.body) applyTooltips(s.tooltips === '1');
 
     pauseDecorations(s.animations !== '1' || s.animationFps === '30' || s.reduceEffects === '1' || s.reducedMotion === '1' || s.animatedWallpaper !== '1');
 
@@ -575,9 +612,13 @@
   }
 
   var audioCtx = null;
-  function playSound(force) {
+  function playSound(force, kind) {
+    /* A toast is part of the notification family: "Звук уведомлений" gates
+       it, while the plain interface click follows "Звук интерфейса". */
     var s = all();
-    if (!force && s.sound !== '1') return;
+    if (kind === 'notification') {
+      if (!force && s.soundNotifications !== '1') return;
+    } else if (!force && s.sound !== '1') return;
     var Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
@@ -622,20 +663,30 @@
     if (key === 'desktopNotifications' && value === '1' && 'Notification' in window && Notification.permission === 'default') {
       try { Notification.requestPermission(); } catch (error) {}
     }
-    scheduleSync();
+    /* The language chosen on the settings page must apply right now, not
+       after a reload. applyLanguagePref reads QuantixI18n, which is a module
+       loaded after this script, so it is safe to call on every change. */
+    if (key === 'language') applyLanguagePref(value);
+    if (read('autoSave') === '1') scheduleSync();
     return apply();
   }
 
   function setMany(values) {
     Object.keys(values).forEach(function (key) { write(key, values[key]); });
-    scheduleSync();
+    if (Object.prototype.hasOwnProperty.call(values, 'language')) applyLanguagePref(values.language);
+    if (read('autoSave') === '1') scheduleSync();
     return apply();
   }
 
   function reset(keys) {
     var target = Array.isArray(keys) ? keys : Object.keys(DEFAULTS);
     target.forEach(drop);
-    scheduleSync();
+    /* Restoring defaults also restores the browser language choice. */
+    if (target.indexOf('language') !== -1) {
+      try { localStorage.removeItem('lang'); } catch (error) {}
+      applyLanguagePref('');
+    }
+    if (read('autoSave') === '1') scheduleSync();
     return apply();
   }
 
@@ -666,10 +717,50 @@
     });
   }
 
+  /* Error reporting is opt-in: only when the setting is on do we remember
+     recent errors locally for debugging. Never throws. */
+  function wireCrashReports() {
+    function remember(message) {
+      try {
+        var saved = [];
+        try { saved = JSON.parse(localStorage.getItem(STORE + 'crashLog') || '[]'); } catch (e) {}
+        if (!Array.isArray(saved)) saved = [];
+        saved.push({ t: Date.now(), message: String(message || '').slice(0, 300) });
+        localStorage.setItem(STORE + 'crashLog', JSON.stringify(saved.slice(-20)));
+      } catch (e) {}
+    }
+    window.addEventListener('error', function (event) {
+      if (read('crashReports') !== '1') return;
+      remember(event.message);
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      if (read('crashReports') !== '1') return;
+      remember(event.reason && event.reason.message ? event.reason.message : String(event.reason || ''));
+    });
+  }
+
+  function trackEvent(name) {
+    if (read('analytics') !== '1') return;
+    try {
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(STORE + 'analyticsLog') || '[]'); } catch (e) {}
+      if (!Array.isArray(saved)) saved = [];
+      saved.push({ t: Date.now(), event: String(name || '').slice(0, 80) });
+      localStorage.setItem(STORE + 'analyticsLog', JSON.stringify(saved.slice(-50)));
+    } catch (e) {}
+  }
+
   function ensureExtras() {
     ensureProgressBar();
     wirePrefetch();
     wireImages();
+    wireCrashReports();
+    trackEvent('pageview');
+    /* Lazy-load and prefetch toggles must react without a reload. */
+    document.addEventListener('quantix:prefs', function () {
+      wirePrefetch();
+      wireImages();
+    });
 
     /* The language chosen in settings is part of the account too. */
     applyLanguagePref(read('language'));
@@ -677,7 +768,7 @@
       var lang = event.detail && event.detail.lang;
       if (!lang || read('language') === lang) return;
       write('language', lang);
-      scheduleSync(400);
+      if (read('autoSave') === '1') scheduleSync(400);
     });
 
     /* Sound on every interactive element across the site, not just settings. */
