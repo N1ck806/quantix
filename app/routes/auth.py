@@ -39,6 +39,70 @@ def _rate_limited(bucket_name, key, limit=5, window_seconds=300):
             conn.close()
 
 
+def _login_key(ip, phone):
+    """Bucket key for one account from one address.
+
+    Keying by address alone locked every visitor out after five failures on a
+    shared proxy address (Cloudflare/Render put all users behind one), so the
+    account is part of the key.
+    """
+    return "{}|{}".format(ip or "unknown", phone or "")
+
+
+def _attempts_exceeded(bucket_name, key, limit=5, window_seconds=300):
+    """True when ``key`` already has ``limit`` failed attempts in the window.
+
+    Read-only: the timer starts with the first *failed* password, not with
+    every form post, so a correct login is never the one that trips the lock.
+    """
+    from datetime import datetime, timedelta
+    cutoff = (datetime.now() - timedelta(seconds=window_seconds)).strftime("%Y-%m-%d %H:%M:%S")
+    conn = None
+    try:
+        conn = db_connect()
+        row = conn.execute(
+            "SELECT COUNT(*) AS c FROM login_attempts WHERE bucket=? AND key=? AND created_at >= ?",
+            (bucket_name, str(key), cutoff),
+        ).fetchone()
+        return (row["c"] if row else 0) >= limit
+    except Exception:
+        current_app.logger.debug("rate limit check failed", exc_info=True)
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _record_failure(bucket_name, key):
+    """Store one failed attempt for ``key``; a storage error never blocks login."""
+    from datetime import datetime
+    conn = None
+    try:
+        conn = db_connect()
+        conn.execute(
+            "INSERT INTO login_attempts (bucket, key, created_at) VALUES (?, ?, ?)",
+            (bucket_name, str(key), datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+        )
+        conn.commit()
+    except Exception:
+        current_app.logger.debug("rate limit write failed", exc_info=True)
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _record_login_safely(user):
+    """Update last-login counters without ever failing the sign-in itself.
+
+    The session is already set when this runs, so a database hiccup here must
+    not turn a successful login into a 500 page.
+    """
+    try:
+        user.record_login()
+    except Exception:
+        current_app.logger.warning("record_login failed", exc_info=True)
+
+
 def _reset_rate_limit(bucket_name, key):
     bucket = getattr(auth_login_rl, bucket_name, None)
     if bucket:
@@ -120,27 +184,42 @@ def login():
         session["post_login_next"] = next_url
     if request.method == "POST":
         ip = request.remote_addr or "unknown"
-        if not current_app.config.get("TESTING") and _rate_limited("login", ip):
-            flash("Слишком много попыток. Попробуйте позже.", "error")
-            return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
         phone_raw = request.form.get("phone") or ""
         password = request.form.get("password") or ""
         phone = normalize_phone(phone_raw)
+        login_key = _login_key(ip, phone or phone_raw.strip())
+        bot_username = current_app.config.get("TELEGRAM_BOT_USERNAME", "")
+
+        if not current_app.config.get("TESTING") and _attempts_exceeded("login", login_key):
+            flash("Слишком много попыток. Попробуйте позже.", "error")
+            return render_template("auth/login.html", telegram_bot_username=bot_username)
 
         if not phone or not password:
             flash("Введите номер и пароль", "error")
-            return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
+            return render_template("auth/login.html", telegram_bot_username=bot_username)
 
-        user = User.authenticate(phone, password)
+        try:
+            user = User.authenticate(phone, password)
+        except Exception:
+            # Database timeout or a dropped Supabase socket: answer with a
+            # readable message instead of an "Internal Server Error" page.
+            current_app.logger.exception("login: authentication query failed")
+            flash("Сервис временно недоступен. Попробуйте ещё раз через минуту.", "error")
+            return render_template("auth/login.html", telegram_bot_username=bot_username)
+
         if not user:
-            _candidate = User.get_by_phone(phone)
+            _record_failure("login", login_key)
+            try:
+                _candidate = User.get_by_phone(phone)
+            except Exception:
+                _candidate = None
             if _candidate is not None and getattr(_candidate, "is_banned", False):
                 flash("Аккаунт заблокирован администратором. Обратитесь в поддержку.", "error")
-                return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
+                return render_template("auth/login.html", telegram_bot_username=bot_username)
             flash("Неверный номер или пароль", "error")
-            return render_template("auth/login.html", telegram_bot_username=current_app.config.get("TELEGRAM_BOT_USERNAME", ""))
+            return render_template("auth/login.html", telegram_bot_username=bot_username)
 
-        _reset_rate_limit("login", ip)
+        _reset_rate_limit("login", login_key)
 
         data = user.to_dict()
         if data.get("totp_enabled") and data.get("totp_secret"):
@@ -151,7 +230,7 @@ def login():
         session.clear()
         session["user_id"] = user.id
         session["user_phone"] = user.phone
-        user.record_login()
+        _record_login_safely(user)
         flash(f"Добро пожаловать, {user.full_name()}!", "success")
         return redirect(destination or url_for("auth.profile"))
 
@@ -186,7 +265,7 @@ def two_factor():
             session.clear()
             session["user_id"] = user.id
             session["user_phone"] = user.phone
-            user.record_login()
+            _record_login_safely(user)
             flash(f"Добро пожаловать, {user.full_name()}!", "success")
             return redirect(url_for("auth.profile"))
         flash("Неверный код", "error")

@@ -22,6 +22,7 @@ from flask import (
 )
 
 from app.models.user import User
+from app.routes.auth import _record_login_safely
 from app.services.account import (
     MAX_BIO,
     MAX_CITY,
@@ -153,7 +154,7 @@ def login_with_token(token):
     session.clear()
     session["user_id"] = user.id
     session["user_phone"] = user.phone
-    user.record_login()
+    _record_login_safely(user)
     flash(f"Вы вошли через Telegram, {user.first_name}!", "success")
     return redirect(url_for("auth.profile"))
 
@@ -214,7 +215,7 @@ def miniapp_session():
     session["user_id"] = user.id
     session["user_phone"] = user.phone
     session["telegram_chat_id"] = str(telegram_id)
-    user.record_login()
+    _record_login_safely(user)
     token = create_miniapp_session(
         user.id,
         telegram_id,

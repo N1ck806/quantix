@@ -1,7 +1,19 @@
 import os
 
-from flask import Flask, g, jsonify, render_template, request, send_from_directory, session
+from flask import (
+    Flask,
+    flash,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
 from markupsafe import Markup
+from werkzeug.exceptions import HTTPException
 
 # Сервисный слой с точной арифметикой SymPy (латекс, пошаговые решения, разложения)
 import app.services  # noqa: F401  (инициализирует пакет app.services)
@@ -1086,7 +1098,19 @@ def create_app(config=None):
         blueprint = endpoint.split(".")[0] if "." in endpoint else ""
         if blueprint in csrf_exempt_blueprints:
             return
-        validate_csrf()
+        try:
+            validate_csrf()
+        except HTTPException as exc:
+            if exc.code != 400:
+                raise
+            # An expired login form (page left open, cookie cleared, or a
+            # proxy that dropped the session cookie) used to answer with a
+            # bare 400 page. Restart the form with a fresh token instead.
+            if request.endpoint == "auth.login" and not wants_json():
+                app.logger.info("login form restarted after a stale CSRF token")
+                flash("Сессия истекла. Введите номер и пароль ещё раз.", "error")
+                return redirect(url_for("auth.login"))
+            raise
 
     @app.before_request
     def load_user():
