@@ -1020,7 +1020,25 @@ def create_app(config=None):
 
     @app.route("/health", methods=["GET"])
     def health():
-        return jsonify({"ok": True, "status": "healthy", "service": "quantix"})
+        payload = {"ok": True, "status": "healthy", "service": "quantix"}
+        if request.args.get("db") == "1":
+            from app import db as _db_module
+
+            payload["pool"] = _db_module.pool_stats()
+            try:
+                conn = _db_module.connect(timeout=5)
+                try:
+                    conn.execute("SELECT 1").fetchone()
+                finally:
+                    conn.close()
+                payload["db"] = "ok"
+            except Exception as exc:
+                payload["ok"] = False
+                payload["status"] = "degraded"
+                payload["db"] = "error"
+                payload["error"] = type(exc).__name__
+                payload["detail"] = str(exc)[:160]
+        return jsonify(payload)
 
     @app.route("/favicon.ico")
     @app.route("/favicon.png")

@@ -17,6 +17,7 @@ single place that knows which engine is active:
 import os
 import re
 import sqlite3
+import threading
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_DB_PATH = os.path.join(ROOT, "instance", "quantix.db")
@@ -381,6 +382,7 @@ def _pool_url():
 # connect() pays a full TLS + auth handshake to Supabase (measured at
 # ~1.2 s from this machine); with it the checkout is local.
 _pool = None
+_pool_lock = threading.Lock()
 
 
 def _discard(pool, raw):
@@ -405,25 +407,75 @@ def _discard(pool, raw):
 
 def _get_pool():
     global _pool
-    if _pool is None:
-        from psycopg_pool import ConnectionPool
-
-        # min_size=1: hold one warm connection open. max_size must cover
-        # every gunicorn thread (2 workers x 4 threads = 8) plus the
-        # fresh socket the stale-connection retry checks out; the old
-        # max_size=4 starved under load and raised PoolTimeout after 10 s.
-        # Supabase transaction pooling allows many more clients than this.
-        _pool = ConnectionPool(
-            _pool_url(),
-            min_size=1,
-            max_size=12,
-            timeout=5,
-            max_idle=300,
-            kwargs={"autocommit": True, "prepare_threshold": None},
-            open=True,
-        )
+    if _pool is not None:
         return _pool
+    with _pool_lock:
+        if _pool is None:
+            from psycopg_pool import ConnectionPool
+
+            # min_size=1: hold one warm connection open. max_size covers
+            # every gunicorn thread (2 workers x 4 threads = 8) plus the
+            # fresh socket the stale-connection retry checks out.
+            # Supabase transaction pooling allows many more clients than this.
+            # check_connection() drops a socket that died while idle before
+            # a request executes on it; short max_idle recycles connections
+            # before the network middlebox can cut them silently.
+            _pool = ConnectionPool(
+                _pool_url(),
+                min_size=1,
+                max_size=8,
+                timeout=5,
+                max_idle=120,
+                max_lifetime=1800,
+                reconnect_timeout=10,
+                check=ConnectionPool.check_connection,
+                kwargs={
+                    "autocommit": True,
+                    "prepare_threshold": None,
+                    "connect_timeout": 10,
+                },
+                open=True,
+            )
     return _pool
+
+
+def reset_pool():
+    """Throw away the current pool and build a fresh one on next use.
+
+    Called when the pool cannot hand out a connection in time. A pool can
+    get stuck after the network drops its sockets (Supabase maintenance,
+    proxy restart): every slot looks busy to the pooler while its socket
+    is already dead, so every request waits for the full timeout and
+    answers 500. A new pool starts clean and serves requests again.
+    """
+    global _pool
+    with _pool_lock:
+        old = _pool
+        _pool = None
+    if old is not None:
+        try:
+            old.close(timeout=0.5)
+        except Exception:
+            pass
+
+
+def pool_stats():
+    """Small, non-sensitive snapshot of the pool for health checks."""
+    pool = _pool
+    if pool is None:
+        return {"state": "not_created"}
+    try:
+        stats = pool.get_stats()
+    except Exception:
+        return {"state": "unknown"}
+    return {
+        "state": "ok",
+        "size": stats.get("pool_size"),
+        "available": stats.get("pool_available"),
+        "waiting": stats.get("requests_waiting"),
+        "max": stats.get("pool_max"),
+        "opened": stats.get("connections_num"),
+    }
 
 
 class _PooledConnection:
@@ -493,7 +545,10 @@ class _PooledConnection:
         try:
             self._pool.putconn(raw)
         except Exception:
-            pass
+            try:
+                raw.close()
+            except Exception:
+                pass
 
     def release(self):
         """Return the connection to the pool (teardown path for shared)."""
@@ -507,7 +562,10 @@ class _PooledConnection:
         try:
             self._pool.putconn(raw)
         except Exception:
-            pass
+            try:
+                raw.close()
+            except Exception:
+                pass
 
     def __enter__(self):
         return self
@@ -517,7 +575,7 @@ class _PooledConnection:
         return False
 
 
-def connect(timeout=10, row_factory=True):
+def connect(timeout=5, row_factory=True):
     """Open a connection to the active database.
 
     With ``DATABASE_URL`` set this is a PostgreSQL (Supabase) connection.
@@ -558,10 +616,12 @@ def connect(timeout=10, row_factory=True):
             # Pool momentarily empty (busy second, or a stale socket being
             # replaced): wait once more instead of failing the request.
             # Only a timeout is retried; real errors (bad URL, auth) raise.
-            # The retry stays under the gunicorn worker timeout so a dead
-            # pool degrades to a fast 500, not a 120 s hang and a kill.
             if exc.__class__.__name__ != "PoolTimeout":
                 raise
+            # Still nothing: the pool is wedged. Replace it and retry once
+            # on a clean pool, so requests recover without a restart.
+            reset_pool()
+            pool = _get_pool()
             raw = pool.getconn(timeout=10)
         pooled = _PooledConnection(raw, pool, shared=shared)
         if shared:
