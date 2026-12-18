@@ -222,6 +222,10 @@ html[data-bg-mode="gradient"] .qx-bg__art { background-image: var(--qx-bg-gradie
 html[data-bg-mode="pattern"] .qx-bg__art { background-image: var(--qx-bg-gradient); }
 html[data-bg-mode="solid"] .qx-bg__art { background-image: none; }
 
+/* When the user enables animated wallpaper, hide the mandatory page artwork
+   so their chosen wallpaper is visible instead of being covered. */
+html[data-wallpaper-on="1"] .qx-bg__art { display: none; }
+
 
 
 /* --------------------------------------------------------------------------
