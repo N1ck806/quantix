@@ -374,10 +374,10 @@ def users():
                 LIMIT ? OFFSET ?""",
             params + [PER_PAGE, (pager["page"] - 1) * PER_PAGE],
         )
-        role_counts = {
-            r: _scalar(conn, "SELECT COUNT(*) FROM users WHERE role = ?", (r,))
-            for r in ROLE_ORDER
-        }
+        _rc = {r["role"]: r["c"] for r in conn.execute(
+            "SELECT role, COUNT(*) AS c FROM users GROUP BY role"
+        ).fetchall()}
+        role_counts = {r: _rc.get(r, 0) for r in ROLE_ORDER}
     finally:
         conn.close()
     return render_template(
@@ -751,11 +751,11 @@ def analytics():
             "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
             "subscribers": _scalar(conn, "SELECT COUNT(*) FROM users WHERE subscription_until IS NOT NULL"),
         }
+        _role_counts = {r["role"]: r["c"] for r in conn.execute(
+            "SELECT role, COUNT(*) AS c FROM users GROUP BY role"
+        ).fetchall()}
         roles = [
-            {
-                "role": role,
-                "count": _scalar(conn, "SELECT COUNT(*) FROM users WHERE role = ?", (role,)),
-            }
+            {"role": role, "count": _role_counts.get(role, 0)}
             for role in ROLE_ORDER
         ]
         role_total = max(sum(item["count"] for item in roles), 1)

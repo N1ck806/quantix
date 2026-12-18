@@ -190,6 +190,22 @@ def _seed_community(conn):
         pass
 
 
+def _ensure_hot_indexes(conn):
+    """Best-effort creation of indexes on the hot read paths."""
+    for _idx_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_learning_attempts_user_started ON learning_attempts(user_id, started_at)",
+        "CREATE INDEX IF NOT EXISTS idx_learn_task_log_user_created ON learn_task_log(user_id, created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_learning_materials_created ON learning_materials(created_by)",
+        "CREATE INDEX IF NOT EXISTS idx_learning_comments_user ON learning_comments(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_forum_posts_user ON forum_posts(user_id)",
+        "CREATE INDEX IF NOT EXISTS idx_view_history_user_viewed ON view_history(user_id, viewed_at)",
+    ):
+        try:
+            conn.execute(_idx_sql)
+        except Exception:
+            pass
+
+
 def init_db():
     from app.db import is_postgres
 
@@ -200,6 +216,8 @@ def init_db():
     conn = db_connect(row_factory=False)
     try:
         if _schema_ready(conn, on_postgres):
+            # Keep hot-path indexes present even on already-migrated DBs.
+            _ensure_hot_indexes(conn)
             _seed_community(conn)
             conn.commit()
             conn.close()
@@ -884,6 +902,7 @@ def init_db():
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id)")
+    _ensure_hot_indexes(conn)
     _seed_community(conn)
     conn.commit()
     conn.close()
@@ -903,6 +922,11 @@ def create_app(config=None):
             app.logger.warning("SMTP not configured: email confirmation/password reset emails will not be sent (set MAIL_SERVER etc.)")
 
     app.secret_key = app.config.get("SECRET_KEY", "dev-secret-key-change-in-prod")
+
+    # Trim template whitespace to shrink rendered HTML and parse faster.
+    app.jinja_env.trim_blocks = True
+    app.jinja_env.lstrip_blocks = True
+    app.jinja_env.cache_size = 500
 
     init_db()
 
@@ -1127,6 +1151,7 @@ def create_app(config=None):
         if request.path.startswith("/static/"):
             response.cache_control.max_age = 31536000
             response.cache_control.public = True
+            response.cache_control.immutable = True
         return response
 
     # Blueprints that legitimately skip the cookie-based CSRF check:

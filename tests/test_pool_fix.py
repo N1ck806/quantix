@@ -70,7 +70,7 @@ def test_close_returns_connection_once():
 def test_init_db_early_exit_closes_connection():
     src = open("app/__init__.py", encoding="utf-8").read()
     start = src.index("def init_db():")
-    body = src[start:start + 600]
+    body = src[start:start + 1200]
     assert "conn.close()" in body.split("except")[0], (
         "init_db early return must close the connection"
     )

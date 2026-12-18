@@ -19,6 +19,24 @@ from app.db import connect as db_connect
 from app.services.account import parse_db_datetime
 from app.services.learning_path import TOPICS, TOPIC_MAP, all_progress
 
+_ACHIEVEMENT_DEFS_CACHE = None
+
+
+def _achievement_definitions(conn):
+    """Cache the static achievement catalogue in memory (it never changes)."""
+    global _ACHIEVEMENT_DEFS_CACHE
+    if _ACHIEVEMENT_DEFS_CACHE is None:
+        try:
+            _ACHIEVEMENT_DEFS_CACHE = [
+                dict(r) for r in conn.execute(
+                    "SELECT code, title, description FROM achievements ORDER BY code"
+                ).fetchall()
+            ]
+        except Exception:
+            _ACHIEVEMENT_DEFS_CACHE = []
+    return _ACHIEVEMENT_DEFS_CACHE
+
+
 WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 WEEKDAYS_FULL = [
     "понедельник", "вторник", "среда", "четверг",
@@ -890,10 +908,7 @@ def build_cabinet(user_id, user=None):
             (user_id,),
         )
         progress = all_progress(conn, user_id)
-        achievement_rows = _query(
-            conn,
-            "SELECT code, title, description FROM achievements ORDER BY code",
-        )
+        achievement_rows = _achievement_definitions(conn)
         earned_rows = _query(
             conn,
             "SELECT code, earned_at FROM user_achievements WHERE user_id = ?",

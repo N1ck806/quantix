@@ -635,8 +635,9 @@ def connect(timeout=5, row_factory=True):
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    conn = sqlite3.connect(path, timeout=timeout)
+    # ``timeout`` already sets SQLite's busy timeout (seconds -> ms), so the
+    # extra PRAGMA round-trip on every connection is avoided.
+    conn = sqlite3.connect(path, timeout=max(timeout, 10))
     if row_factory:
         conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA busy_timeout = 10000")
     return conn
