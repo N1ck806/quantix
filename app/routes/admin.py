@@ -225,37 +225,54 @@ def _xlsx_response(rows, columns, sheet_title, filename):
 def index():
     conn = db_connect()
     try:
-        counts = {
-            role: _scalar(conn, "SELECT COUNT(*) FROM users WHERE role = ?", (role,))
-            for role in ROLE_ORDER
-        }
-        total = _scalar(conn, "SELECT COUNT(*) FROM users")
-        attempts = _scalar(conn, "SELECT COUNT(*) FROM learning_attempts")
-        passed = _scalar(conn, "SELECT COUNT(*) FROM learning_attempts WHERE passed = 1")
+        # One round-trip for every role count instead of one per role.
+        role_rows = conn.execute(
+            "SELECT role, COUNT(*) AS c FROM users GROUP BY role"
+        ).fetchall()
+        role_counts = {r["role"]: r["c"] for r in role_rows}
+        counts = {role: role_counts.get(role, 0) for role in ROLE_ORDER}
+        # One round-trip for all dashboard counters instead of ~20.
+        cutoff = (datetime.now().date() - timedelta(days=7)).isoformat()
+        row = conn.execute(
+            """SELECT
+                   (SELECT COUNT(*) FROM users) AS users,
+                   (SELECT COUNT(*) FROM users WHERE date(created_at) >= date(?)) AS new_users,
+                   (SELECT COUNT(*) FROM users WHERE certified_at IS NOT NULL) AS certified,
+                   (SELECT COUNT(*) FROM learning_materials) AS materials,
+                   (SELECT COUNT(*) FROM learning_tests) AS tests,
+                   (SELECT COUNT(*) FROM learning_groups) AS groups,
+                   (SELECT COUNT(*) FROM learning_attempts) AS attempts,
+                   (SELECT COUNT(*) FROM learning_attempts WHERE passed = 1) AS passed,
+                   (SELECT COUNT(*) FROM forum_topics) AS forum_topics,
+                   (SELECT COUNT(*) FROM forum_posts) AS forum_posts,
+                   (SELECT COUNT(*) FROM learning_comments) AS comments,
+                   (SELECT COUNT(*) FROM bookmarks) AS bookmarks,
+                   (SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1) AS banned,
+                   (SELECT COUNT(*) FROM users WHERE subscription_until IS NOT NULL) AS subscribers
+            """,
+            (cutoff,),
+        ).fetchone()
+        attempts = row["attempts"] or 0
+        passed = row["passed"] or 0
         stats = {
-            "users": total,
-            "new_users": _scalar(
-                conn,
-                "SELECT COUNT(*) FROM users WHERE date(created_at) >= date(?)",
-                ((datetime.now().date() - timedelta(days=7)).isoformat(),),
-            ),
-            "certified": _scalar(
-                conn, "SELECT COUNT(*) FROM users WHERE certified_at IS NOT NULL"
-            ),
-            "materials": _scalar(conn, "SELECT COUNT(*) FROM learning_materials"),
-            "tests": _scalar(conn, "SELECT COUNT(*) FROM learning_tests"),
-            "groups": _scalar(conn, "SELECT COUNT(*) FROM learning_groups"),
+            "users": row["users"] or 0,
+            "new_users": row["new_users"] or 0,
+            "certified": row["certified"] or 0,
+            "materials": row["materials"] or 0,
+            "tests": row["tests"] or 0,
+            "groups": row["groups"] or 0,
             "attempts": attempts,
             "passed": passed,
             "failed": max(attempts - passed, 0),
             "pass_rate": round(passed * 100 / attempts) if attempts else 0,
-            "forum_topics": _scalar(conn, "SELECT COUNT(*) FROM forum_topics"),
-            "forum_posts": _scalar(conn, "SELECT COUNT(*) FROM forum_posts"),
-            "comments": _scalar(conn, "SELECT COUNT(*) FROM learning_comments"),
-            "bookmarks": _scalar(conn, "SELECT COUNT(*) FROM bookmarks"),
-            "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
-            "subscribers": _scalar(conn, "SELECT COUNT(*) FROM users WHERE subscription_until IS NOT NULL"),
+            "forum_topics": row["forum_topics"] or 0,
+            "forum_posts": row["forum_posts"] or 0,
+            "comments": row["comments"] or 0,
+            "bookmarks": row["bookmarks"] or 0,
+            "banned": row["banned"] or 0,
+            "subscribers": row["subscribers"] or 0,
         }
+        total = stats["users"]
         recent_users = _rows(
             conn,
             """SELECT id, first_name, last_name, patronymic, phone, email, role,

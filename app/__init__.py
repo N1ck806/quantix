@@ -1173,8 +1173,21 @@ def create_app(config=None):
         user_id = session.get("user_id")
         if user_id:
             from app.models.user import User
+            row = None
             try:
-                user = User.get_by_id(int(user_id))
+                # Fetch the user and their saved preferences in a single
+                # round-trip so inject_globals does not need a second query.
+                conn = db_connect(timeout=5)
+                try:
+                    row = conn.execute(
+                        "SELECT u.*, p.data AS _pref_data, p.updated_at AS _pref_rev "
+                        "FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id "
+                        "WHERE u.id = ?",
+                        (int(user_id),),
+                    ).fetchone()
+                finally:
+                    conn.close()
+                user = User(row) if row else None
             except Exception:
                 app.logger.debug("load_user failed", exc_info=True)
                 user = None
@@ -1188,6 +1201,28 @@ def create_app(config=None):
             # Keep the loaded object so routes reuse it instead of a
             # second identical SELECT (auth.profile did exactly that).
             g._current_user_obj = user
+            # Preload preferences from the same row, so inject_globals
+            # does not spend an extra round-trip on them.
+            if user is not None and row is not None:
+                try:
+                    import json
+                    from app.services.preferences import sanitize
+
+                    raw = row["_pref_data"] if isinstance(row, dict) else None
+                    try:
+                        data = json.loads(raw or "{}")
+                    except (ValueError, TypeError):
+                        data = {}
+                    stored = sanitize(data) if isinstance(data, dict) else {}
+                    revision = row["_pref_rev"] if isinstance(row, dict) else ""
+                    g._qx_prefs_loaded = True
+                    g._qx_prefs_cached = {
+                        "preferences": stored,
+                        "rev": revision or "",
+                        "userId": user.id,
+                    }
+                except Exception:
+                    pass
         else:
             g.user = None
 
@@ -1202,25 +1237,40 @@ def create_app(config=None):
         uid = session.get("user_id")
         if not uid:
             return
-        conn = None
-        try:
-            conn = db_connect(timeout=5)
-            # One statement instead of SELECT-then-INSERT: insert only when
-            # the most recent recorded view is not this same path (no
-            # consecutive duplicates in the history feed).
-            conn.execute(
-                "INSERT INTO view_history (user_id, url, title, viewed_at) "
-                "SELECT ?, ?, ?, CURRENT_TIMESTAMP "
-                "WHERE COALESCE((SELECT url FROM view_history "
-                "WHERE user_id = ? ORDER BY id DESC LIMIT 1), '') <> ?",
-                (uid, request.path, request.path, uid, request.path),
-            )
-            conn.commit()
-        except Exception:
-            app.logger.debug("view history tracking failed", exc_info=True)
-        finally:
-            if conn is not None:
-                conn.close()
+        # Recording a view must never sit on the request's critical path:
+        # fire it off on a daemon thread so the page can be sent at once.
+        # The dedup check lives inside the worker, so correctness is kept.
+        path = request.path
+        import threading
+
+        def _record():
+            conn = None
+            try:
+                conn = db_connect(timeout=5)
+                conn.execute(
+                    "INSERT INTO view_history (user_id, url, title, viewed_at) "
+                    "SELECT ?, ?, ?, CURRENT_TIMESTAMP "
+                    "WHERE COALESCE((SELECT url FROM view_history "
+                    "WHERE user_id = ? ORDER BY id DESC LIMIT 1), '') <> ?",
+                    (uid, path, path, uid, path),
+                )
+                try:
+                    conn.commit()
+                except Exception:
+                    pass
+            except Exception:
+                try:
+                    app.logger.debug("view history tracking failed", exc_info=True)
+                except Exception:
+                    pass
+            finally:
+                if conn is not None:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+
+        threading.Thread(target=_record, daemon=True).start()
 
     app.register_blueprint(main_bp)
     app.register_blueprint(library_bp, url_prefix="/library")
