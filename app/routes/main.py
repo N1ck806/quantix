@@ -20,6 +20,7 @@ from app.services.pdf_report import build_report
 from app.db import connect as db_connect
 from app.library import SECTIONS
 from app.services.account import build_profile_view
+from app.models.user import User
 
 bp = Blueprint("main", __name__)
 
@@ -318,6 +319,44 @@ def clear_view_history():
         conn.close()
     flash("История просмотров очищена", "success")
     return redirect(url_for("main.view_history"))
+
+
+@bp.route("/subscription")
+@bp.route("/subscriptions")
+def subscription():
+    if not g.get("user"):
+        flash("Требуется вход в систему", "error")
+        return redirect(url_for("auth.login"))
+    user = User.get_by_id(g.user["id"])
+    has_subscription = bool(user and user.has_learning_access())
+    # admin/coder always have built-in access
+    built_in = bool(user and user.role in ("admin", "coder", "teacher"))
+    return render_template(
+        "subscription/index.html",
+        user=g.user,
+        has_subscription=has_subscription,
+        built_in=built_in,
+        subscription_until=(user.subscription_until if user else None),
+    )
+
+
+@bp.route("/subscription/activate", methods=["POST"])
+def subscription_activate():
+    if not g.get("user"):
+        flash("Требуется вход в систему", "error")
+        return redirect(url_for("auth.login"))
+    from app.services.security import validate_csrf
+
+    try:
+        validate_csrf()
+    except Exception:
+        flash("Сессия истекла. Попробуйте ещё раз.", "error")
+        return redirect(url_for("main.subscription"))
+    user = User.get_by_id(g.user["id"])
+    if user:
+        user.grant_subscription(30)
+    flash("Подписка активирована. Доступ к разделу обучения открыт.", "success")
+    return redirect(url_for("main.subscription"))
 
 
 @bp.route("/settings")

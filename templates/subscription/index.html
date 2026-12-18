@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Подписка — Quantix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+{% endblock %}
+{% block content %}
+<div class="account-page" style="max-width:960px;margin:0 auto;padding:40px 20px;">
+  <div class="account-card" style="text-align:center;padding:48px 32px;">
+    <div style="font-size:64px;margin-bottom:16px;">{% if has_subscription %}🔓{% else %}🔒{% endif %}</div>
+    <h1 style="margin:0 0 8px;">Подписка Quantix</h1>
+    <p style="color:var(--text-3);max-width:640px;margin:0 auto 24px;">
+      Подписка открывает доступ к разделу «Обучение»: учебным материалам, тестам,
+      тренажёру и учебному пути. Администраторы и кодеры получают доступ автоматически.
+    </p>
+
+    {% if built_in %}
+      <div class="account-badge is-ok" style="margin-bottom:24px;">Доступ встроен в вашу роль</div>
+    {% elif has_subscription %}
+      <div class="account-badge is-ok" style="margin-bottom:24px;">Подписка активна до {{ subscription_until }}</div>
+    {% else %}
+      <div class="account-badge is-warn" style="margin-bottom:24px;">Подписка не активна</div>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:32px 0;text-align:left;">
+      <div class="account-card" style="padding:20px;">
+        <h3>Учебные материалы</h3>
+        <p>Конспекты, задачи и разборы по всем темам курса.</p>
+      </div>
+      <div class="account-card" style="padding:20px;">
+        <h3>Тесты и тренажёр</h3>
+        <p>Проверочные тесты и адаптивные задания с прогрессом.</p>
+      </div>
+      <div class="account-card" style="padding:20px;">
+        <h3>Учебный путь</h3>
+        <p>Персональный план, достижения и сертификат.</p>
+      </div>
+    </div>
+
+    {% if not has_subscription and not built_in %}
+      <form method="POST" action="{{ url_for('main.subscription_activate') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-primary">Оформить подписку</button>
+      </form>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-3);">
+        После активации раздел «Обучение» станет доступен.
+      </p>
+    {% else %}
+      <a href="{{ url_for('learning.index') }}" class="btn btn-primary">Перейти к обучению</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

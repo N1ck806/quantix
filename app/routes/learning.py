@@ -32,6 +32,33 @@ from app.services.uploads import (
 bp = Blueprint("learning", __name__, url_prefix="/learning")
 
 
+def _learning_access(user):
+    """Whether ``user`` may open the learning section."""
+    if not user:
+        return False
+    if user.get("role") in ("admin", "coder", "teacher"):
+        return True
+    until = user.get("subscription_until")
+    if not until:
+        return False
+    try:
+        from datetime import datetime
+
+        dt = datetime.fromisoformat(str(until).replace(" ", "T"))
+        return dt >= datetime.now()
+    except Exception:
+        return bool(until)
+
+
+@bp.before_request
+def _require_learning_access():
+    if not g.get("user"):
+        return redirect(url_for("auth.login"))
+    if not _learning_access(g.get("user")):
+        flash("Для доступа к разделу обучения необходима подписка", "error")
+        return redirect(url_for("main.subscription"))
+
+
 def _user_difficulty(conn, user_id):
     try:
         rows = conn.execute("SELECT score, max_score FROM learning_attempts WHERE user_id = ?", (user_id,)).fetchall()

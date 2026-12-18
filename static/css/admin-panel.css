@@ -889,3 +889,7 @@ body.qx-admin-page .admin-sidebar {
     padding-top: 24px !important;
   }
 }
+
+/* Subscription management in admin */
+.admin-subscription-form { display: inline-flex; gap: 6px; align-items: center; }
+.admin-input-sm { width: 70px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--surface-3, #333); background: var(--surface-1, #1a1a1a); color: var(--text-1, #fff); }

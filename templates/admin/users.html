@@ -128,6 +128,7 @@
                 {% if u.telegram_chat_id %}<span class="admin-badge admin-badge--soft">telegram</span>{% endif %}
                 {% if u.totp_enabled %}<span class="admin-badge admin-badge--soft">2FA</span>{% endif %}
                 {% if not u.email %}<span class="admin-badge admin-badge--off">без email</span>{% endif %}
+                {% if u.subscription_until %}<span class="admin-badge admin-badge--on">подписка</span>{% else %}<span class="admin-badge admin-badge--off">без подписки</span>{% endif %}
               </div>
             </td>
             <td>
@@ -139,6 +140,10 @@
             <td class="admin-cell-actions">
               <div class="admin-actions">
                 <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="admin-icon-btn" title="Открыть профиль">{{ icon('user', 16) }}</a>
+                <form method="post" action="{{ url_for('admin.grant_subscription', user_id=u.id) if not u.subscription_until else url_for('admin.revoke_subscription', user_id=u.id) }}" data-confirm="{{ 'Отозвать подписку?' if u.subscription_until else 'Выдать подписку на 30 дней?' }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="admin-icon-btn {{ 'is-on' if u.subscription_until else '' }}" title="{{ 'Отозвать подписку' if u.subscription_until else 'Выдать подписку' }}">{{ icon('shield' if not u.subscription_until else 'restore', 16) }}</button>
+                </form>
                 {% if g.user.id != u.id %}
                 <form method="post" action="{{ url_for('admin.toggle_ban', user_id=u.id) }}" data-confirm="{{ 'Разблокировать аккаунт ' if u.is_banned else 'Заблокировать аккаунт ' }}{{ u.first_name }} {{ u.last_name }}?{{ '' if u.is_banned else ' Вход будет запрещён.' }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

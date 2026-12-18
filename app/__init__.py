@@ -49,8 +49,8 @@ _REQUIRED_TABLES = {
     "audit_log", "user_preferences", "view_history", "forum_topics",
     "forum_posts", "user_reputation", "lms_courses", "lms_modules",
     "lms_lessons", "lms_enrollments", "lms_assignments", "lms_submissions",
-    "lms_schedule", "lms_certificates", "forum_votes", "totp_backup_codes",
-    "login_attempts", "user_avatars",
+    "lms_schedule", "lms_certificates",     "forum_votes", "totp_backup_codes",
+    "login_attempts", "user_avatars", "subscriptions",
 }
 
 _USERS_COLUMNS = {
@@ -62,6 +62,7 @@ _USERS_COLUMNS = {
     "last_login_at", "login_count", "password_set",
     "telegram_phone_verified_at", "avatar", "certified_at", "certified_by",
     "totp_secret", "totp_enabled", "avatar_data", "avatar_content_type", "is_banned",
+    "subscription_until",
 }
 
 
@@ -254,6 +255,7 @@ def init_db():
         "avatar_data": "BLOB",
         "avatar_content_type": "TEXT",
         "is_banned": "INTEGER DEFAULT 0",
+        "subscription_until": "TEXT",
     }
     for name, ddl in additions.items():
         if name not in columns:
@@ -868,7 +870,20 @@ def init_db():
             content_type TEXT NOT NULL,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
+            """
+    )
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            plan TEXT NOT NULL DEFAULT 'basic',
+            status TEXT NOT NULL DEFAULT 'active',
+            started_at TEXT,
+            expires_at TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
     """)
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_id)")
     _seed_community(conn)
     conn.commit()
     conn.close()
@@ -919,6 +934,7 @@ def create_app(config=None):
         "main.view_history": "account",
         "main.clear_view_history": "account",
         "main.settings": "account",
+        "main.subscription": "account",
         "auth.profile": "account",
         "auth.users_list": "account",
         "auth.user_profile": "account",
@@ -964,11 +980,30 @@ def create_app(config=None):
                     g._qx_prefs_cached = None
                     app.logger.debug("preferences preload failed", exc_info=True)
             qx_prefs = g.get("_qx_prefs_cached")
+        # Whether the signed-in user may open the learning section. Admins
+        # and coders always have access; everyone else needs an active
+        # subscription. Anonymous visitors get False.
+        qx_learning_access = False
+        _u = g.get("user")
+        if _u:
+            if _u.get("role") in ("admin", "coder", "teacher"):
+                qx_learning_access = True
+            else:
+                until = _u.get("subscription_until")
+                if until:
+                    try:
+                        from datetime import datetime as _dt
+
+                        dt = _dt.fromisoformat(str(until).replace(" ", "T"))
+                        qx_learning_access = dt >= _dt.now()
+                    except Exception:
+                        qx_learning_access = bool(until)
         return {
             "now": datetime.datetime.now(),
             "csrf_token": get_csrf_token(),
             "qx_page": resolve_page(),
             "qx_prefs": qx_prefs,
+            "qx_learning_access": qx_learning_access,
         }
 
     @app.template_filter("fmt_num")

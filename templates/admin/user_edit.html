@@ -31,6 +31,7 @@
         {% if meta.telegram_chat_id %}<span class="admin-badge admin-badge--soft">telegram{% if meta.telegram_username %} · @{{ meta.telegram_username }}{% endif %}</span>{% endif %}
         {% if meta.totp_enabled %}<span class="admin-badge admin-badge--soft">2FA включён</span>{% endif %}
         {% if meta.email_verified_at %}<span class="admin-badge admin-badge--ok">email подтверждён</span>{% elif meta.email %}<span class="admin-badge admin-badge--warn">email не подтверждён</span>{% endif %}
+        {% if user.subscription_until %}<span class="admin-badge admin-badge--on">подписка до {{ user.subscription_until|fmt_dt(10) }}</span>{% else %}<span class="admin-badge admin-badge--off">без подписки</span>{% endif %}
       </div>
     </div>
     <div class="admin-user-hero__actions">
@@ -94,6 +95,18 @@
           <input type="hidden" name="action" value="{{ 'revoke' if user.certified_at else 'certify' }}">
           <button type="submit" class="btn btn-ghost btn-sm">{{ 'Отозвать сертификат' if user.certified_at else 'Выдать сертификат' }}</button>
         </form>
+        {% if user.subscription_until %}
+        <form method="post" action="{{ url_for('admin.revoke_subscription', user_id=user.id) }}" data-confirm="Отозвать подписку?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Отозвать подписку</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.grant_subscription', user_id=user.id) }}" class="admin-subscription-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="number" name="days" value="30" min="1" class="admin-input-sm" title="Дней">
+          <button type="submit" class="btn btn-primary btn-sm">Выдать подписку</button>
+        </form>
+        {% endif %}
         {% if meta.telegram_chat_id %}
         <form method="post" action="{{ url_for('admin.unlink_telegram', user_id=user.id) }}" data-confirm="Отвязать Telegram от аккаунта?">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

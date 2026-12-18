@@ -83,6 +83,7 @@ class User:
         self.certified_by = _row_value(row, "certified_by")
         _banned = _row_value(row, "is_banned", 0)
         self.is_banned = bool(_banned)
+        self.subscription_until = _row_value(row, "subscription_until")
 
     @property
     def is_authenticated(self):
@@ -135,6 +136,7 @@ class User:
             "certified_at": self.certified_at,
             "certified_by": self.certified_by,
             "is_banned": bool(self.is_banned),
+            "subscription_until": self.subscription_until,
         }
 
     def to_public_dict(self):
@@ -152,6 +154,7 @@ class User:
             "certified_at": self.certified_at,
             "certified_by": self.certified_by,
             "is_banned": bool(self.is_banned),
+            "subscription_until": self.subscription_until,
         }
 
     def set_role(self, role):
@@ -175,6 +178,49 @@ class User:
             conn.close()
         self.is_banned = bool(banned)
         return True
+
+    def has_learning_access(self):
+        """Admins and coders always have access; others need an active subscription."""
+        if self.role in ("admin", "coder", "teacher"):
+            return True
+        until = self.subscription_until
+        if not until:
+            return False
+        try:
+            from datetime import datetime
+
+            dt = datetime.fromisoformat(str(until).replace(" ", "T"))
+            return dt >= datetime.now()
+        except Exception:
+            return bool(until)
+
+    def grant_subscription(self, days=30):
+        """Grant (or extend) a subscription for ``days`` days and record it."""
+        from datetime import datetime, timedelta
+
+        until = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+        conn = get_db()
+        try:
+            conn.execute("UPDATE users SET subscription_until = ? WHERE id = ?", (until, self.id))
+            conn.commit()
+        finally:
+            conn.close()
+        self.subscription_until = until
+        try:
+            conn = get_db()
+            try:
+                conn.execute(
+                    "INSERT INTO subscriptions (user_id, plan, status, started_at, expires_at) "
+                    "VALUES (?,?,?,?,?)",
+                    (self.id, "basic", "active",
+                     datetime.now().strftime("%Y-%m-%d %H:%M:%S"), until),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            pass
+        return until
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)

@@ -254,6 +254,7 @@ def index():
             "comments": _scalar(conn, "SELECT COUNT(*) FROM learning_comments"),
             "bookmarks": _scalar(conn, "SELECT COUNT(*) FROM bookmarks"),
             "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
+            "subscribers": _scalar(conn, "SELECT COUNT(*) FROM users WHERE subscription_until IS NOT NULL"),
         }
         recent_users = _rows(
             conn,
@@ -349,7 +350,8 @@ def users():
             f"""SELECT u.id, u.first_name, u.last_name, u.patronymic, u.phone, u.email,
                        u.role, u.city, u.created_at, u.last_login_at, u.login_count,
                        u.certified_at, u.telegram_chat_id, u.avatar, COALESCE(u.is_banned, 0) AS is_banned,
-                       COALESCE(u.totp_enabled, 0) AS totp_enabled
+                       COALESCE(u.totp_enabled, 0) AS totp_enabled,
+                       u.subscription_until
                 FROM users u{clause}
                 ORDER BY {USER_SORTS[sort]}
                 LIMIT ? OFFSET ?""",
@@ -593,6 +595,46 @@ def unlink_telegram(user_id):
     return redirect(url_for("admin.edit_user", user_id=user_id))
 
 
+@bp.route("/users/<int:user_id>/subscription/grant", methods=["POST"])
+@admin_required
+def grant_subscription(user_id):
+    target = User.get_by_id(user_id)
+    if not target:
+        flash("Пользователь не найден", "error")
+        return redirect(url_for("admin.users"))
+    days = 30
+    try:
+        days = int(request.form.get("days") or 30)
+    except (TypeError, ValueError):
+        days = 30
+    if days < 1:
+        days = 30
+    target.grant_subscription(days)
+    _audit("grant_subscription", f"{user_id}:{days}")
+    flash(f"Подписка выдана на {days} дней", "success")
+    nxt = request.form.get("next") or ""
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("admin.edit_user", user_id=user_id))
+
+
+@bp.route("/users/<int:user_id>/subscription/revoke", methods=["POST"])
+@admin_required
+def revoke_subscription(user_id):
+    target = User.get_by_id(user_id)
+    if not target:
+        flash("Пользователь не найден", "error")
+        return redirect(url_for("admin.users"))
+    conn = db_connect()
+    try:
+        conn.execute("UPDATE users SET subscription_until = NULL WHERE id = ?", (user_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    _audit("revoke_subscription", str(user_id))
+    flash("Подписка отозвана", "success")
+    nxt = request.form.get("next") or ""
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("admin.edit_user", user_id=user_id))
+
+
 @bp.route("/users/<int:user_id>/certify", methods=["POST"])
 @admin_required
 def set_certified(user_id):
@@ -690,6 +732,7 @@ def analytics():
             "comments": _scalar(conn, "SELECT COUNT(*) FROM learning_comments"),
             "forum_posts": _scalar(conn, "SELECT COUNT(*) FROM forum_posts"),
             "banned": _scalar(conn, "SELECT COUNT(*) FROM users WHERE COALESCE(is_banned, 0) = 1"),
+            "subscribers": _scalar(conn, "SELECT COUNT(*) FROM users WHERE subscription_until IS NOT NULL"),
         }
         roles = [
             {
